@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Hotel.Utilitario\Hotel.Utilitario.csproj" />
+  </ItemGroup>
+
 </Project>
