@@ -12,7 +12,7 @@ namespace Hotel.Dominio.InterfazLN
         Task<Result<ETCategoriasPlatillo>> ModificarAsync(ETCategoriasPlatillo obDatos);
         Task<Result<bool>> EliminarAsync(ETCategoriasPlatillo obDatos);
         Task<Result<IEnumerable<ETCategoriasPlatillo>>> ObtenerAsync(ETCategoriasPlatillo obDatos);
-        Task<Result<ETCategoriasPlatillo>> BuscarAsyc(ETCategoriasPlatillo obDatos);
-        Task<Result<IEnumerable<ETCategoriasPlatillo>>> listarAsyc();
+        Task<Result<ETCategoriasPlatillo>> BuscarAsync(ETCategoriasPlatillo obDatos);
+        Task<Result<IEnumerable<ETCategoriasPlatillo>>> ListarAsync();
     }
 }

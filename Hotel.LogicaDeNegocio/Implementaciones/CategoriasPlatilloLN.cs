@@ -1,0 +1,138 @@
+using AutoMapper;
+using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Hotel.Dominio.Entidades;
+using Hotel.Dominio.EntidadesTipadas;
+using Hotel.Dominio.InterfazAD;
+using Hotel.Dominio.InterfazLN;
+using Hotel.Utilitario;
+
+namespace Hotel.LogicaDeNegocio.Implementaciones
+{
+    public class CategoriasPlatilloLN : BaseLN<CategoriasPlatilloLN>, ICategoriasPlatilloLN
+    {
+        public CategoriasPlatilloLN(
+            IUnidadTrabajoEF unidadDeTrabajo,
+            IMapper mapper,
+            ILogger<CategoriasPlatilloLN> logger) : base(unidadDeTrabajo, mapper, logger)
+        {
+        }
+
+        public async Task<Result<ETCategoriasPlatillo>> BuscarAsync(ETCategoriasPlatillo obDatos)
+        {
+            Result<ETCategoriasPlatillo> resultado = new Result<ETCategoriasPlatillo>();
+            try
+            {
+                var resp = await _unidadDeTrabajo.TCategoriasPlatillo.ObtenerEntidadAsync(c => c.Id == obDatos.Id);
+                if (!resp.Success) return Result<ETCategoriasPlatillo>.Fail(resp.Error);
+                resultado.Data = _mapper.Map<ETCategoriasPlatillo>(resp.Data);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error al buscar categoría de platillo: {Mensaje}", ex.Message);
+                resultado.Error = "Error al buscar categoría de platillo : " + ex.Message;
+                resultado.Success = false;
+            }
+            return resultado;
+        }
+
+        public async Task<Result<bool>> EliminarAsync(ETCategoriasPlatillo obDatos)
+        {
+            Result<bool> resultado = new Result<bool>();
+            try
+            {
+                var entidad = _mapper.Map<CategoriasPlatillo>(obDatos);
+                var resp = await _unidadDeTrabajo.TCategoriasPlatillo.EliminarAsync(entidad);
+                if (!resp.Success) return Result<bool>.Fail(resp.Error);
+                resultado.Data = resp.Data;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error al eliminar categoría de platillo: {Mensaje}", ex.Message);
+                resultado.Error = "Error al eliminar categoría de platillo : " + ex.Message;
+                resultado.Success = false;
+            }
+            return resultado;
+        }
+
+        public async Task<Result<ETCategoriasPlatillo>> InsertarAsync(ETCategoriasPlatillo obDatos)
+        {
+            Result<ETCategoriasPlatillo> resultado = new Result<ETCategoriasPlatillo>();
+            try
+            {
+                var entidad = _mapper.Map<CategoriasPlatillo>(obDatos);
+                var resp = await _unidadDeTrabajo.TCategoriasPlatillo.InsertarAsync(entidad);
+                if (!resp.Success) return Result<ETCategoriasPlatillo>.Fail(resp.Error);
+                resultado.Data = _mapper.Map<ETCategoriasPlatillo>(resp.Data);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error al insertar categoría de platillo: {Mensaje}", ex.Message);
+                resultado.Error = "Error al insertar categoría de platillo : " + ex.Message;
+                resultado.Success = false;
+            }
+            return resultado;
+        }
+
+        public async Task<Result<IEnumerable<ETCategoriasPlatillo>>> ListarAsync()
+        {
+            Result<IEnumerable<ETCategoriasPlatillo>> resultado = new Result<IEnumerable<ETCategoriasPlatillo>>();
+            try
+            {
+                var resp = await _unidadDeTrabajo.TCategoriasPlatillo.ListarAsync();
+                if (!resp.Success) return Result<IEnumerable<ETCategoriasPlatillo>>.Fail(resp.Error);
+                resultado.Data = _mapper.Map<IEnumerable<ETCategoriasPlatillo>>(resp.Data);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error al listar categorías de platillo: {Mensaje}", ex.Message);
+                resultado.Error = "Error al listar categorías de platillo : " + ex.Message;
+                resultado.Success = false;
+            }
+            return resultado;
+        }
+
+        public async Task<Result<ETCategoriasPlatillo>> ModificarAsync(ETCategoriasPlatillo obDatos)
+        {
+            Result<ETCategoriasPlatillo> resultado = new Result<ETCategoriasPlatillo>();
+            try
+            {
+                var entidad = _mapper.Map<CategoriasPlatillo>(obDatos);
+                var resp = await _unidadDeTrabajo.TCategoriasPlatillo.ModificarAsync(entidad);
+                if (!resp.Success) return Result<ETCategoriasPlatillo>.Fail(resp.Error);
+                resultado.Data = _mapper.Map<ETCategoriasPlatillo>(resp.Data);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error al modificar categoría de platillo: {Mensaje}", ex.Message);
+                resultado.Error = "Error al modificar categoría de platillo : " + ex.Message;
+                resultado.Success = false;
+            }
+            return resultado;
+        }
+
+        public async Task<Result<IEnumerable<ETCategoriasPlatillo>>> ObtenerAsync(ETCategoriasPlatillo obDatos)
+        {
+            Result<IEnumerable<ETCategoriasPlatillo>> resultado = new Result<IEnumerable<ETCategoriasPlatillo>>();
+            try
+            {
+                var resp = await _unidadDeTrabajo.TCategoriasPlatillo.BuscarAsync(c =>
+                    (obDatos.Id == 0 || c.Id == obDatos.Id) &&
+                    (string.IsNullOrEmpty(obDatos.Nombre) || c.Nombre.Contains(obDatos.Nombre)) &&
+                    (string.IsNullOrEmpty(obDatos.Descripcion) || (c.Descripcion != null && c.Descripcion.Contains(obDatos.Descripcion)))
+                );
+                if (!resp.Success) return Result<IEnumerable<ETCategoriasPlatillo>>.Fail(resp.Error);
+                resultado.Data = _mapper.Map<IEnumerable<ETCategoriasPlatillo>>(resp.Data);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error al obtener categorías de platillo: {Mensaje}", ex.Message);
+                resultado.Error = "Error al obtener categorías de platillo : " + ex.Message;
+                resultado.Success = false;
+            }
+            return resultado;
+        }
+    }
+}

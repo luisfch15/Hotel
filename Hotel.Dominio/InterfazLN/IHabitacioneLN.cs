@@ -12,7 +12,11 @@ namespace Hotel.Dominio.InterfazLN
         Task<Result<ETHabitacione>> ModificarAsync(ETHabitacione obDatos);
         Task<Result<bool>> EliminarAsync(ETHabitacione obDatos);
         Task<Result<IEnumerable<ETHabitacione>>> ObtenerAsync(ETHabitacione obDatos);
-        Task<Result<ETHabitacione>> BuscarAsyc(ETHabitacione obDatos);
-        Task<Result<IEnumerable<ETHabitacione>>> listarAsyc();
+        Task<Result<ETHabitacione>> BuscarAsync(ETHabitacione obDatos);
+        Task<Result<IEnumerable<ETHabitacione>>> ListarAsync();
+
+        // Consultas LINQ requeridas por el enunciado
+        Task<Result<IEnumerable<ETHabitacione>>> ConsultarDisponiblesAsync(DateTime fechaEntrada, DateTime fechaSalida, int cantidadHuespedes, int? tipoHabitacionId = null);
+        Task<Result<IEnumerable<ETHabitacione>>> OrdenarPorTarifaYCapacidadAsync();
     }
 }

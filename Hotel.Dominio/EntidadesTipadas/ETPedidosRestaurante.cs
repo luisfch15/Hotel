@@ -37,4 +37,5 @@ public partial class ETPedidosRestaurante
 
     public bool CargadoAfolio { get; set; }
 
+    public List<ETDetallePedido> DetallePedidos { get; set; } = new List<ETDetallePedido>();
 }

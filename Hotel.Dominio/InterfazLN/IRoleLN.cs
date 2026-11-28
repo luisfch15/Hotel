@@ -12,7 +12,7 @@ namespace Hotel.Dominio.InterfazLN
         Task<Result<ETRole>> ModificarAsync(ETRole obDatos);
         Task<Result<bool>> EliminarAsync(ETRole obDatos);
         Task<Result<IEnumerable<ETRole>>> ObtenerAsync(ETRole obDatos);
-        Task<Result<ETRole>> BuscarAsyc(ETRole obDatos);
-        Task<Result<IEnumerable<ETRole>>> listarAsyc();
+        Task<Result<ETRole>> BuscarAsync(ETRole obDatos);
+        Task<Result<IEnumerable<ETRole>>> ListarAsync();
     }
 }

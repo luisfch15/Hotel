@@ -77,4 +77,5 @@ public partial class ETReservacione
 
     public string? Observaciones { get; set; }
 
+    public List<ETAcompanantesReserva> AcompanantesReservas { get; set; } = new List<ETAcompanantesReserva>();
 }

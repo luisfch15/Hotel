@@ -21,5 +21,7 @@ namespace Hotel.Dominio.InterfazAD
         Task<Result<TEntity>> ObtenerEntidadAsync(Expression<Func<TEntity, bool>> objPredicado, List<string>? objIncludes = null);
 
         Task<Result<int?>> ContarAsync(Expression<Func<TEntity, bool>> objPredicado, List<string>? objIncludes = null);
+
+        IQueryable<TEntity> Consultar(List<string>? objIncludes = null);
     }
 }

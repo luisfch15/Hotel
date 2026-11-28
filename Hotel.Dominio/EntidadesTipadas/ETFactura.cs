@@ -33,4 +33,5 @@ public partial class ETFactura
 
     public string EstadoFactura { get; set; } = null!;
 
+    public List<ETDetalleFactura> DetalleFacturas { get; set; } = new List<ETDetalleFactura>();
 }

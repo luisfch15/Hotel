@@ -169,6 +169,18 @@ namespace Hotel.AccesoDatos.Implementaciones
             return objRespuesta;
         }
 
+        public IQueryable<TEntity> Consultar(List<string>? objIncludes = null)
+        {
+            IQueryable<TEntity> objPreconsulta = _context.Set<TEntity>().AsNoTracking();
+
+            if (objIncludes != null)
+            {
+                objIncludes.ForEach(x => objPreconsulta = objPreconsulta.Include(x));
+            }
+
+            return objPreconsulta;
+        }
+
         #endregion
     }
 }
