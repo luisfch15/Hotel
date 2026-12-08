@@ -43,7 +43,7 @@ namespace Hotel.Interfaz.Formularios
         {
             try
             {
-                MostrarCarga("Ejecutando consultas LINQ de reportes...");
+                MostrarCarga("Generando reportes...");
 
                 int? anio = numAnio.Value > 0 ? (int)numAnio.Value : null;
                 int top = (int)numTop.Value;

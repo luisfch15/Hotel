@@ -71,7 +71,7 @@ namespace Hotel.Interfaz.Formularios
         {
             try
             {
-                MostrarCarga("Ordenando por tarifa y capacidad (LINQ)...");
+                MostrarCarga("Ordenando habitaciones...");
                 var resp = await _habCtrl.OrdenadasPorTarifaYCapacidadAsync();
                 if (!resp.Success)
                 {

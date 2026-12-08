@@ -57,7 +57,7 @@ namespace Hotel.Interfaz.Componentes
 
             _lblDetalle = new Label
             {
-                Text = "Conectando con el servidor de Hotel.API",
+                Text = "Por favor espera un momento...",
                 Font = TemaMinimalista.FuentePequena,
                 ForeColor = TemaMinimalista.TextoSecundario,
                 TextAlign = ContentAlignment.MiddleCenter,
@@ -104,7 +104,7 @@ namespace Hotel.Interfaz.Componentes
             e.Graphics.DrawArc(penArco, rect, _angulo, 110);
         }
 
-        public void Mostrar(string titulo = "Cargando...", string detalle = "Consultando la API del hotel")
+        public void Mostrar(string titulo = "Cargando...", string detalle = "Por favor espera un momento...")
         {
             _lblTitulo.Text = titulo;
             _lblDetalle.Text = detalle;

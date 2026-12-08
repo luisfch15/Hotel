@@ -192,7 +192,7 @@ namespace Hotel.Interfaz.Formularios
             lblDemo.Name = "lblDemo";
             lblDemo.Size = new Size(245, 15);
             lblDemo.TabIndex = 11;
-            lblDemo.Text = "Acceso rápido por perfil (conectado a API)";
+            lblDemo.Text = "Acceso rápido por perfil";
             // 
             // btnDemoAdmin
             // 

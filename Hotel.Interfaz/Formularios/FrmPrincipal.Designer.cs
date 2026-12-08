@@ -311,7 +311,7 @@ namespace Hotel.Interfaz.Formularios
             btnNavReportes.Name = "btnNavReportes";
             btnNavReportes.Size = new Size(220, 42);
             btnNavReportes.TabIndex = 9;
-            btnNavReportes.Text = "  ◔   Reportes LINQ";
+            btnNavReportes.Text = "  ◔   Reportes";
             btnNavReportes.TextAlign = ContentAlignment.MiddleLeft;
             btnNavReportes.UseVisualStyleBackColor = false;
             btnNavReportes.Click += btnNavReportes_Click;

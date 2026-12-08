@@ -66,7 +66,7 @@ namespace Hotel.Interfaz.Formularios
 
             try
             {
-                MostrarCarga("Verificando credenciales en Hotel.API...");
+                MostrarCarga("Verificando credenciales...");
                 var resp = await _usuarioCtrl.AutenticarAsync(txtUsuario.Text.Trim(), txtPassword.Text, _clienteCtrl);
                 if (!resp.Success)
                 {
@@ -96,7 +96,7 @@ namespace Hotel.Interfaz.Formularios
 
                 if (!rolesResp.Success || !usersResp.Success)
                 {
-                    lblError.Text = "No se pudo conectar con Hotel.API. Verifica que la API esté ejecutándose.";
+                    lblError.Text = "No se pudo conectar con el servicio. Verifica la conexión e inténtalo de nuevo.";
                     return;
                 }
 

@@ -124,7 +124,7 @@ namespace Hotel.Interfaz.Formularios
 
             try
             {
-                MostrarCarga("Procesando pago transaccional...");
+                MostrarCarga("Procesando pago...");
                 var resp = await _pagoCtrl.RegistrarPagoAsync(pago);
                 if (!resp.Success)
                 {

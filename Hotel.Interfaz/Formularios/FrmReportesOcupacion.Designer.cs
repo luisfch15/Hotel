@@ -155,7 +155,7 @@ namespace Hotel.Interfaz.Formularios
             tabOcupacion.Padding = new Padding(12);
             tabOcupacion.Size = new Size(932, 494);
             tabOcupacion.TabIndex = 0;
-            tabOcupacion.Text = "Ocupación por Mes (LINQ GroupBy)";
+            tabOcupacion.Text = "Ocupación por Mes";
             // 
             // dgvOcupacion
             // 
@@ -182,7 +182,7 @@ namespace Hotel.Interfaz.Formularios
             tabIngresos.Padding = new Padding(12);
             tabIngresos.Size = new Size(932, 494);
             tabIngresos.TabIndex = 1;
-            tabIngresos.Text = "Ingresos por Período (LINQ Sum)";
+            tabIngresos.Text = "Ingresos por Período";
             // 
             // dgvIngresos
             // 
@@ -209,7 +209,7 @@ namespace Hotel.Interfaz.Formularios
             tabPlatillos.Padding = new Padding(12);
             tabPlatillos.Size = new Size(932, 494);
             tabPlatillos.TabIndex = 2;
-            tabPlatillos.Text = "Platillos Más Solicitados (LINQ Take)";
+            tabPlatillos.Text = "Platillos Más Solicitados";
             // 
             // dgvPlatillos
             // 
@@ -248,7 +248,7 @@ namespace Hotel.Interfaz.Formularios
             lblLoading.Name = "lblLoading";
             lblLoading.Size = new Size(400, 26);
             lblLoading.TabIndex = 0;
-            lblLoading.Text = "Generando reportes LINQ...";
+            lblLoading.Text = "Generando reportes...";
             lblLoading.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // pbLoading
@@ -271,7 +271,7 @@ namespace Hotel.Interfaz.Formularios
             Controls.Add(pnlTop);
             Controls.Add(pnlLoading);
             Name = "FrmReportesOcupacion";
-            Text = "Reportes y Consultas LINQ";
+            Text = "Reportes";
             Load += FrmReportesOcupacion_Load;
             pnlTop.ResumeLayout(false);
             pnlTop.PerformLayout();

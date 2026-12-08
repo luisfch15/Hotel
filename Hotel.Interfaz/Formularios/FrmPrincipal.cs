@@ -114,7 +114,7 @@ namespace Hotel.Interfaz.Formularios
                 case "Habitaciones": ActivarBoton(btnNavHabitaciones); AbrirSeccion<FrmHabitaciones>("Mapa y Gestión de Habitaciones"); break;
                 case "Reservaciones": ActivarBoton(btnNavReservaciones); AbrirSeccion<FrmNuevaReservacion>("Gestión de Reservaciones"); break;
                 case "CheckInOut": ActivarBoton(btnNavCheckInOut); AbrirSeccion<FrmCheckInOut>("Check-In, Check-Out y Pagos"); break;
-                case "Reportes": ActivarBoton(btnNavReportes); AbrirSeccion<FrmReportesOcupacion>("Reportes y Consultas LINQ"); break;
+                case "Reportes": ActivarBoton(btnNavReportes); AbrirSeccion<FrmReportesOcupacion>("Reportes"); break;
                 case "RestauranteUsuario": ActivarBoton(btnNavRestauranteUsuario); AbrirSeccion<FrmRestauranteHuespedes>("Restaurante y Room Service"); break;
             }
         }
@@ -147,6 +147,6 @@ namespace Hotel.Interfaz.Formularios
         private void btnNavCheckInOut_Click(object? sender, EventArgs e) { ActivarBoton(btnNavCheckInOut); AbrirSeccion<FrmCheckInOut>("Check-In, Check-Out y Pagos"); }
         private void btnNavRestauranteAdmin_Click(object? sender, EventArgs e) { ActivarBoton(btnNavRestauranteAdmin); AbrirSeccion<FrmPlatillos>("Menú y Comandas del Restaurante"); }
         private void btnNavRestauranteUsuario_Click(object? sender, EventArgs e) { ActivarBoton(btnNavRestauranteUsuario); AbrirSeccion<FrmRestauranteHuespedes>("Restaurante y Room Service"); }
-        private void btnNavReportes_Click(object? sender, EventArgs e) { ActivarBoton(btnNavReportes); AbrirSeccion<FrmReportesOcupacion>("Reportes y Consultas LINQ"); }
+        private void btnNavReportes_Click(object? sender, EventArgs e) { ActivarBoton(btnNavReportes); AbrirSeccion<FrmReportesOcupacion>("Reportes"); }
     }
 }

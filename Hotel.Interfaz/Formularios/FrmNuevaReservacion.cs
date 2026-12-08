@@ -207,7 +207,7 @@ namespace Hotel.Interfaz.Formularios
 
             try
             {
-                MostrarCarga("Confirmando reservación (transacción en servidor)...");
+                MostrarCarga("Confirmando reservación...");
                 var resp = await _resCtrl.InsertarAsync(dto);
                 if (!resp.Success)
                 {
