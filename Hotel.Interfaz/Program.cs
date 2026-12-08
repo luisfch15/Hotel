@@ -1,0 +1,73 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Hotel.Interfaz.Controlador;
+using Hotel.Interfaz.Formularios;
+using Hotel.Interfaz.Sesion;
+
+namespace Hotel.Interfaz
+{
+    internal static class Program
+    {
+        public static IConfiguration? Configuration;
+
+        [STAThread]
+        static void Main()
+        {
+            ApplicationConfiguration.Initialize();
+
+            var host = CreateHostBuilder().Build();
+
+            while (true)
+            {
+                using var login = host.Services.GetRequiredService<FrmLogin>();
+                if (login.ShowDialog() != DialogResult.OK)
+                    break;
+
+                using var principal = host.Services.GetRequiredService<FrmPrincipal>();
+                Application.Run(principal);
+
+                if (!principal.SolicitoCerrarSesion)
+                    break;
+            }
+        }
+
+        static IHostBuilder CreateHostBuilder() => Host.CreateDefaultBuilder()
+            .ConfigureAppConfiguration((context, config) =>
+            {
+                config.AddJsonFile(
+                    "appsetting.json",
+                    optional: false,
+                    reloadOnChange: true);
+            })
+            .ConfigureServices((context, services) =>
+            {
+                Configuration = context.Configuration;
+
+                // Sesión global en memoria
+                services.AddSingleton<SesionActual>();
+
+                // Controladores HTTP (consumen Hotel.API)
+                services.AddTransient<UsuarioControlador>();
+                services.AddTransient<ClienteControlador>();
+                services.AddTransient<HabitacionControlador>();
+                services.AddTransient<ReservacionControlador>();
+                services.AddTransient<PagoFacturaControlador>();
+                services.AddTransient<RestauranteControlador>();
+
+                // Formularios (Windows Forms)
+                services.AddTransient<FrmLogin>();
+                services.AddTransient<FrmPrincipal>();
+                services.AddTransient<FrmDashboardAdmin>();
+                services.AddTransient<FrmMiEstadiaUsuario>();
+                services.AddTransient<FrmHabitaciones>();
+                services.AddTransient<FrmTipoHabitacion>();
+                services.AddTransient<FrmClientes>();
+                services.AddTransient<FrmNuevaReservacion>();
+                services.AddTransient<FrmCheckInOut>();
+                services.AddTransient<FrmPlatillos>();
+                services.AddTransient<FrmRestauranteHuespedes>();
+                services.AddTransient<FrmReportesOcupacion>();
+            });
+    }
+}

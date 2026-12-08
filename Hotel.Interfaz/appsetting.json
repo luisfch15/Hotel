@@ -1,0 +1,12 @@
+{
+  "ApiSettings": {
+    "UrlBase": "https://localhost:7030/api/"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*"
+}

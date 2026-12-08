@@ -1,0 +1,588 @@
+namespace Hotel.Interfaz.Formularios
+{
+    partial class FrmPlatillos
+    {
+        private System.ComponentModel.IContainer components = null;
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        #region Windows Form Designer generated code
+
+        private void InitializeComponent()
+        {
+            tabControl = new TabControl();
+            tabMenu = new TabPage();
+            pnlSplitMenu = new TableLayoutPanel();
+            pnlTablaPlatillos = new Panel();
+            dgvPlatillos = new DataGridView();
+            pnlFormPlatillo = new Panel();
+            btnEliminar = new Button();
+            btnLimpiar = new Button();
+            btnActualizar = new Button();
+            btnGuardar = new Button();
+            chkActivo = new CheckBox();
+            chkDisponible = new CheckBox();
+            numTiempo = new NumericUpDown();
+            lblTiempo = new Label();
+            numPrecio = new NumericUpDown();
+            lblPrecio = new Label();
+            txtDescripcion = new TextBox();
+            lblDesc = new Label();
+            txtNombre = new TextBox();
+            lblNombre = new Label();
+            cboCategoria = new ComboBox();
+            lblCat = new Label();
+            lblFormTit = new Label();
+            tabComandas = new TabPage();
+            pnlComandas = new Panel();
+            dgvPedidos = new DataGridView();
+            pnlAccionesComandas = new FlowLayoutPanel();
+            btnRefrescar = new Button();
+            btnEnCocina = new Button();
+            btnEnCamino = new Button();
+            btnEntregado = new Button();
+            btnCancelar = new Button();
+            pnlLoading = new Panel();
+            pbLoading = new ProgressBar();
+            lblLoading = new Label();
+            tabControl.SuspendLayout();
+            tabMenu.SuspendLayout();
+            pnlSplitMenu.SuspendLayout();
+            pnlTablaPlatillos.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvPlatillos).BeginInit();
+            pnlFormPlatillo.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)numTiempo).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)numPrecio).BeginInit();
+            tabComandas.SuspendLayout();
+            pnlComandas.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvPedidos).BeginInit();
+            pnlAccionesComandas.SuspendLayout();
+            pnlLoading.SuspendLayout();
+            SuspendLayout();
+            // 
+            // tabControl
+            // 
+            tabControl.Controls.Add(tabMenu);
+            tabControl.Controls.Add(tabComandas);
+            tabControl.Dock = DockStyle.Fill;
+            tabControl.Font = new Font("Segoe UI", 9.5F);
+            tabControl.Location = new Point(0, 0);
+            tabControl.Name = "tabControl";
+            tabControl.SelectedIndex = 0;
+            tabControl.Size = new Size(960, 600);
+            tabControl.TabIndex = 0;
+            // 
+            // tabMenu
+            // 
+            tabMenu.BackColor = Color.FromArgb(248, 250, 252);
+            tabMenu.Controls.Add(pnlSplitMenu);
+            tabMenu.Location = new Point(4, 26);
+            tabMenu.Name = "tabMenu";
+            tabMenu.Padding = new Padding(10);
+            tabMenu.Size = new Size(952, 570);
+            tabMenu.TabIndex = 0;
+            tabMenu.Text = "Catálogo de Platillos";
+            // 
+            // pnlSplitMenu
+            // 
+            pnlSplitMenu.ColumnCount = 2;
+            pnlSplitMenu.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 64F));
+            pnlSplitMenu.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 36F));
+            pnlSplitMenu.Controls.Add(pnlTablaPlatillos, 0, 0);
+            pnlSplitMenu.Controls.Add(pnlFormPlatillo, 1, 0);
+            pnlSplitMenu.Dock = DockStyle.Fill;
+            pnlSplitMenu.Location = new Point(10, 10);
+            pnlSplitMenu.Name = "pnlSplitMenu";
+            pnlSplitMenu.RowCount = 1;
+            pnlSplitMenu.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            pnlSplitMenu.Size = new Size(932, 550);
+            pnlSplitMenu.TabIndex = 0;
+            // 
+            // pnlTablaPlatillos
+            // 
+            pnlTablaPlatillos.BackColor = Color.White;
+            pnlTablaPlatillos.BorderStyle = BorderStyle.FixedSingle;
+            pnlTablaPlatillos.Controls.Add(dgvPlatillos);
+            pnlTablaPlatillos.Dock = DockStyle.Fill;
+            pnlTablaPlatillos.Location = new Point(0, 0);
+            pnlTablaPlatillos.Margin = new Padding(0, 0, 10, 0);
+            pnlTablaPlatillos.Name = "pnlTablaPlatillos";
+            pnlTablaPlatillos.Padding = new Padding(12);
+            pnlTablaPlatillos.Size = new Size(586, 550);
+            pnlTablaPlatillos.TabIndex = 0;
+            // 
+            // dgvPlatillos
+            // 
+            dgvPlatillos.AllowUserToAddRows = false;
+            dgvPlatillos.AllowUserToDeleteRows = false;
+            dgvPlatillos.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvPlatillos.BackgroundColor = Color.White;
+            dgvPlatillos.BorderStyle = BorderStyle.None;
+            dgvPlatillos.Dock = DockStyle.Fill;
+            dgvPlatillos.Location = new Point(12, 12);
+            dgvPlatillos.Name = "dgvPlatillos";
+            dgvPlatillos.ReadOnly = true;
+            dgvPlatillos.RowHeadersVisible = false;
+            dgvPlatillos.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvPlatillos.Size = new Size(560, 524);
+            dgvPlatillos.TabIndex = 0;
+            dgvPlatillos.CellClick += dgvPlatillos_CellClick;
+            // 
+            // pnlFormPlatillo
+            // 
+            pnlFormPlatillo.AutoScroll = true;
+            pnlFormPlatillo.BackColor = Color.White;
+            pnlFormPlatillo.BorderStyle = BorderStyle.FixedSingle;
+            pnlFormPlatillo.Controls.Add(btnEliminar);
+            pnlFormPlatillo.Controls.Add(btnLimpiar);
+            pnlFormPlatillo.Controls.Add(btnActualizar);
+            pnlFormPlatillo.Controls.Add(btnGuardar);
+            pnlFormPlatillo.Controls.Add(chkActivo);
+            pnlFormPlatillo.Controls.Add(chkDisponible);
+            pnlFormPlatillo.Controls.Add(numTiempo);
+            pnlFormPlatillo.Controls.Add(lblTiempo);
+            pnlFormPlatillo.Controls.Add(numPrecio);
+            pnlFormPlatillo.Controls.Add(lblPrecio);
+            pnlFormPlatillo.Controls.Add(txtDescripcion);
+            pnlFormPlatillo.Controls.Add(lblDesc);
+            pnlFormPlatillo.Controls.Add(txtNombre);
+            pnlFormPlatillo.Controls.Add(lblNombre);
+            pnlFormPlatillo.Controls.Add(cboCategoria);
+            pnlFormPlatillo.Controls.Add(lblCat);
+            pnlFormPlatillo.Controls.Add(lblFormTit);
+            pnlFormPlatillo.Dock = DockStyle.Fill;
+            pnlFormPlatillo.Location = new Point(596, 0);
+            pnlFormPlatillo.Margin = new Padding(0);
+            pnlFormPlatillo.Name = "pnlFormPlatillo";
+            pnlFormPlatillo.Size = new Size(336, 550);
+            pnlFormPlatillo.TabIndex = 1;
+            // 
+            // lblFormTit
+            // 
+            lblFormTit.AutoSize = true;
+            lblFormTit.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            lblFormTit.Location = new Point(16, 14);
+            lblFormTit.Name = "lblFormTit";
+            lblFormTit.Size = new Size(155, 20);
+            lblFormTit.TabIndex = 0;
+            lblFormTit.Text = "Gestión de Platillo";
+            // 
+            // lblCat
+            // 
+            lblCat.AutoSize = true;
+            lblCat.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblCat.Location = new Point(16, 46);
+            lblCat.Name = "lblCat";
+            lblCat.Size = new Size(68, 15);
+            lblCat.TabIndex = 1;
+            lblCat.Text = "Categoría";
+            // 
+            // cboCategoria
+            // 
+            cboCategoria.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboCategoria.Location = new Point(16, 66);
+            cboCategoria.Name = "cboCategoria";
+            cboCategoria.Size = new Size(290, 24);
+            cboCategoria.TabIndex = 2;
+            // 
+            // lblNombre
+            // 
+            lblNombre.AutoSize = true;
+            lblNombre.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblNombre.Location = new Point(16, 100);
+            lblNombre.Name = "lblNombre";
+            lblNombre.Size = new Size(128, 15);
+            lblNombre.TabIndex = 3;
+            lblNombre.Text = "Nombre del platillo";
+            // 
+            // txtNombre
+            // 
+            txtNombre.BorderStyle = BorderStyle.FixedSingle;
+            txtNombre.Location = new Point(16, 120);
+            txtNombre.Name = "txtNombre";
+            txtNombre.Size = new Size(290, 24);
+            txtNombre.TabIndex = 4;
+            // 
+            // lblDesc
+            // 
+            lblDesc.AutoSize = true;
+            lblDesc.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblDesc.Location = new Point(16, 154);
+            lblDesc.Name = "lblDesc";
+            lblDesc.Size = new Size(78, 15);
+            lblDesc.TabIndex = 5;
+            lblDesc.Text = "Descripción";
+            // 
+            // txtDescripcion
+            // 
+            txtDescripcion.BorderStyle = BorderStyle.FixedSingle;
+            txtDescripcion.Location = new Point(16, 174);
+            txtDescripcion.Multiline = true;
+            txtDescripcion.Name = "txtDescripcion";
+            txtDescripcion.Size = new Size(290, 52);
+            txtDescripcion.TabIndex = 6;
+            // 
+            // lblPrecio
+            // 
+            lblPrecio.AutoSize = true;
+            lblPrecio.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblPrecio.Location = new Point(16, 236);
+            lblPrecio.Name = "lblPrecio";
+            lblPrecio.Size = new Size(64, 15);
+            lblPrecio.TabIndex = 7;
+            lblPrecio.Text = "Precio ($)";
+            // 
+            // numPrecio
+            // 
+            numPrecio.DecimalPlaces = 2;
+            numPrecio.Location = new Point(16, 256);
+            numPrecio.Maximum = new decimal(new int[] { 50000, 0, 0, 0 });
+            numPrecio.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            numPrecio.Name = "numPrecio";
+            numPrecio.Size = new Size(138, 24);
+            numPrecio.TabIndex = 8;
+            numPrecio.Value = new decimal(new int[] { 15, 0, 0, 0 });
+            // 
+            // lblTiempo
+            // 
+            lblTiempo.AutoSize = true;
+            lblTiempo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblTiempo.Location = new Point(166, 236);
+            lblTiempo.Name = "lblTiempo";
+            lblTiempo.Size = new Size(110, 15);
+            lblTiempo.TabIndex = 9;
+            lblTiempo.Text = "Prep. (minutos)";
+            // 
+            // numTiempo
+            // 
+            numTiempo.Location = new Point(166, 256);
+            numTiempo.Maximum = new decimal(new int[] { 240, 0, 0, 0 });
+            numTiempo.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            numTiempo.Name = "numTiempo";
+            numTiempo.Size = new Size(140, 24);
+            numTiempo.TabIndex = 10;
+            numTiempo.Value = new decimal(new int[] { 20, 0, 0, 0 });
+            // 
+            // chkDisponible
+            // 
+            chkDisponible.AutoSize = true;
+            chkDisponible.Checked = true;
+            chkDisponible.CheckState = CheckState.Checked;
+            chkDisponible.Location = new Point(16, 294);
+            chkDisponible.Name = "chkDisponible";
+            chkDisponible.Size = new Size(118, 21);
+            chkDisponible.TabIndex = 11;
+            chkDisponible.Text = "Disponible hoy";
+            // 
+            // chkActivo
+            // 
+            chkActivo.AutoSize = true;
+            chkActivo.Checked = true;
+            chkActivo.CheckState = CheckState.Checked;
+            chkActivo.Location = new Point(166, 294);
+            chkActivo.Name = "chkActivo";
+            chkActivo.Size = new Size(66, 21);
+            chkActivo.TabIndex = 12;
+            chkActivo.Text = "Activo";
+            // 
+            // btnGuardar
+            // 
+            btnGuardar.BackColor = Color.FromArgb(37, 99, 235);
+            btnGuardar.Cursor = Cursors.Hand;
+            btnGuardar.FlatAppearance.BorderSize = 0;
+            btnGuardar.FlatStyle = FlatStyle.Flat;
+            btnGuardar.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnGuardar.ForeColor = Color.White;
+            btnGuardar.Location = new Point(16, 336);
+            btnGuardar.Name = "btnGuardar";
+            btnGuardar.Size = new Size(140, 36);
+            btnGuardar.TabIndex = 13;
+            btnGuardar.Text = "Guardar";
+            btnGuardar.UseVisualStyleBackColor = false;
+            btnGuardar.Click += btnGuardar_Click;
+            // 
+            // btnActualizar
+            // 
+            btnActualizar.BackColor = Color.FromArgb(2, 132, 199);
+            btnActualizar.Cursor = Cursors.Hand;
+            btnActualizar.FlatAppearance.BorderSize = 0;
+            btnActualizar.FlatStyle = FlatStyle.Flat;
+            btnActualizar.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnActualizar.ForeColor = Color.White;
+            btnActualizar.Location = new Point(166, 336);
+            btnActualizar.Name = "btnActualizar";
+            btnActualizar.Size = new Size(140, 36);
+            btnActualizar.TabIndex = 14;
+            btnActualizar.Text = "Actualizar";
+            btnActualizar.UseVisualStyleBackColor = false;
+            btnActualizar.Click += btnActualizar_Click;
+            // 
+            // btnLimpiar
+            // 
+            btnLimpiar.BackColor = Color.White;
+            btnLimpiar.Cursor = Cursors.Hand;
+            btnLimpiar.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnLimpiar.FlatStyle = FlatStyle.Flat;
+            btnLimpiar.Location = new Point(16, 380);
+            btnLimpiar.Name = "btnLimpiar";
+            btnLimpiar.Size = new Size(140, 34);
+            btnLimpiar.TabIndex = 15;
+            btnLimpiar.Text = "Limpiar";
+            btnLimpiar.UseVisualStyleBackColor = false;
+            btnLimpiar.Click += btnLimpiar_Click;
+            // 
+            // btnEliminar
+            // 
+            btnEliminar.BackColor = Color.FromArgb(220, 38, 38);
+            btnEliminar.Cursor = Cursors.Hand;
+            btnEliminar.FlatAppearance.BorderSize = 0;
+            btnEliminar.FlatStyle = FlatStyle.Flat;
+            btnEliminar.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnEliminar.ForeColor = Color.White;
+            btnEliminar.Location = new Point(166, 380);
+            btnEliminar.Name = "btnEliminar";
+            btnEliminar.Size = new Size(140, 34);
+            btnEliminar.TabIndex = 16;
+            btnEliminar.Text = "Eliminar";
+            btnEliminar.UseVisualStyleBackColor = false;
+            btnEliminar.Click += btnEliminar_Click;
+            // 
+            // tabComandas
+            // 
+            tabComandas.BackColor = Color.FromArgb(248, 250, 252);
+            tabComandas.Controls.Add(pnlComandas);
+            tabComandas.Location = new Point(4, 26);
+            tabComandas.Name = "tabComandas";
+            tabComandas.Padding = new Padding(10);
+            tabComandas.Size = new Size(952, 570);
+            tabComandas.TabIndex = 1;
+            tabComandas.Text = "Control de Comandas / Pedidos";
+            // 
+            // pnlComandas
+            // 
+            pnlComandas.BackColor = Color.White;
+            pnlComandas.BorderStyle = BorderStyle.FixedSingle;
+            pnlComandas.Controls.Add(dgvPedidos);
+            pnlComandas.Controls.Add(pnlAccionesComandas);
+            pnlComandas.Dock = DockStyle.Fill;
+            pnlComandas.Location = new Point(10, 10);
+            pnlComandas.Name = "pnlComandas";
+            pnlComandas.Padding = new Padding(14);
+            pnlComandas.Size = new Size(932, 550);
+            pnlComandas.TabIndex = 0;
+            // 
+            // pnlAccionesComandas
+            // 
+            pnlAccionesComandas.Controls.Add(btnRefrescar);
+            pnlAccionesComandas.Controls.Add(btnEnCocina);
+            pnlAccionesComandas.Controls.Add(btnEnCamino);
+            pnlAccionesComandas.Controls.Add(btnEntregado);
+            pnlAccionesComandas.Controls.Add(btnCancelar);
+            pnlAccionesComandas.Dock = DockStyle.Top;
+            pnlAccionesComandas.Location = new Point(14, 14);
+            pnlAccionesComandas.Name = "pnlAccionesComandas";
+            pnlAccionesComandas.Size = new Size(902, 48);
+            pnlAccionesComandas.TabIndex = 0;
+            // 
+            // btnRefrescar
+            // 
+            btnRefrescar.BackColor = Color.White;
+            btnRefrescar.Cursor = Cursors.Hand;
+            btnRefrescar.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnRefrescar.FlatStyle = FlatStyle.Flat;
+            btnRefrescar.Location = new Point(3, 3);
+            btnRefrescar.Name = "btnRefrescar";
+            btnRefrescar.Size = new Size(115, 34);
+            btnRefrescar.TabIndex = 0;
+            btnRefrescar.Text = "↻ Actualizar";
+            btnRefrescar.UseVisualStyleBackColor = false;
+            btnRefrescar.Click += btnRefrescar_Click;
+            // 
+            // btnEnCocina
+            // 
+            btnEnCocina.BackColor = Color.FromArgb(217, 119, 6);
+            btnEnCocina.Cursor = Cursors.Hand;
+            btnEnCocina.FlatAppearance.BorderSize = 0;
+            btnEnCocina.FlatStyle = FlatStyle.Flat;
+            btnEnCocina.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnEnCocina.ForeColor = Color.White;
+            btnEnCocina.Location = new Point(124, 3);
+            btnEnCocina.Name = "btnEnCocina";
+            btnEnCocina.Size = new Size(125, 34);
+            btnEnCocina.TabIndex = 1;
+            btnEnCocina.Text = "→ En Cocina";
+            btnEnCocina.UseVisualStyleBackColor = false;
+            btnEnCocina.Click += btnEnCocina_Click;
+            // 
+            // btnEnCamino
+            // 
+            btnEnCamino.BackColor = Color.FromArgb(2, 132, 199);
+            btnEnCamino.Cursor = Cursors.Hand;
+            btnEnCamino.FlatAppearance.BorderSize = 0;
+            btnEnCamino.FlatStyle = FlatStyle.Flat;
+            btnEnCamino.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnEnCamino.ForeColor = Color.White;
+            btnEnCamino.Location = new Point(255, 3);
+            btnEnCamino.Name = "btnEnCamino";
+            btnEnCamino.Size = new Size(125, 34);
+            btnEnCamino.TabIndex = 2;
+            btnEnCamino.Text = "→ En Camino";
+            btnEnCamino.UseVisualStyleBackColor = false;
+            btnEnCamino.Click += btnEnCamino_Click;
+            // 
+            // btnEntregado
+            // 
+            btnEntregado.BackColor = Color.FromArgb(22, 163, 74);
+            btnEntregado.Cursor = Cursors.Hand;
+            btnEntregado.FlatAppearance.BorderSize = 0;
+            btnEntregado.FlatStyle = FlatStyle.Flat;
+            btnEntregado.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnEntregado.ForeColor = Color.White;
+            btnEntregado.Location = new Point(386, 3);
+            btnEntregado.Name = "btnEntregado";
+            btnEntregado.Size = new Size(125, 34);
+            btnEntregado.TabIndex = 3;
+            btnEntregado.Text = "✓ Entregado";
+            btnEntregado.UseVisualStyleBackColor = false;
+            btnEntregado.Click += btnEntregado_Click;
+            // 
+            // btnCancelar
+            // 
+            btnCancelar.BackColor = Color.FromArgb(220, 38, 38);
+            btnCancelar.Cursor = Cursors.Hand;
+            btnCancelar.FlatAppearance.BorderSize = 0;
+            btnCancelar.FlatStyle = FlatStyle.Flat;
+            btnCancelar.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnCancelar.ForeColor = Color.White;
+            btnCancelar.Location = new Point(517, 3);
+            btnCancelar.Name = "btnCancelar";
+            btnCancelar.Size = new Size(115, 34);
+            btnCancelar.TabIndex = 4;
+            btnCancelar.Text = "✕ Cancelar";
+            btnCancelar.UseVisualStyleBackColor = false;
+            btnCancelar.Click += btnCancelar_Click;
+            // 
+            // dgvPedidos
+            // 
+            dgvPedidos.AllowUserToAddRows = false;
+            dgvPedidos.AllowUserToDeleteRows = false;
+            dgvPedidos.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvPedidos.BackgroundColor = Color.White;
+            dgvPedidos.BorderStyle = BorderStyle.None;
+            dgvPedidos.Dock = DockStyle.Fill;
+            dgvPedidos.Location = new Point(14, 62);
+            dgvPedidos.Name = "dgvPedidos";
+            dgvPedidos.ReadOnly = true;
+            dgvPedidos.RowHeadersVisible = false;
+            dgvPedidos.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvPedidos.Size = new Size(902, 472);
+            dgvPedidos.TabIndex = 1;
+            // 
+            // pnlLoading
+            // 
+            pnlLoading.BackColor = Color.FromArgb(241, 245, 249);
+            pnlLoading.Controls.Add(pbLoading);
+            pnlLoading.Controls.Add(lblLoading);
+            pnlLoading.Dock = DockStyle.Fill;
+            pnlLoading.Location = new Point(0, 0);
+            pnlLoading.Name = "pnlLoading";
+            pnlLoading.Size = new Size(960, 600);
+            pnlLoading.TabIndex = 1;
+            pnlLoading.Visible = false;
+            // 
+            // lblLoading
+            // 
+            lblLoading.Anchor = AnchorStyles.None;
+            lblLoading.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            lblLoading.ForeColor = Color.FromArgb(15, 23, 42);
+            lblLoading.Location = new Point(280, 250);
+            lblLoading.Name = "lblLoading";
+            lblLoading.Size = new Size(400, 26);
+            lblLoading.TabIndex = 0;
+            lblLoading.Text = "Cargando menú y comandas...";
+            lblLoading.TextAlign = ContentAlignment.MiddleCenter;
+            // 
+            // pbLoading
+            // 
+            pbLoading.Anchor = AnchorStyles.None;
+            pbLoading.Location = new Point(280, 286);
+            pbLoading.MarqueeAnimationSpeed = 30;
+            pbLoading.Name = "pbLoading";
+            pbLoading.Size = new Size(400, 24);
+            pbLoading.Style = ProgressBarStyle.Marquee;
+            pbLoading.TabIndex = 1;
+            // 
+            // FrmPlatillos
+            // 
+            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.FromArgb(248, 250, 252);
+            ClientSize = new Size(960, 600);
+            Controls.Add(tabControl);
+            Controls.Add(pnlLoading);
+            Name = "FrmPlatillos";
+            Text = "Menú y Comandas del Restaurante";
+            Load += FrmPlatillos_Load;
+            tabControl.ResumeLayout(false);
+            tabMenu.ResumeLayout(false);
+            pnlSplitMenu.ResumeLayout(false);
+            pnlTablaPlatillos.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dgvPlatillos).EndInit();
+            pnlFormPlatillo.ResumeLayout(false);
+            pnlFormPlatillo.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)numTiempo).EndInit();
+            ((System.ComponentModel.ISupportInitialize)numPrecio).EndInit();
+            tabComandas.ResumeLayout(false);
+            pnlComandas.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dgvPedidos).EndInit();
+            pnlAccionesComandas.ResumeLayout(false);
+            pnlLoading.ResumeLayout(false);
+            ResumeLayout(false);
+        }
+
+        #endregion
+
+        private TabControl tabControl = null!;
+        private TabPage tabMenu = null!;
+        private TableLayoutPanel pnlSplitMenu = null!;
+        private Panel pnlTablaPlatillos = null!;
+        private DataGridView dgvPlatillos = null!;
+        private Panel pnlFormPlatillo = null!;
+        private Label lblFormTit = null!;
+        private Label lblCat = null!;
+        private ComboBox cboCategoria = null!;
+        private Label lblNombre = null!;
+        private TextBox txtNombre = null!;
+        private Label lblDesc = null!;
+        private TextBox txtDescripcion = null!;
+        private Label lblPrecio = null!;
+        private NumericUpDown numPrecio = null!;
+        private Label lblTiempo = null!;
+        private NumericUpDown numTiempo = null!;
+        private CheckBox chkDisponible = null!;
+        private CheckBox chkActivo = null!;
+        private Button btnGuardar = null!;
+        private Button btnActualizar = null!;
+        private Button btnLimpiar = null!;
+        private Button btnEliminar = null!;
+        private TabPage tabComandas = null!;
+        private Panel pnlComandas = null!;
+        private FlowLayoutPanel pnlAccionesComandas = null!;
+        private Button btnRefrescar = null!;
+        private Button btnEnCocina = null!;
+        private Button btnEnCamino = null!;
+        private Button btnEntregado = null!;
+        private Button btnCancelar = null!;
+        private DataGridView dgvPedidos = null!;
+        private Panel pnlLoading = null!;
+        private Label lblLoading = null!;
+        private ProgressBar pbLoading = null!;
+    }
+}
