@@ -48,6 +48,7 @@ namespace Hotel.Interfaz.Formularios
             dgvReservas = new DataGridView();
             pnlTopLista = new Panel();
             btnCancelarReserva = new Button();
+            btnPagarAnticipo = new Button();
             btnRefrescarLista = new Button();
             pnlLoading = new Panel();
             pbLoading = new ProgressBar();
@@ -399,6 +400,7 @@ namespace Hotel.Interfaz.Formularios
             // 
             // pnlTopLista
             // 
+            pnlTopLista.Controls.Add(btnPagarAnticipo);
             pnlTopLista.Controls.Add(btnCancelarReserva);
             pnlTopLista.Controls.Add(btnRefrescarLista);
             pnlTopLista.Dock = DockStyle.Top;
@@ -436,6 +438,22 @@ namespace Hotel.Interfaz.Formularios
             btnCancelarReserva.Text = "Cancelar Seleccionada";
             btnCancelarReserva.UseVisualStyleBackColor = false;
             btnCancelarReserva.Click += btnCancelarReserva_Click;
+            // 
+            // btnPagarAnticipo
+            // 
+            btnPagarAnticipo.BackColor = Color.FromArgb(22, 163, 74);
+            btnPagarAnticipo.Cursor = Cursors.Hand;
+            btnPagarAnticipo.FlatAppearance.BorderSize = 0;
+            btnPagarAnticipo.FlatStyle = FlatStyle.Flat;
+            btnPagarAnticipo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnPagarAnticipo.ForeColor = Color.White;
+            btnPagarAnticipo.Location = new Point(315, 4);
+            btnPagarAnticipo.Name = "btnPagarAnticipo";
+            btnPagarAnticipo.Size = new Size(175, 34);
+            btnPagarAnticipo.TabIndex = 2;
+            btnPagarAnticipo.Text = "Pagar Anticipo";
+            btnPagarAnticipo.UseVisualStyleBackColor = false;
+            btnPagarAnticipo.Click += btnPagarAnticipo_Click;
             // 
             // dgvReservas
             // 
@@ -550,6 +568,7 @@ namespace Hotel.Interfaz.Formularios
         private Panel pnlTopLista = null!;
         private Button btnRefrescarLista = null!;
         private Button btnCancelarReserva = null!;
+        private Button btnPagarAnticipo = null!;
         private DataGridView dgvReservas = null!;
         private Panel pnlLoading = null!;
         private Label lblLoading = null!;

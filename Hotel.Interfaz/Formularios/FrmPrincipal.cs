@@ -24,32 +24,54 @@ namespace Hotel.Interfaz.Formularios
 
         private void ConfigurarSegunRol()
         {
-            bool esAdmin = _sesion.EsAdministrador;
+            bool esCocina = _sesion.EsCocina;
+            bool esAdmin = _sesion.EsAdministrador && !esCocina;
 
-            Text = esAdmin
-                ? "Hotel Suite — Panel de Administración"
-                : "Hotel Suite — Portal del Huésped";
+            Text = esCocina
+                ? "Hotel Suite — Panel de Cocina"
+                : esAdmin
+                    ? "Hotel Suite — Panel de Administración"
+                    : "Hotel Suite — Portal del Huésped";
 
             lblUsuario.Text = _sesion.NombreCompleto;
-            lblRolBadge.Text = esAdmin ? _sesion.NombreRol : $"Huésped · {_sesion.NombreRol}";
-            lblRolBadge.ForeColor = esAdmin ? TemaMinimalista.Primario : TemaMinimalista.Exito;
-            lblRolBadge.BackColor = esAdmin ? Color.FromArgb(239, 246, 255) : Color.FromArgb(240, 253, 244);
+            lblRolBadge.Text = esCocina
+                ? $"Cocina · {_sesion.NombreRol}"
+                : esAdmin
+                    ? _sesion.NombreRol
+                    : $"Huésped · {_sesion.NombreRol}";
+
+            if (esCocina)
+            {
+                lblRolBadge.ForeColor = Color.FromArgb(180, 83, 9);
+                lblRolBadge.BackColor = Color.FromArgb(254, 243, 199);
+            }
+            else
+            {
+                lblRolBadge.ForeColor = esAdmin ? TemaMinimalista.Primario : TemaMinimalista.Exito;
+                lblRolBadge.BackColor = esAdmin ? Color.FromArgb(239, 246, 255) : Color.FromArgb(240, 253, 244);
+            }
 
             // Visibilidad de apartados según perfil
             btnNavDashboard.Visible = esAdmin;
             btnNavHabitaciones.Visible = esAdmin;
             btnNavTipos.Visible = esAdmin;
             btnNavClientes.Visible = esAdmin;
-            btnNavReservaciones.Visible = true;
+            btnNavReservaciones.Visible = !esCocina;
             btnNavReservaciones.Text = esAdmin ? "  ◷   Reservaciones" : "  ◷   Reservar Habitación";
             btnNavCheckInOut.Visible = esAdmin;
-            btnNavRestauranteAdmin.Visible = esAdmin;
+            btnNavRestauranteAdmin.Visible = esAdmin || esCocina;
+            btnNavRestauranteAdmin.Text = esCocina ? "  ♨   Comandas y Cocina" : "  ♨   Restaurante y Comandas";
             btnNavReportes.Visible = esAdmin;
 
-            btnNavMiEstadia.Visible = !esAdmin;
-            btnNavRestauranteUsuario.Visible = !esAdmin;
+            btnNavMiEstadia.Visible = !esAdmin && !esCocina;
+            btnNavRestauranteUsuario.Visible = !esAdmin && !esCocina;
 
-            if (esAdmin)
+            if (esCocina)
+            {
+                ActivarBoton(btnNavRestauranteAdmin);
+                AbrirSeccion<FrmPlatillos>("Panel de Cocina y Comandas");
+            }
+            else if (esAdmin)
             {
                 ActivarBoton(btnNavDashboard);
                 AbrirSeccion<FrmDashboardAdmin>("Panel Principal");
@@ -145,7 +167,7 @@ namespace Hotel.Interfaz.Formularios
         private void btnNavClientes_Click(object? sender, EventArgs e) { ActivarBoton(btnNavClientes); AbrirSeccion<FrmClientes>("Registro y Gestión de Clientes"); }
         private void btnNavReservaciones_Click(object? sender, EventArgs e) { ActivarBoton(btnNavReservaciones); AbrirSeccion<FrmNuevaReservacion>(_sesion.EsAdministrador ? "Gestión de Reservaciones" : "Reservar Habitación"); }
         private void btnNavCheckInOut_Click(object? sender, EventArgs e) { ActivarBoton(btnNavCheckInOut); AbrirSeccion<FrmCheckInOut>("Check-In, Check-Out y Pagos"); }
-        private void btnNavRestauranteAdmin_Click(object? sender, EventArgs e) { ActivarBoton(btnNavRestauranteAdmin); AbrirSeccion<FrmPlatillos>("Menú y Comandas del Restaurante"); }
+        private void btnNavRestauranteAdmin_Click(object? sender, EventArgs e) { ActivarBoton(btnNavRestauranteAdmin); AbrirSeccion<FrmPlatillos>(_sesion.EsCocina ? "Panel de Cocina y Comandas" : "Menú y Comandas del Restaurante"); }
         private void btnNavRestauranteUsuario_Click(object? sender, EventArgs e) { ActivarBoton(btnNavRestauranteUsuario); AbrirSeccion<FrmRestauranteHuespedes>("Restaurante y Room Service"); }
         private void btnNavReportes_Click(object? sender, EventArgs e) { ActivarBoton(btnNavReportes); AbrirSeccion<FrmReportesOcupacion>("Reportes"); }
     }

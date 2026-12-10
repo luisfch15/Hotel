@@ -57,6 +57,7 @@ namespace Hotel.Interfaz
 
                 // Formularios (Windows Forms)
                 services.AddTransient<FrmLogin>();
+                services.AddTransient<FrmRegistroCliente>();
                 services.AddTransient<FrmPrincipal>();
                 services.AddTransient<FrmDashboardAdmin>();
                 services.AddTransient<FrmMiEstadiaUsuario>();

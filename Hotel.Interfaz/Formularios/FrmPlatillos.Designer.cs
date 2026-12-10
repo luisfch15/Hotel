@@ -17,6 +17,7 @@ namespace Hotel.Interfaz.Formularios
 
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
             tabControl = new TabControl();
             tabMenu = new TabPage();
             pnlSplitMenu = new TableLayoutPanel();
@@ -42,16 +43,36 @@ namespace Hotel.Interfaz.Formularios
             lblFormTit = new Label();
             tabComandas = new TabPage();
             pnlComandas = new Panel();
+            pnlSplitComandas = new TableLayoutPanel();
+            pnlTablaComandas = new Panel();
             dgvPedidos = new DataGridView();
+            lblListaTit = new Label();
+            pnlDetalleComanda = new Panel();
+            dgvDetallePedido = new DataGridView();
+            lblDetTotal = new Label();
+            pnlDetHeader = new Panel();
+            lblDetInstrucciones = new Label();
+            lblDetTiempos = new Label();
+            lblDetDestino = new Label();
+            lblDetCodigo = new Label();
             pnlAccionesComandas = new FlowLayoutPanel();
             btnRefrescar = new Button();
             btnEnCocina = new Button();
             btnEnCamino = new Button();
             btnEntregado = new Button();
             btnCancelar = new Button();
+            lblResumenCola = new Label();
+            pnlFiltrosComandas = new Panel();
+            lblUltimaAct = new Label();
+            chkAutoRefresco = new CheckBox();
+            txtBuscarComanda = new TextBox();
+            lblBuscarComanda = new Label();
+            cboFiltroEstado = new ComboBox();
+            lblFiltroEstado = new Label();
             pnlLoading = new Panel();
             pbLoading = new ProgressBar();
             lblLoading = new Label();
+            tmrAutoRefresco = new System.Windows.Forms.Timer(components);
             tabControl.SuspendLayout();
             tabMenu.SuspendLayout();
             pnlSplitMenu.SuspendLayout();
@@ -62,8 +83,14 @@ namespace Hotel.Interfaz.Formularios
             ((System.ComponentModel.ISupportInitialize)numPrecio).BeginInit();
             tabComandas.SuspendLayout();
             pnlComandas.SuspendLayout();
+            pnlSplitComandas.SuspendLayout();
+            pnlTablaComandas.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvPedidos).BeginInit();
+            pnlDetalleComanda.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvDetallePedido).BeginInit();
+            pnlDetHeader.SuspendLayout();
             pnlAccionesComandas.SuspendLayout();
+            pnlFiltrosComandas.SuspendLayout();
             pnlLoading.SuspendLayout();
             SuspendLayout();
             // 
@@ -367,29 +394,113 @@ namespace Hotel.Interfaz.Formularios
             // 
             // pnlComandas
             // 
-            pnlComandas.BackColor = Color.White;
-            pnlComandas.BorderStyle = BorderStyle.FixedSingle;
-            pnlComandas.Controls.Add(dgvPedidos);
+            pnlComandas.BackColor = Color.FromArgb(248, 250, 252);
+            pnlComandas.Controls.Add(pnlSplitComandas);
             pnlComandas.Controls.Add(pnlAccionesComandas);
+            pnlComandas.Controls.Add(pnlFiltrosComandas);
             pnlComandas.Dock = DockStyle.Fill;
             pnlComandas.Location = new Point(10, 10);
             pnlComandas.Name = "pnlComandas";
-            pnlComandas.Padding = new Padding(14);
             pnlComandas.Size = new Size(932, 550);
             pnlComandas.TabIndex = 0;
             // 
+            // pnlFiltrosComandas
+            // 
+            pnlFiltrosComandas.BackColor = Color.White;
+            pnlFiltrosComandas.BorderStyle = BorderStyle.FixedSingle;
+            pnlFiltrosComandas.Controls.Add(lblUltimaAct);
+            pnlFiltrosComandas.Controls.Add(chkAutoRefresco);
+            pnlFiltrosComandas.Controls.Add(txtBuscarComanda);
+            pnlFiltrosComandas.Controls.Add(lblBuscarComanda);
+            pnlFiltrosComandas.Controls.Add(cboFiltroEstado);
+            pnlFiltrosComandas.Controls.Add(lblFiltroEstado);
+            pnlFiltrosComandas.Dock = DockStyle.Top;
+            pnlFiltrosComandas.Location = new Point(0, 0);
+            pnlFiltrosComandas.Name = "pnlFiltrosComandas";
+            pnlFiltrosComandas.Size = new Size(932, 46);
+            pnlFiltrosComandas.TabIndex = 0;
+            // 
+            // lblFiltroEstado
+            // 
+            lblFiltroEstado.AutoSize = true;
+            lblFiltroEstado.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblFiltroEstado.Location = new Point(12, 14);
+            lblFiltroEstado.Name = "lblFiltroEstado";
+            lblFiltroEstado.Size = new Size(51, 15);
+            lblFiltroEstado.TabIndex = 0;
+            lblFiltroEstado.Text = "Estado:";
+            // 
+            // cboFiltroEstado
+            // 
+            cboFiltroEstado.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboFiltroEstado.Items.AddRange(new object[] { "Activos (Pendientes)", "Todos", "Recibido", "En Cocina", "En Camino", "Entregado", "Cancelado" });
+            cboFiltroEstado.Location = new Point(68, 10);
+            cboFiltroEstado.Name = "cboFiltroEstado";
+            cboFiltroEstado.Size = new Size(168, 24);
+            cboFiltroEstado.TabIndex = 1;
+            cboFiltroEstado.SelectedIndexChanged += cboFiltroEstado_SelectedIndexChanged;
+            // 
+            // lblBuscarComanda
+            // 
+            lblBuscarComanda.AutoSize = true;
+            lblBuscarComanda.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblBuscarComanda.Location = new Point(250, 14);
+            lblBuscarComanda.Name = "lblBuscarComanda";
+            lblBuscarComanda.Size = new Size(52, 15);
+            lblBuscarComanda.TabIndex = 2;
+            lblBuscarComanda.Text = "Buscar:";
+            // 
+            // txtBuscarComanda
+            // 
+            txtBuscarComanda.BorderStyle = BorderStyle.FixedSingle;
+            txtBuscarComanda.Location = new Point(308, 10);
+            txtBuscarComanda.Name = "txtBuscarComanda";
+            txtBuscarComanda.PlaceholderText = "Código, habitación, mesa o huésped...";
+            txtBuscarComanda.Size = new Size(230, 24);
+            txtBuscarComanda.TabIndex = 3;
+            txtBuscarComanda.TextChanged += txtBuscarComanda_TextChanged;
+            // 
+            // chkAutoRefresco
+            // 
+            chkAutoRefresco.AutoSize = true;
+            chkAutoRefresco.Checked = true;
+            chkAutoRefresco.CheckState = CheckState.Checked;
+            chkAutoRefresco.Font = new Font("Segoe UI", 9F);
+            chkAutoRefresco.Location = new Point(554, 13);
+            chkAutoRefresco.Name = "chkAutoRefresco";
+            chkAutoRefresco.Size = new Size(155, 19);
+            chkAutoRefresco.TabIndex = 4;
+            chkAutoRefresco.Text = "Auto-actualizar (20s)";
+            chkAutoRefresco.CheckedChanged += chkAutoRefresco_CheckedChanged;
+            // 
+            // lblUltimaAct
+            // 
+            lblUltimaAct.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblUltimaAct.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            lblUltimaAct.ForeColor = Color.FromArgb(100, 116, 139);
+            lblUltimaAct.Location = new Point(718, 13);
+            lblUltimaAct.Name = "lblUltimaAct";
+            lblUltimaAct.Size = new Size(202, 20);
+            lblUltimaAct.TabIndex = 5;
+            lblUltimaAct.Text = "Listo";
+            lblUltimaAct.TextAlign = ContentAlignment.MiddleRight;
+            // 
             // pnlAccionesComandas
             // 
+            pnlAccionesComandas.BackColor = Color.White;
+            pnlAccionesComandas.BorderStyle = BorderStyle.FixedSingle;
             pnlAccionesComandas.Controls.Add(btnRefrescar);
             pnlAccionesComandas.Controls.Add(btnEnCocina);
             pnlAccionesComandas.Controls.Add(btnEnCamino);
             pnlAccionesComandas.Controls.Add(btnEntregado);
             pnlAccionesComandas.Controls.Add(btnCancelar);
+            pnlAccionesComandas.Controls.Add(lblResumenCola);
             pnlAccionesComandas.Dock = DockStyle.Top;
-            pnlAccionesComandas.Location = new Point(14, 14);
+            pnlAccionesComandas.Location = new Point(0, 46);
             pnlAccionesComandas.Name = "pnlAccionesComandas";
-            pnlAccionesComandas.Size = new Size(902, 48);
-            pnlAccionesComandas.TabIndex = 0;
+            pnlAccionesComandas.Padding = new Padding(8, 5, 8, 5);
+            pnlAccionesComandas.Size = new Size(932, 48);
+            pnlAccionesComandas.TabIndex = 1;
             // 
             // btnRefrescar
             // 
@@ -397,9 +508,9 @@ namespace Hotel.Interfaz.Formularios
             btnRefrescar.Cursor = Cursors.Hand;
             btnRefrescar.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
             btnRefrescar.FlatStyle = FlatStyle.Flat;
-            btnRefrescar.Location = new Point(3, 3);
+            btnRefrescar.Location = new Point(11, 8);
             btnRefrescar.Name = "btnRefrescar";
-            btnRefrescar.Size = new Size(115, 34);
+            btnRefrescar.Size = new Size(110, 32);
             btnRefrescar.TabIndex = 0;
             btnRefrescar.Text = "↻ Actualizar";
             btnRefrescar.UseVisualStyleBackColor = false;
@@ -413,9 +524,9 @@ namespace Hotel.Interfaz.Formularios
             btnEnCocina.FlatStyle = FlatStyle.Flat;
             btnEnCocina.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnEnCocina.ForeColor = Color.White;
-            btnEnCocina.Location = new Point(124, 3);
+            btnEnCocina.Location = new Point(127, 8);
             btnEnCocina.Name = "btnEnCocina";
-            btnEnCocina.Size = new Size(125, 34);
+            btnEnCocina.Size = new Size(118, 32);
             btnEnCocina.TabIndex = 1;
             btnEnCocina.Text = "→ En Cocina";
             btnEnCocina.UseVisualStyleBackColor = false;
@@ -429,9 +540,9 @@ namespace Hotel.Interfaz.Formularios
             btnEnCamino.FlatStyle = FlatStyle.Flat;
             btnEnCamino.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnEnCamino.ForeColor = Color.White;
-            btnEnCamino.Location = new Point(255, 3);
+            btnEnCamino.Location = new Point(251, 8);
             btnEnCamino.Name = "btnEnCamino";
-            btnEnCamino.Size = new Size(125, 34);
+            btnEnCamino.Size = new Size(118, 32);
             btnEnCamino.TabIndex = 2;
             btnEnCamino.Text = "→ En Camino";
             btnEnCamino.UseVisualStyleBackColor = false;
@@ -445,9 +556,9 @@ namespace Hotel.Interfaz.Formularios
             btnEntregado.FlatStyle = FlatStyle.Flat;
             btnEntregado.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnEntregado.ForeColor = Color.White;
-            btnEntregado.Location = new Point(386, 3);
+            btnEntregado.Location = new Point(375, 8);
             btnEntregado.Name = "btnEntregado";
-            btnEntregado.Size = new Size(125, 34);
+            btnEntregado.Size = new Size(118, 32);
             btnEntregado.TabIndex = 3;
             btnEntregado.Text = "✓ Entregado";
             btnEntregado.UseVisualStyleBackColor = false;
@@ -461,13 +572,66 @@ namespace Hotel.Interfaz.Formularios
             btnCancelar.FlatStyle = FlatStyle.Flat;
             btnCancelar.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnCancelar.ForeColor = Color.White;
-            btnCancelar.Location = new Point(517, 3);
+            btnCancelar.Location = new Point(499, 8);
             btnCancelar.Name = "btnCancelar";
-            btnCancelar.Size = new Size(115, 34);
+            btnCancelar.Size = new Size(106, 32);
             btnCancelar.TabIndex = 4;
             btnCancelar.Text = "✕ Cancelar";
             btnCancelar.UseVisualStyleBackColor = false;
             btnCancelar.Click += btnCancelar_Click;
+            // 
+            // lblResumenCola
+            // 
+            lblResumenCola.AutoSize = true;
+            lblResumenCola.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblResumenCola.ForeColor = Color.FromArgb(30, 41, 59);
+            lblResumenCola.Location = new Point(618, 15);
+            lblResumenCola.Margin = new Padding(12, 10, 4, 0);
+            lblResumenCola.Name = "lblResumenCola";
+            lblResumenCola.Size = new Size(238, 15);
+            lblResumenCola.TabIndex = 5;
+            lblResumenCola.Text = "Recibidos: 0  |  En Cocina: 0  |  En Camino: 0";
+            // 
+            // pnlSplitComandas
+            // 
+            pnlSplitComandas.ColumnCount = 2;
+            pnlSplitComandas.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 56F));
+            pnlSplitComandas.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 44F));
+            pnlSplitComandas.Controls.Add(pnlTablaComandas, 0, 0);
+            pnlSplitComandas.Controls.Add(pnlDetalleComanda, 1, 0);
+            pnlSplitComandas.Dock = DockStyle.Fill;
+            pnlSplitComandas.Location = new Point(0, 94);
+            pnlSplitComandas.Name = "pnlSplitComandas";
+            pnlSplitComandas.Padding = new Padding(0, 10, 0, 0);
+            pnlSplitComandas.RowCount = 1;
+            pnlSplitComandas.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            pnlSplitComandas.Size = new Size(932, 456);
+            pnlSplitComandas.TabIndex = 2;
+            // 
+            // pnlTablaComandas
+            // 
+            pnlTablaComandas.BackColor = Color.White;
+            pnlTablaComandas.BorderStyle = BorderStyle.FixedSingle;
+            pnlTablaComandas.Controls.Add(dgvPedidos);
+            pnlTablaComandas.Controls.Add(lblListaTit);
+            pnlTablaComandas.Dock = DockStyle.Fill;
+            pnlTablaComandas.Location = new Point(0, 10);
+            pnlTablaComandas.Margin = new Padding(0, 0, 10, 0);
+            pnlTablaComandas.Name = "pnlTablaComandas";
+            pnlTablaComandas.Padding = new Padding(10);
+            pnlTablaComandas.Size = new Size(512, 446);
+            pnlTablaComandas.TabIndex = 0;
+            // 
+            // lblListaTit
+            // 
+            lblListaTit.Dock = DockStyle.Top;
+            lblListaTit.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblListaTit.ForeColor = Color.FromArgb(15, 23, 42);
+            lblListaTit.Location = new Point(10, 10);
+            lblListaTit.Name = "lblListaTit";
+            lblListaTit.Size = new Size(490, 26);
+            lblListaTit.TabIndex = 0;
+            lblListaTit.Text = "Cola de Pedidos (selecciona uno para ver la comanda)";
             // 
             // dgvPedidos
             // 
@@ -477,13 +641,120 @@ namespace Hotel.Interfaz.Formularios
             dgvPedidos.BackgroundColor = Color.White;
             dgvPedidos.BorderStyle = BorderStyle.None;
             dgvPedidos.Dock = DockStyle.Fill;
-            dgvPedidos.Location = new Point(14, 62);
+            dgvPedidos.Location = new Point(10, 36);
+            dgvPedidos.MultiSelect = false;
             dgvPedidos.Name = "dgvPedidos";
             dgvPedidos.ReadOnly = true;
             dgvPedidos.RowHeadersVisible = false;
             dgvPedidos.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvPedidos.Size = new Size(902, 472);
+            dgvPedidos.Size = new Size(490, 398);
             dgvPedidos.TabIndex = 1;
+            dgvPedidos.CellFormatting += dgvPedidos_CellFormatting;
+            dgvPedidos.SelectionChanged += dgvPedidos_SelectionChanged;
+            // 
+            // pnlDetalleComanda
+            // 
+            pnlDetalleComanda.BackColor = Color.White;
+            pnlDetalleComanda.BorderStyle = BorderStyle.FixedSingle;
+            pnlDetalleComanda.Controls.Add(dgvDetallePedido);
+            pnlDetalleComanda.Controls.Add(lblDetTotal);
+            pnlDetalleComanda.Controls.Add(pnlDetHeader);
+            pnlDetalleComanda.Dock = DockStyle.Fill;
+            pnlDetalleComanda.Location = new Point(522, 10);
+            pnlDetalleComanda.Margin = new Padding(0);
+            pnlDetalleComanda.Name = "pnlDetalleComanda";
+            pnlDetalleComanda.Padding = new Padding(12);
+            pnlDetalleComanda.Size = new Size(410, 446);
+            pnlDetalleComanda.TabIndex = 1;
+            // 
+            // pnlDetHeader
+            // 
+            pnlDetHeader.Controls.Add(lblDetInstrucciones);
+            pnlDetHeader.Controls.Add(lblDetTiempos);
+            pnlDetHeader.Controls.Add(lblDetDestino);
+            pnlDetHeader.Controls.Add(lblDetCodigo);
+            pnlDetHeader.Dock = DockStyle.Top;
+            pnlDetHeader.Location = new Point(12, 12);
+            pnlDetHeader.Name = "pnlDetHeader";
+            pnlDetHeader.Size = new Size(384, 152);
+            pnlDetHeader.TabIndex = 0;
+            // 
+            // lblDetCodigo
+            // 
+            lblDetCodigo.Dock = DockStyle.Top;
+            lblDetCodigo.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            lblDetCodigo.ForeColor = Color.FromArgb(15, 23, 42);
+            lblDetCodigo.Location = new Point(0, 0);
+            lblDetCodigo.Name = "lblDetCodigo";
+            lblDetCodigo.Size = new Size(384, 26);
+            lblDetCodigo.TabIndex = 0;
+            lblDetCodigo.Text = "Detalle de la Comanda";
+            // 
+            // lblDetDestino
+            // 
+            lblDetDestino.Dock = DockStyle.Top;
+            lblDetDestino.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            lblDetDestino.ForeColor = Color.FromArgb(37, 99, 235);
+            lblDetDestino.Location = new Point(0, 26);
+            lblDetDestino.Name = "lblDetDestino";
+            lblDetDestino.Size = new Size(384, 36);
+            lblDetDestino.TabIndex = 1;
+            lblDetDestino.Text = "Selecciona un pedido de la cola para ver los platillos a preparar.";
+            // 
+            // lblDetTiempos
+            // 
+            lblDetTiempos.Dock = DockStyle.Top;
+            lblDetTiempos.Font = new Font("Segoe UI", 8.5F);
+            lblDetTiempos.ForeColor = Color.FromArgb(71, 85, 105);
+            lblDetTiempos.Location = new Point(0, 62);
+            lblDetTiempos.Name = "lblDetTiempos";
+            lblDetTiempos.Size = new Size(384, 34);
+            lblDetTiempos.TabIndex = 2;
+            lblDetTiempos.Text = string.Empty;
+            // 
+            // lblDetInstrucciones
+            // 
+            lblDetInstrucciones.BackColor = Color.FromArgb(248, 250, 252);
+            lblDetInstrucciones.BorderStyle = BorderStyle.FixedSingle;
+            lblDetInstrucciones.Dock = DockStyle.Fill;
+            lblDetInstrucciones.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblDetInstrucciones.ForeColor = Color.FromArgb(71, 85, 105);
+            lblDetInstrucciones.Location = new Point(0, 96);
+            lblDetInstrucciones.Name = "lblDetInstrucciones";
+            lblDetInstrucciones.Padding = new Padding(8, 5, 8, 5);
+            lblDetInstrucciones.Size = new Size(384, 56);
+            lblDetInstrucciones.TabIndex = 3;
+            lblDetInstrucciones.Text = "Instrucciones especiales: —";
+            // 
+            // lblDetTotal
+            // 
+            lblDetTotal.BackColor = Color.FromArgb(248, 250, 252);
+            lblDetTotal.Dock = DockStyle.Bottom;
+            lblDetTotal.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            lblDetTotal.ForeColor = Color.FromArgb(15, 23, 42);
+            lblDetTotal.Location = new Point(12, 404);
+            lblDetTotal.Name = "lblDetTotal";
+            lblDetTotal.Padding = new Padding(8, 0, 8, 0);
+            lblDetTotal.Size = new Size(384, 28);
+            lblDetTotal.TabIndex = 2;
+            lblDetTotal.Text = "Total: $0.00";
+            lblDetTotal.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // dgvDetallePedido
+            // 
+            dgvDetallePedido.AllowUserToAddRows = false;
+            dgvDetallePedido.AllowUserToDeleteRows = false;
+            dgvDetallePedido.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvDetallePedido.BackgroundColor = Color.White;
+            dgvDetallePedido.BorderStyle = BorderStyle.None;
+            dgvDetallePedido.Dock = DockStyle.Fill;
+            dgvDetallePedido.Location = new Point(12, 164);
+            dgvDetallePedido.Name = "dgvDetallePedido";
+            dgvDetallePedido.ReadOnly = true;
+            dgvDetallePedido.RowHeadersVisible = false;
+            dgvDetallePedido.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvDetallePedido.Size = new Size(384, 240);
+            dgvDetallePedido.TabIndex = 1;
             // 
             // pnlLoading
             // 
@@ -519,6 +790,11 @@ namespace Hotel.Interfaz.Formularios
             pbLoading.Style = ProgressBarStyle.Marquee;
             pbLoading.TabIndex = 1;
             // 
+            // tmrAutoRefresco
+            // 
+            tmrAutoRefresco.Interval = 20000;
+            tmrAutoRefresco.Tick += tmrAutoRefresco_Tick;
+            // 
             // FrmPlatillos
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -541,8 +817,16 @@ namespace Hotel.Interfaz.Formularios
             ((System.ComponentModel.ISupportInitialize)numPrecio).EndInit();
             tabComandas.ResumeLayout(false);
             pnlComandas.ResumeLayout(false);
+            pnlSplitComandas.ResumeLayout(false);
+            pnlTablaComandas.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvPedidos).EndInit();
+            pnlDetalleComanda.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dgvDetallePedido).EndInit();
+            pnlDetHeader.ResumeLayout(false);
             pnlAccionesComandas.ResumeLayout(false);
+            pnlAccionesComandas.PerformLayout();
+            pnlFiltrosComandas.ResumeLayout(false);
+            pnlFiltrosComandas.PerformLayout();
             pnlLoading.ResumeLayout(false);
             ResumeLayout(false);
         }
@@ -574,15 +858,35 @@ namespace Hotel.Interfaz.Formularios
         private Button btnEliminar = null!;
         private TabPage tabComandas = null!;
         private Panel pnlComandas = null!;
+        private Panel pnlFiltrosComandas = null!;
+        private Label lblFiltroEstado = null!;
+        private ComboBox cboFiltroEstado = null!;
+        private Label lblBuscarComanda = null!;
+        private TextBox txtBuscarComanda = null!;
+        private CheckBox chkAutoRefresco = null!;
+        private Label lblUltimaAct = null!;
         private FlowLayoutPanel pnlAccionesComandas = null!;
         private Button btnRefrescar = null!;
         private Button btnEnCocina = null!;
         private Button btnEnCamino = null!;
         private Button btnEntregado = null!;
         private Button btnCancelar = null!;
+        private Label lblResumenCola = null!;
+        private TableLayoutPanel pnlSplitComandas = null!;
+        private Panel pnlTablaComandas = null!;
+        private Label lblListaTit = null!;
         private DataGridView dgvPedidos = null!;
+        private Panel pnlDetalleComanda = null!;
+        private Panel pnlDetHeader = null!;
+        private Label lblDetCodigo = null!;
+        private Label lblDetDestino = null!;
+        private Label lblDetTiempos = null!;
+        private Label lblDetInstrucciones = null!;
+        private DataGridView dgvDetallePedido = null!;
+        private Label lblDetTotal = null!;
         private Panel pnlLoading = null!;
         private Label lblLoading = null!;
         private ProgressBar pbLoading = null!;
+        private System.Windows.Forms.Timer tmrAutoRefresco = null!;
     }
 }

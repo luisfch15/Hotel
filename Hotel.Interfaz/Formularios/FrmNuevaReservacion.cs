@@ -9,6 +9,7 @@ namespace Hotel.Interfaz.Formularios
         private readonly HabitacionControlador _habCtrl;
         private readonly ReservacionControlador _resCtrl;
         private readonly ClienteControlador _cliCtrl;
+        private readonly PagoFacturaControlador _pagoCtrl;
         private readonly SesionActual _sesion;
 
         private List<ETTiposHabitacion> _tipos = new();
@@ -21,17 +22,20 @@ namespace Hotel.Interfaz.Formularios
             HabitacionControlador habCtrl,
             ReservacionControlador resCtrl,
             ClienteControlador cliCtrl,
+            PagoFacturaControlador pagoCtrl,
             SesionActual sesion)
         {
             InitializeComponent();
             _habCtrl = habCtrl;
             _resCtrl = resCtrl;
             _cliCtrl = cliCtrl;
+            _pagoCtrl = pagoCtrl;
             _sesion = sesion;
 
             dtpEntrada.Value = DateTime.Today.AddDays(1);
             dtpSalida.Value = DateTime.Today.AddDays(3);
             tabLista.Text = _sesion.EsAdministrador ? "Todas las Reservaciones" : "Mis Reservaciones";
+            btnPagarAnticipo.Visible = !_sesion.EsAdministrador;
         }
 
         private void MostrarCarga(string mensaje = "Procesando...")
@@ -54,6 +58,7 @@ namespace Hotel.Interfaz.Formularios
         private async void btnConfirmar_Click(object? sender, EventArgs e) => await ConfirmarReservacionAsync();
         private async void btnRefrescarLista_Click(object? sender, EventArgs e) => await CargarReservacionesAsync();
         private async void btnCancelarReserva_Click(object? sender, EventArgs e) => await CancelarSeleccionadaAsync();
+        private async void btnPagarAnticipo_Click(object? sender, EventArgs e) => await PagarAnticipoSeleccionadaAsync();
 
         private void dgvDisponibles_CellClick(object? sender, DataGridViewCellEventArgs e)
         {
@@ -304,6 +309,32 @@ namespace Hotel.Interfaz.Formularios
             {
                 OcultarCarga();
             }
+        }
+
+        private async Task PagarAnticipoSeleccionadaAsync()
+        {
+            if (dgvReservas.CurrentRow == null || dgvReservas.CurrentRow.Index >= _reservaciones.Count)
+            {
+                MessageBox.Show("Selecciona una reservación de la tabla.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var r = _reservaciones[dgvReservas.CurrentRow.Index];
+            if (r.Estado != "Pendiente Pago" && r.Estado != "PendientePago")
+            {
+                MessageBox.Show($"La reservación {r.Codigo} no tiene anticipo pendiente (estado: '{r.Estado}').", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            if (FrmPagoAnticipo.CalcularAnticipoPendiente(r) <= 0)
+            {
+                MessageBox.Show($"La reservación {r.Codigo} ya tiene cubierto su anticipo.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using var frmPago = new FrmPagoAnticipo(_pagoCtrl, _sesion, r);
+            if (frmPago.ShowDialog(this) == DialogResult.OK)
+                await CargarReservacionesAsync();
         }
     }
 }

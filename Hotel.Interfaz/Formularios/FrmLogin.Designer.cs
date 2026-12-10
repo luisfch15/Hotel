@@ -18,9 +18,8 @@ namespace Hotel.Interfaz.Formularios
         private void InitializeComponent()
         {
             pnlCard = new Panel();
-            btnDemoUsuario = new Button();
-            btnDemoAdmin = new Button();
-            lblDemo = new Label();
+            btnRegistrarse = new Button();
+            lblRegistro = new Label();
             pnlSeparador = new Panel();
             btnIngresar = new Button();
             lblError = new Label();
@@ -43,9 +42,8 @@ namespace Hotel.Interfaz.Formularios
             // 
             pnlCard.BackColor = Color.White;
             pnlCard.BorderStyle = BorderStyle.FixedSingle;
-            pnlCard.Controls.Add(btnDemoUsuario);
-            pnlCard.Controls.Add(btnDemoAdmin);
-            pnlCard.Controls.Add(lblDemo);
+            pnlCard.Controls.Add(btnRegistrarse);
+            pnlCard.Controls.Add(lblRegistro);
             pnlCard.Controls.Add(pnlSeparador);
             pnlCard.Controls.Add(btnIngresar);
             pnlCard.Controls.Add(lblError);
@@ -112,7 +110,7 @@ namespace Hotel.Interfaz.Formularios
             txtUsuario.Font = new Font("Segoe UI", 10.5F);
             txtUsuario.Location = new Point(32, 146);
             txtUsuario.Name = "txtUsuario";
-            txtUsuario.PlaceholderText = "Ej. admin o correo@hotel.com";
+            txtUsuario.PlaceholderText = "Ej. usuario o correo@hotel.com";
             txtUsuario.Size = new Size(318, 26);
             txtUsuario.TabIndex = 4;
             // 
@@ -183,48 +181,32 @@ namespace Hotel.Interfaz.Formularios
             pnlSeparador.Size = new Size(318, 1);
             pnlSeparador.TabIndex = 10;
             // 
-            // lblDemo
+            // lblRegistro
             // 
-            lblDemo.AutoSize = true;
-            lblDemo.Font = new Font("Segoe UI", 8.5F);
-            lblDemo.ForeColor = Color.FromArgb(100, 116, 139);
-            lblDemo.Location = new Point(32, 386);
-            lblDemo.Name = "lblDemo";
-            lblDemo.Size = new Size(245, 15);
-            lblDemo.TabIndex = 11;
-            lblDemo.Text = "Acceso rápido por perfil";
+            lblRegistro.AutoSize = true;
+            lblRegistro.Font = new Font("Segoe UI", 8.5F);
+            lblRegistro.ForeColor = Color.FromArgb(100, 116, 139);
+            lblRegistro.Location = new Point(32, 386);
+            lblRegistro.Name = "lblRegistro";
+            lblRegistro.Size = new Size(165, 15);
+            lblRegistro.TabIndex = 11;
+            lblRegistro.Text = "¿Nuevo en el hotel? Crea tu cuenta";
             // 
-            // btnDemoAdmin
+            // btnRegistrarse
             // 
-            btnDemoAdmin.BackColor = Color.White;
-            btnDemoAdmin.Cursor = Cursors.Hand;
-            btnDemoAdmin.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
-            btnDemoAdmin.FlatStyle = FlatStyle.Flat;
-            btnDemoAdmin.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnDemoAdmin.ForeColor = Color.FromArgb(15, 23, 42);
-            btnDemoAdmin.Location = new Point(32, 412);
-            btnDemoAdmin.Name = "btnDemoAdmin";
-            btnDemoAdmin.Size = new Size(154, 36);
-            btnDemoAdmin.TabIndex = 12;
-            btnDemoAdmin.Text = "Administrador";
-            btnDemoAdmin.UseVisualStyleBackColor = false;
-            btnDemoAdmin.Click += btnDemoAdmin_Click;
-            // 
-            // btnDemoUsuario
-            // 
-            btnDemoUsuario.BackColor = Color.White;
-            btnDemoUsuario.Cursor = Cursors.Hand;
-            btnDemoUsuario.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
-            btnDemoUsuario.FlatStyle = FlatStyle.Flat;
-            btnDemoUsuario.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnDemoUsuario.ForeColor = Color.FromArgb(15, 23, 42);
-            btnDemoUsuario.Location = new Point(196, 412);
-            btnDemoUsuario.Name = "btnDemoUsuario";
-            btnDemoUsuario.Size = new Size(154, 36);
-            btnDemoUsuario.TabIndex = 13;
-            btnDemoUsuario.Text = "Usuario / Huésped";
-            btnDemoUsuario.UseVisualStyleBackColor = false;
-            btnDemoUsuario.Click += btnDemoUsuario_Click;
+            btnRegistrarse.BackColor = Color.White;
+            btnRegistrarse.Cursor = Cursors.Hand;
+            btnRegistrarse.FlatAppearance.BorderColor = Color.FromArgb(37, 99, 235);
+            btnRegistrarse.FlatStyle = FlatStyle.Flat;
+            btnRegistrarse.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnRegistrarse.ForeColor = Color.FromArgb(37, 99, 235);
+            btnRegistrarse.Location = new Point(32, 410);
+            btnRegistrarse.Name = "btnRegistrarse";
+            btnRegistrarse.Size = new Size(318, 38);
+            btnRegistrarse.TabIndex = 12;
+            btnRegistrarse.Text = "Registrarse como Cliente";
+            btnRegistrarse.UseVisualStyleBackColor = false;
+            btnRegistrarse.Click += btnRegistrarse_Click;
             // 
             // pnlLoading
             // 
@@ -292,9 +274,8 @@ namespace Hotel.Interfaz.Formularios
         private Label lblError = null!;
         private Button btnIngresar = null!;
         private Panel pnlSeparador = null!;
-        private Label lblDemo = null!;
-        private Button btnDemoAdmin = null!;
-        private Button btnDemoUsuario = null!;
+        private Label lblRegistro = null!;
+        private Button btnRegistrarse = null!;
         private Panel pnlLoading = null!;
         private Label lblLoading = null!;
         private ProgressBar pbLoading = null!;

@@ -24,7 +24,21 @@ namespace Hotel.Interfaz.Sesion
                     || nombre.Contains("Admin", StringComparison.OrdinalIgnoreCase)
                     || nombre.Contains("Recep", StringComparison.OrdinalIgnoreCase)
                     || nombre.Contains("Gerente", StringComparison.OrdinalIgnoreCase)
-                    || nombre.Contains("Cocin", StringComparison.OrdinalIgnoreCase);
+                    || nombre.Contains("Cocin", StringComparison.OrdinalIgnoreCase)
+                    || nombre.Contains("Chef", StringComparison.OrdinalIgnoreCase);
+            }
+        }
+
+        public bool EsCocina
+        {
+            get
+            {
+                if (Rol == null) return false;
+                var tipo = (Rol.TipoInterfaz ?? string.Empty).Trim();
+                var nombre = (Rol.Nombre ?? string.Empty).Trim();
+                return nombre.Contains("Cocin", StringComparison.OrdinalIgnoreCase)
+                    || nombre.Contains("Chef", StringComparison.OrdinalIgnoreCase)
+                    || tipo.Contains("Cocin", StringComparison.OrdinalIgnoreCase);
             }
         }
 
