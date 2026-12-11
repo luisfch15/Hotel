@@ -102,6 +102,22 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<ETUsuario> resultado = new Result<ETUsuario>();
             try
             {
+                if (string.IsNullOrWhiteSpace(obDatos.NombreUsuario))
+                    return Result<ETUsuario>.Fail("El nombre de usuario es obligatorio.");
+
+                var dupUser = await _unidadDeTrabajo.TUsuario.ObtenerEntidadAsync(u =>
+                    u.Id != obDatos.Id && u.NombreUsuario == obDatos.NombreUsuario);
+                if (dupUser.Data != null)
+                    return Result<ETUsuario>.Fail("Ese nombre de usuario ya está en uso.");
+
+                if (!string.IsNullOrWhiteSpace(obDatos.Email))
+                {
+                    var dupEmail = await _unidadDeTrabajo.TUsuario.ObtenerEntidadAsync(u =>
+                        u.Id != obDatos.Id && u.Email == obDatos.Email);
+                    if (dupEmail.Data != null)
+                        return Result<ETUsuario>.Fail("Otro usuario ya está registrado con ese correo electrónico.");
+                }
+
                 var entidad = _mapper.Map<Usuario>(obDatos);
                 var resp = await _unidadDeTrabajo.TUsuario.ModificarAsync(entidad);
                 if (!resp.Success) return Result<ETUsuario>.Fail(resp.Error);

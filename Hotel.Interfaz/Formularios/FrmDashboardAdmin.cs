@@ -1,4 +1,5 @@
 using Hotel.Interfaz.Controlador;
+using Hotel.Interfaz.Sesion;
 
 namespace Hotel.Interfaz.Formularios
 {
@@ -7,18 +8,26 @@ namespace Hotel.Interfaz.Formularios
         private readonly HabitacionControlador _habCtrl;
         private readonly ReservacionControlador _resCtrl;
         private readonly PagoFacturaControlador _pagoCtrl;
+        private readonly SesionActual _sesion;
 
         public Action<string>? NavegarA { get; set; }
 
         public FrmDashboardAdmin(
             HabitacionControlador habCtrl,
             ReservacionControlador resCtrl,
-            PagoFacturaControlador pagoCtrl)
+            PagoFacturaControlador pagoCtrl,
+            SesionActual sesion)
         {
             InitializeComponent();
             _habCtrl = habCtrl;
             _resCtrl = resCtrl;
             _pagoCtrl = pagoCtrl;
+            _sesion = sesion;
+
+            btnNuevaReserva.Visible = _sesion.PuedeVerReservaciones;
+            btnCheckInOut.Visible = _sesion.PuedeHacerCheckInOut;
+            btnMapaHab.Visible = _sesion.PuedeVerHabitaciones;
+            btnReportes.Visible = _sesion.PuedeVerReportes;
         }
 
         private void MostrarCarga(string mensaje = "Procesando...")

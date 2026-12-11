@@ -17,6 +17,7 @@ namespace Hotel.Interfaz.Formularios
 
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
             pnlSidebar = new Panel();
             pnlNavBotones = new FlowLayoutPanel();
             btnNavDashboard = new Button();
@@ -29,6 +30,7 @@ namespace Hotel.Interfaz.Formularios
             btnNavRestauranteAdmin = new Button();
             btnNavRestauranteUsuario = new Button();
             btnNavReportes = new Button();
+            btnNavMiPerfil = new Button();
             pnlLogo = new Panel();
             lblMarca = new Label();
             btnToggleMenu = new Button();
@@ -43,6 +45,7 @@ namespace Hotel.Interfaz.Formularios
             pnlLoading = new Panel();
             pbLoading = new ProgressBar();
             lblLoading = new Label();
+            toolTipSidebar = new ToolTip(components);
             pnlSidebar.SuspendLayout();
             pnlNavBotones.SuspendLayout();
             pnlLogo.SuspendLayout();
@@ -117,6 +120,7 @@ namespace Hotel.Interfaz.Formularios
             pnlNavBotones.Controls.Add(btnNavRestauranteAdmin);
             pnlNavBotones.Controls.Add(btnNavRestauranteUsuario);
             pnlNavBotones.Controls.Add(btnNavReportes);
+            pnlNavBotones.Controls.Add(btnNavMiPerfil);
             pnlNavBotones.Dock = DockStyle.Fill;
             pnlNavBotones.FlowDirection = FlowDirection.TopDown;
             pnlNavBotones.Location = new Point(0, 64);
@@ -316,6 +320,25 @@ namespace Hotel.Interfaz.Formularios
             btnNavReportes.UseVisualStyleBackColor = false;
             btnNavReportes.Click += btnNavReportes_Click;
             // 
+            // btnNavMiPerfil
+            // 
+            btnNavMiPerfil.BackColor = Color.FromArgb(15, 23, 42);
+            btnNavMiPerfil.Cursor = Cursors.Hand;
+            btnNavMiPerfil.FlatAppearance.BorderSize = 0;
+            btnNavMiPerfil.FlatAppearance.MouseOverBackColor = Color.FromArgb(30, 41, 59);
+            btnNavMiPerfil.FlatStyle = FlatStyle.Flat;
+            btnNavMiPerfil.Font = new Font("Segoe UI", 9.5F);
+            btnNavMiPerfil.ForeColor = Color.FromArgb(203, 213, 225);
+            btnNavMiPerfil.Location = new Point(8, 472);
+            btnNavMiPerfil.Margin = new Padding(0, 2, 0, 2);
+            btnNavMiPerfil.Name = "btnNavMiPerfil";
+            btnNavMiPerfil.Size = new Size(220, 42);
+            btnNavMiPerfil.TabIndex = 10;
+            btnNavMiPerfil.Text = "  ⚙   Mi Perfil";
+            btnNavMiPerfil.TextAlign = ContentAlignment.MiddleLeft;
+            btnNavMiPerfil.UseVisualStyleBackColor = false;
+            btnNavMiPerfil.Click += btnNavMiPerfil_Click;
+            // 
             // pnlFooterSidebar
             // 
             pnlFooterSidebar.BackColor = Color.FromArgb(10, 16, 30);
@@ -452,6 +475,18 @@ namespace Hotel.Interfaz.Formularios
             pbLoading.Style = ProgressBarStyle.Marquee;
             pbLoading.TabIndex = 1;
             // 
+            // toolTipSidebar
+            // 
+            toolTipSidebar.AutoPopDelay = 4000;
+            toolTipSidebar.BackColor = Color.FromArgb(15, 23, 42);
+            toolTipSidebar.ForeColor = Color.White;
+            toolTipSidebar.InitialDelay = 300;
+            toolTipSidebar.OwnerDraw = true;
+            toolTipSidebar.ReshowDelay = 100;
+            toolTipSidebar.ShowAlways = true;
+            toolTipSidebar.Draw += toolTipSidebar_Draw;
+            toolTipSidebar.Popup += toolTipSidebar_Popup;
+            // 
             // FrmPrincipal
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -494,6 +529,7 @@ namespace Hotel.Interfaz.Formularios
         private Button btnNavRestauranteAdmin = null!;
         private Button btnNavRestauranteUsuario = null!;
         private Button btnNavReportes = null!;
+        private Button btnNavMiPerfil = null!;
         private Panel pnlFooterSidebar = null!;
         private Button btnCerrarSesion = null!;
         private Panel pnlMain = null!;
@@ -505,5 +541,6 @@ namespace Hotel.Interfaz.Formularios
         private Panel pnlLoading = null!;
         private Label lblLoading = null!;
         private ProgressBar pbLoading = null!;
+        private ToolTip toolTipSidebar = null!;
     }
 }

@@ -16,8 +16,14 @@ namespace Hotel.Interfaz.Controlador
         public Task<Result<IEnumerable<ETRole>>> ListarRolesAsync()
             => GetAsync<IEnumerable<ETRole>>("Role/Listar");
 
+        public Task<Result<ETUsuario>> BuscarUsuarioAsync(int id)
+            => GetAsync<ETUsuario>($"Usuario/Buscar/{id}");
+
         public Task<Result<ETUsuario>> InsertarUsuarioAsync(ETUsuario usuario)
             => PostAsync<ETUsuario>("Usuario/Insertar", usuario);
+
+        public Task<Result<ETUsuario>> ModificarUsuarioAsync(ETUsuario usuario)
+            => PutAsync<ETUsuario>("Usuario/Modificar", usuario);
 
         public async Task<Result<(ETUsuario Usuario, ETRole Rol, ETCliente? Cliente)>> AutenticarAsync(
             string nombreUsuario,
@@ -57,7 +63,7 @@ namespace Hotel.Interfaz.Controlador
             return Result<(ETUsuario, ETRole, ETCliente?)>.Ok((usuario, rol, cliente));
         }
 
-        private static bool VerificarPassword(string ingresada, string? almacenada)
+        public static bool VerificarPassword(string ingresada, string? almacenada)
         {
             if (string.IsNullOrEmpty(almacenada)) return false;
             if (string.Equals(ingresada, almacenada, StringComparison.Ordinal)) return true;
@@ -69,6 +75,11 @@ namespace Hotel.Interfaz.Controlador
 
             return string.Equals(hex, almacenada, StringComparison.OrdinalIgnoreCase)
                 || string.Equals(b64, almacenada, StringComparison.Ordinal);
+        }
+
+        public static string GenerarHashPassword(string password)
+        {
+            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(password)));
         }
     }
 }

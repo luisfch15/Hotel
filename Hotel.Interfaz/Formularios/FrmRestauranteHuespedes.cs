@@ -118,7 +118,7 @@ namespace Hotel.Interfaz.Formularios
 
                 var cliId = _sesion.Cliente?.Id ?? _sesion.Usuario?.ClienteId ?? 0;
                 var todasRes = tRes.Result.Data?.ToList() ?? new();
-                var misTodasRes = (!_sesion.EsAdministrador && cliId > 0)
+                var misTodasRes = (!_sesion.PuedeGestionarTodasReservaciones && cliId > 0)
                     ? todasRes.Where(r => r.ClienteId == cliId).ToList()
                     : todasRes;
 
@@ -165,7 +165,7 @@ namespace Hotel.Interfaz.Formularios
 
                 var cliId = _sesion.Cliente?.Id ?? _sesion.Usuario?.ClienteId ?? 0;
                 var todasRes = tRes.Result.Data?.ToList() ?? new();
-                var misTodasRes = (!_sesion.EsAdministrador && cliId > 0)
+                var misTodasRes = (!_sesion.PuedeGestionarTodasReservaciones && cliId > 0)
                     ? todasRes.Where(r => r.ClienteId == cliId).ToList()
                     : todasRes;
 
@@ -186,7 +186,7 @@ namespace Hotel.Interfaz.Formularios
             var resPorId = _misTodasReservasPorId;
 
             _misPedidos = todosPedidos
-                .Where(p => idsRes.Count == 0 ? _sesion.EsAdministrador : idsRes.Contains(p.ReservacionId))
+                .Where(p => idsRes.Count == 0 ? _sesion.PuedeGestionarTodasReservaciones : idsRes.Contains(p.ReservacionId))
                 .OrderByDescending(p => p.FechaPedido)
                 .ToList();
 

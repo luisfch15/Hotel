@@ -34,8 +34,8 @@ namespace Hotel.Interfaz.Formularios
 
             dtpEntrada.Value = DateTime.Today.AddDays(1);
             dtpSalida.Value = DateTime.Today.AddDays(3);
-            tabLista.Text = _sesion.EsAdministrador ? "Todas las Reservaciones" : "Mis Reservaciones";
-            btnPagarAnticipo.Visible = !_sesion.EsAdministrador;
+            tabLista.Text = _sesion.PuedeGestionarTodasReservaciones ? "Todas las Reservaciones" : "Mis Reservaciones";
+            btnPagarAnticipo.Visible = !_sesion.PuedeGestionarTodasReservaciones;
         }
 
         private void MostrarCarga(string mensaje = "Procesando...")
@@ -92,7 +92,7 @@ namespace Hotel.Interfaz.Formularios
                 cboCliente.DisplayMember = "Nombre";
                 cboCliente.ValueMember = "Id";
 
-                if (!_sesion.EsAdministrador)
+                if (!_sesion.PuedeGestionarTodasReservaciones)
                 {
                     var cliId = _sesion.Cliente?.Id ?? _sesion.Usuario?.ClienteId ?? 0;
                     if (cliId > 0)

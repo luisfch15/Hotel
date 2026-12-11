@@ -61,6 +61,7 @@ namespace Hotel.Interfaz
                 services.AddTransient<FrmPrincipal>();
                 services.AddTransient<FrmDashboardAdmin>();
                 services.AddTransient<FrmMiEstadiaUsuario>();
+                services.AddTransient<FrmMiPerfil>();
                 services.AddTransient<FrmHabitaciones>();
                 services.AddTransient<FrmTipoHabitacion>();
                 services.AddTransient<FrmClientes>();

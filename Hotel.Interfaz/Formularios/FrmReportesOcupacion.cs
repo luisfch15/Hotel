@@ -56,7 +56,7 @@ namespace Hotel.Interfaz.Formularios
                 dgvOcupacion.DataSource = (tOcu.Result.Data ?? Enumerable.Empty<ResumenOcupacionMesDTO>())
                     .Select(x => new
                     {
-                        x.Anio,
+                        Año = x.Anio,
                         x.Mes,
                         Reservaciones = x.TotalReservaciones,
                         Noches = x.TotalNoches,
@@ -66,7 +66,7 @@ namespace Hotel.Interfaz.Formularios
                 dgvIngresos.DataSource = (tIng.Result.Data ?? Enumerable.Empty<IngresoPeriodoDTO>())
                     .Select(x => new
                     {
-                        x.Anio,
+                        Año = x.Anio,
                         x.Mes,
                         x.MetodoPago,
                         Pagos = x.CantidadPagos,
