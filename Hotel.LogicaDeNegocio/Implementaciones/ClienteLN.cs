@@ -1,4 +1,5 @@
 using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -39,13 +40,75 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        private static string? ValidarDatosCliente(ETCliente obDatos)
+        {
+            if (string.IsNullOrWhiteSpace(obDatos.NumeroDocumento) ||
+                string.IsNullOrWhiteSpace(obDatos.Nombres) ||
+                string.IsNullOrWhiteSpace(obDatos.Apellidos))
+                return "La identificación, nombres y apellidos son obligatorios.";
+
+            obDatos.TipoDocumento = string.IsNullOrWhiteSpace(obDatos.TipoDocumento) ? "Cédula" : obDatos.TipoDocumento.Trim();
+            obDatos.NumeroDocumento = obDatos.NumeroDocumento.Trim();
+            obDatos.Nombres = obDatos.Nombres.Trim();
+            obDatos.Apellidos = obDatos.Apellidos.Trim();
+            obDatos.Nacionalidad = string.IsNullOrWhiteSpace(obDatos.Nacionalidad) ? "Costarricense" : obDatos.Nacionalidad.Trim();
+            obDatos.Email = (obDatos.Email ?? string.Empty).Trim();
+            obDatos.Telefono = (obDatos.Telefono ?? string.Empty).Trim();
+            obDatos.TelefonoEmergencia = string.IsNullOrWhiteSpace(obDatos.TelefonoEmergencia) ? null : obDatos.TelefonoEmergencia.Trim();
+            obDatos.DireccionResidencia = string.IsNullOrWhiteSpace(obDatos.DireccionResidencia) ? null : obDatos.DireccionResidencia.Trim();
+            obDatos.PreferenciasHabitacion = string.IsNullOrWhiteSpace(obDatos.PreferenciasHabitacion) ? null : obDatos.PreferenciasHabitacion.Trim();
+
+            if (string.IsNullOrWhiteSpace(obDatos.Email) || !Regex.IsMatch(obDatos.Email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+                return "El formato del correo electrónico no es válido.";
+
+            if (obDatos.TipoDocumento.Length > 20 || obDatos.NumeroDocumento.Length > 30)
+                return "El tipo o número de documento excede el límite permitido (máx. 20 / 30 caracteres).";
+
+            if (obDatos.Nombres.Length > 100 || obDatos.Apellidos.Length > 100)
+                return "Nombres y apellidos no pueden exceder 100 caracteres.";
+
+            if (obDatos.Nacionalidad.Length > 60 || obDatos.Email.Length > 150)
+                return "La nacionalidad (máx. 60) o correo (máx. 150) exceden el límite permitido.";
+
+            if (obDatos.Telefono.Length > 30 || (obDatos.TelefonoEmergencia != null && obDatos.TelefonoEmergencia.Length > 30))
+                return "Los teléfonos no pueden exceder 30 caracteres.";
+
+            if ((obDatos.DireccionResidencia != null && obDatos.DireccionResidencia.Length > 250) ||
+                (obDatos.PreferenciasHabitacion != null && obDatos.PreferenciasHabitacion.Length > 250))
+                return "La dirección o preferencias no pueden exceder 250 caracteres.";
+
+            if (obDatos.PorcentajeDescuento < 0m || obDatos.PorcentajeDescuento > 100m)
+                return "El porcentaje de descuento debe estar entre 0% y 100%.";
+
+            if (obDatos.TotalFacturadoAcumulado < 0m)
+                return "El total facturado acumulado no puede ser negativo.";
+
+            if (obDatos.FechaNacimiento > DateOnly.FromDateTime(DateTime.Today))
+                return "La fecha de nacimiento no puede ser futura.";
+
+            return null;
+        }
+
         public async Task<Result<bool>> EliminarAsync(ETCliente obDatos)
         {
             Result<bool> resultado = new Result<bool>();
             try
             {
-                var entidad = _mapper.Map<Cliente>(obDatos);
-                var resp = await _unidadDeTrabajo.TCliente.EliminarAsync(entidad);
+                if (obDatos.Id <= 0)
+                    return Result<bool>.Fail("Debe indicar un identificador de cliente válido.");
+
+                var existente = await _unidadDeTrabajo.TCliente.ObtenerEntidadAsync(c => c.Id == obDatos.Id);
+                if (existente.Data == null)
+                    return Result<bool>.Fail("El cliente no existe.");
+
+                bool tieneReservas = await _unidadDeTrabajo.TReservacione.Consultar().AnyAsync(r => r.ClienteId == obDatos.Id);
+                bool tieneFacturas = await _unidadDeTrabajo.TFactura.Consultar().AnyAsync(f => f.ClienteId == obDatos.Id);
+                bool tieneUsuario = await _unidadDeTrabajo.TUsuario.Consultar().AnyAsync(u => u.ClienteId == obDatos.Id);
+
+                if (tieneReservas || tieneFacturas || tieneUsuario)
+                    return Result<bool>.Fail("No se puede eliminar este cliente porque tiene reservaciones, facturas o una cuenta de usuario asociada. Puedes desactivarlo.");
+
+                var resp = await _unidadDeTrabajo.TCliente.EliminarAsync(existente.Data);
                 if (!resp.Success) return Result<bool>.Fail(resp.Error);
                 resultado.Data = resp.Data;
             }
@@ -63,16 +126,14 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<ETCliente> resultado = new Result<ETCliente>();
             try
             {
-                if (string.IsNullOrWhiteSpace(obDatos.NumeroDocumento) || string.IsNullOrWhiteSpace(obDatos.Nombres) || string.IsNullOrWhiteSpace(obDatos.Apellidos))
-                    return Result<ETCliente>.Fail("La identificación, nombres y apellidos son obligatorios.");
+                var errorVal = ValidarDatosCliente(obDatos);
+                if (errorVal != null)
+                    return Result<ETCliente>.Fail(errorVal);
 
-                if (string.IsNullOrWhiteSpace(obDatos.Email) || !Regex.IsMatch(obDatos.Email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
-                    return Result<ETCliente>.Fail("El formato del correo electrónico no es válido.");
-
-                var duplicado = await _unidadDeTrabajo.TCliente.ObtenerEntidadAsync(c =>
+                bool duplicado = await _unidadDeTrabajo.TCliente.Consultar().AnyAsync(c =>
                     c.NumeroDocumento == obDatos.NumeroDocumento || c.Email == obDatos.Email);
 
-                if (duplicado.Data != null)
+                if (duplicado)
                     return Result<ETCliente>.Fail("Ya existe un cliente registrado con ese número de documento o correo electrónico.");
 
                 if (obDatos.FechaRegistro == default)
@@ -115,15 +176,27 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<ETCliente> resultado = new Result<ETCliente>();
             try
             {
-                if (!string.IsNullOrWhiteSpace(obDatos.Email) && !Regex.IsMatch(obDatos.Email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
-                    return Result<ETCliente>.Fail("El formato del correo electrónico no es válido.");
+                if (obDatos.Id <= 0)
+                    return Result<ETCliente>.Fail("Debe indicar un identificador de cliente válido.");
 
-                var duplicado = await _unidadDeTrabajo.TCliente.ObtenerEntidadAsync(c =>
+                var errorVal = ValidarDatosCliente(obDatos);
+                if (errorVal != null)
+                    return Result<ETCliente>.Fail(errorVal);
+
+                var existente = await _unidadDeTrabajo.TCliente.ObtenerEntidadAsync(c => c.Id == obDatos.Id);
+                if (existente.Data == null)
+                    return Result<ETCliente>.Fail("El cliente que intenta modificar no existe.");
+
+                bool duplicado = await _unidadDeTrabajo.TCliente.Consultar().AnyAsync(c =>
                     c.Id != obDatos.Id && (c.NumeroDocumento == obDatos.NumeroDocumento || c.Email == obDatos.Email));
 
-                if (duplicado.Data != null)
+                if (duplicado)
                     return Result<ETCliente>.Fail("Otro cliente ya posee ese número de documento o correo electrónico.");
 
+                if (obDatos.FechaRegistro == default)
+                    obDatos.FechaRegistro = existente.Data.FechaRegistro;
+
+                _unidadDeTrabajo.DiscardChanges();
                 var entidad = _mapper.Map<Cliente>(obDatos);
                 var resp = await _unidadDeTrabajo.TCliente.ModificarAsync(entidad);
                 if (!resp.Success) return Result<ETCliente>.Fail(resp.Error);

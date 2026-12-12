@@ -41,13 +41,54 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        private static string? ValidarDatosPlatillo(ETPlatillo obDatos)
+        {
+            if (string.IsNullOrWhiteSpace(obDatos.Nombre))
+                return "El nombre del platillo es obligatorio.";
+
+            obDatos.Nombre = obDatos.Nombre.Trim();
+            obDatos.Descripcion = string.IsNullOrWhiteSpace(obDatos.Descripcion) ? null : obDatos.Descripcion.Trim();
+            obDatos.ImagenUrl = string.IsNullOrWhiteSpace(obDatos.ImagenUrl) ? null : obDatos.ImagenUrl.Trim();
+
+            if (obDatos.Nombre.Length > 120)
+                return "El nombre del platillo no puede exceder 120 caracteres.";
+
+            if (obDatos.Descripcion != null && obDatos.Descripcion.Length > 300)
+                return "La descripción del platillo no puede exceder 300 caracteres.";
+
+            if (obDatos.ImagenUrl != null && obDatos.ImagenUrl.Length > 300)
+                return "La ruta de imagen del platillo no puede exceder 300 caracteres.";
+
+            if (obDatos.CategoriaId <= 0)
+                return "Debe seleccionar una categoría válida para el platillo.";
+
+            if (obDatos.Precio <= 0m)
+                return "El precio del platillo debe ser mayor a cero.";
+
+            if (obDatos.TiempoPreparacionMinutos < 0)
+                return "El tiempo de preparación no puede ser negativo.";
+
+            return null;
+        }
+
         public async Task<Result<bool>> EliminarAsync(ETPlatillo obDatos)
         {
             Result<bool> resultado = new Result<bool>();
             try
             {
-                var entidad = _mapper.Map<Platillo>(obDatos);
-                var resp = await _unidadDeTrabajo.TPlatillo.EliminarAsync(entidad);
+                if (obDatos.Id <= 0)
+                    return Result<bool>.Fail("Debe indicar un identificador de platillo válido.");
+
+                var existente = await _unidadDeTrabajo.TPlatillo.ObtenerEntidadAsync(p => p.Id == obDatos.Id);
+                if (existente.Data == null)
+                    return Result<bool>.Fail("El platillo no existe.");
+
+                bool usadoEnPedidos = await _unidadDeTrabajo.TDetallePedido.Consultar()
+                    .AnyAsync(d => d.PlatilloId == obDatos.Id);
+                if (usadoEnPedidos)
+                    return Result<bool>.Fail("No se puede eliminar este platillo porque ya forma parte de pedidos registrados. Puedes desactivarlo o marcarlo como no disponible.");
+
+                var resp = await _unidadDeTrabajo.TPlatillo.EliminarAsync(existente.Data);
                 if (!resp.Success) return Result<bool>.Fail(resp.Error);
                 resultado.Data = resp.Data;
             }
@@ -65,8 +106,13 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<ETPlatillo> resultado = new Result<ETPlatillo>();
             try
             {
-                if (string.IsNullOrWhiteSpace(obDatos.Nombre) || obDatos.Precio <= 0)
-                    return Result<ETPlatillo>.Fail("El nombre del platillo es obligatorio y el precio debe ser mayor a cero.");
+                var errorVal = ValidarDatosPlatillo(obDatos);
+                if (errorVal != null)
+                    return Result<ETPlatillo>.Fail(errorVal);
+
+                var catResp = await _unidadDeTrabajo.TCategoriasPlatillo.ObtenerEntidadAsync(c => c.Id == obDatos.CategoriaId);
+                if (catResp.Data == null || !catResp.Data.Activo)
+                    return Result<ETPlatillo>.Fail("La categoría seleccionada no existe o se encuentra inactiva.");
 
                 var entidad = _mapper.Map<Platillo>(obDatos);
                 var resp = await _unidadDeTrabajo.TPlatillo.InsertarAsync(entidad);
@@ -105,6 +151,22 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<ETPlatillo> resultado = new Result<ETPlatillo>();
             try
             {
+                if (obDatos.Id <= 0)
+                    return Result<ETPlatillo>.Fail("Debe indicar un identificador de platillo válido.");
+
+                var errorVal = ValidarDatosPlatillo(obDatos);
+                if (errorVal != null)
+                    return Result<ETPlatillo>.Fail(errorVal);
+
+                var existente = await _unidadDeTrabajo.TPlatillo.ObtenerEntidadAsync(p => p.Id == obDatos.Id);
+                if (existente.Data == null)
+                    return Result<ETPlatillo>.Fail("El platillo que intenta modificar no existe.");
+
+                bool catExiste = await _unidadDeTrabajo.TCategoriasPlatillo.Consultar().AnyAsync(c => c.Id == obDatos.CategoriaId);
+                if (!catExiste)
+                    return Result<ETPlatillo>.Fail("La categoría seleccionada no existe.");
+
+                _unidadDeTrabajo.DiscardChanges();
                 var entidad = _mapper.Map<Platillo>(obDatos);
                 var resp = await _unidadDeTrabajo.TPlatillo.ModificarAsync(entidad);
                 if (!resp.Success) return Result<ETPlatillo>.Fail(resp.Error);
@@ -148,10 +210,12 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             try
             {
                 if (top <= 0) top = 5;
+                if (top > 100) top = 100;
 
-                // Consulta LINQ ejecutada en origen mediante GroupBy, OrderByDescending y Take
+                // Consulta LINQ ejecutada en origen excluyendo pedidos cancelados
                 var masSolicitados = await _unidadDeTrabajo.TDetallePedido
-                    .Consultar(new List<string> { "Platillo" })
+                    .Consultar(new List<string> { "Platillo", "Pedido" })
+                    .Where(d => d.Pedido.EstadoPedido != "Cancelado")
                     .GroupBy(d => new { d.PlatilloId, d.Platillo.Nombre })
                     .Select(g => new PlatilloMasSolicitadoDTO
                     {

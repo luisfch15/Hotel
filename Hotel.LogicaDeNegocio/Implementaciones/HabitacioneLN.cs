@@ -40,13 +40,64 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        private static readonly string[] EstadosOperativosValidos =
+            { "Disponible", "Reservada", "Ocupada", "En Limpieza", "En Mantenimiento", "Bloqueada" };
+
+        private static string? ValidarDatosHabitacion(ETHabitacione obDatos)
+        {
+            if (string.IsNullOrWhiteSpace(obDatos.Numero))
+                return "El número de habitación es obligatorio.";
+
+            obDatos.Numero = obDatos.Numero.Trim();
+            if (obDatos.Numero.Length > 15)
+                return "El número de habitación no puede exceder 15 caracteres.";
+
+            if (obDatos.TipoHabitacionId <= 0)
+                return "Debe seleccionar un tipo de habitación válido.";
+
+            if (obDatos.Piso < 1)
+                return "El piso de la habitación debe ser igual o mayor a 1.";
+
+            if (string.IsNullOrWhiteSpace(obDatos.EstadoOperativo))
+                obDatos.EstadoOperativo = "Disponible";
+            else
+                obDatos.EstadoOperativo = obDatos.EstadoOperativo.Trim();
+
+            if (!EstadosOperativosValidos.Contains(obDatos.EstadoOperativo))
+                return $"El estado operativo '{obDatos.EstadoOperativo}' no es válido.";
+
+            if (!string.IsNullOrEmpty(obDatos.ListaAmenidades) && obDatos.ListaAmenidades.Length > 300)
+                return "La lista de amenidades no puede exceder 300 caracteres.";
+
+            if (!string.IsNullOrEmpty(obDatos.Observaciones) && obDatos.Observaciones.Length > 250)
+                return "Las observaciones no pueden exceder 250 caracteres.";
+
+            return null;
+        }
+
         public async Task<Result<bool>> EliminarAsync(ETHabitacione obDatos)
         {
             Result<bool> resultado = new Result<bool>();
             try
             {
-                var entidad = _mapper.Map<Habitacione>(obDatos);
-                var resp = await _unidadDeTrabajo.THabitacione.EliminarAsync(entidad);
+                if (obDatos.Id <= 0)
+                    return Result<bool>.Fail("Debe indicar un identificador de habitación válido.");
+
+                var existente = await _unidadDeTrabajo.THabitacione.ObtenerEntidadAsync(h => h.Id == obDatos.Id);
+                if (existente.Data == null)
+                    return Result<bool>.Fail("La habitación no existe.");
+
+                if (string.Equals(existente.Data.EstadoOperativo, "Ocupada", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(existente.Data.EstadoOperativo, "Reservada", StringComparison.OrdinalIgnoreCase))
+                {
+                    return Result<bool>.Fail($"No se puede eliminar la habitación {existente.Data.Numero} mientras está '{existente.Data.EstadoOperativo}'.");
+                }
+
+                bool tieneReservas = await _unidadDeTrabajo.TReservacione.Consultar().AnyAsync(r => r.HabitacionId == obDatos.Id);
+                if (tieneReservas)
+                    return Result<bool>.Fail("No se puede eliminar esta habitación porque tiene historial de reservaciones. Puedes desactivarla o bloquearla.");
+
+                var resp = await _unidadDeTrabajo.THabitacione.EliminarAsync(existente.Data);
                 if (!resp.Success) return Result<bool>.Fail(resp.Error);
                 resultado.Data = resp.Data;
             }
@@ -64,15 +115,17 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<ETHabitacione> resultado = new Result<ETHabitacione>();
             try
             {
-                if (string.IsNullOrWhiteSpace(obDatos.Numero))
-                    return Result<ETHabitacione>.Fail("El número de habitación es obligatorio.");
+                var errorVal = ValidarDatosHabitacion(obDatos);
+                if (errorVal != null)
+                    return Result<ETHabitacione>.Fail(errorVal);
 
-                var existe = await _unidadDeTrabajo.THabitacione.ObtenerEntidadAsync(h => h.Numero == obDatos.Numero);
-                if (existe.Data != null)
+                var tipoResp = await _unidadDeTrabajo.TTiposHabitacion.ObtenerEntidadAsync(t => t.Id == obDatos.TipoHabitacionId);
+                if (tipoResp.Data == null || !tipoResp.Data.Activo)
+                    return Result<ETHabitacione>.Fail("El tipo de habitación seleccionado no existe o está inactivo.");
+
+                bool existe = await _unidadDeTrabajo.THabitacione.Consultar().AnyAsync(h => h.Numero == obDatos.Numero);
+                if (existe)
                     return Result<ETHabitacione>.Fail($"Ya existe una habitación con el número {obDatos.Numero}.");
-
-                if (string.IsNullOrWhiteSpace(obDatos.EstadoOperativo))
-                    obDatos.EstadoOperativo = "Disponible";
 
                 var entidad = _mapper.Map<Habitacione>(obDatos);
                 var resp = await _unidadDeTrabajo.THabitacione.InsertarAsync(entidad);
@@ -111,6 +164,35 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<ETHabitacione> resultado = new Result<ETHabitacione>();
             try
             {
+                if (obDatos.Id <= 0)
+                    return Result<ETHabitacione>.Fail("Debe indicar un identificador de habitación válido.");
+
+                var errorVal = ValidarDatosHabitacion(obDatos);
+                if (errorVal != null)
+                    return Result<ETHabitacione>.Fail(errorVal);
+
+                var existente = await _unidadDeTrabajo.THabitacione.ObtenerEntidadAsync(h => h.Id == obDatos.Id);
+                if (existente.Data == null)
+                    return Result<ETHabitacione>.Fail("La habitación que intenta modificar no existe.");
+
+                bool tipoExiste = await _unidadDeTrabajo.TTiposHabitacion.Consultar().AnyAsync(t => t.Id == obDatos.TipoHabitacionId);
+                if (!tipoExiste)
+                    return Result<ETHabitacione>.Fail("El tipo de habitación seleccionado no existe.");
+
+                bool numDup = await _unidadDeTrabajo.THabitacione.Consultar()
+                    .AnyAsync(h => h.Id != obDatos.Id && h.Numero == obDatos.Numero);
+                if (numDup)
+                    return Result<ETHabitacione>.Fail($"Ya existe otra habitación con el número {obDatos.Numero}.");
+
+                bool tieneEstadiaEnCurso = await _unidadDeTrabajo.TReservacione.Consultar()
+                    .AnyAsync(r => r.HabitacionId == obDatos.Id && (r.Estado == "EnCurso" || r.Estado == "En Curso"));
+                if (tieneEstadiaEnCurso &&
+                    (!obDatos.Activo || !string.Equals(obDatos.EstadoOperativo, "Ocupada", StringComparison.OrdinalIgnoreCase)))
+                {
+                    return Result<ETHabitacione>.Fail("La habitación tiene una estadía en curso; realice primero el Check-Out antes de cambiar su estado o desactivarla.");
+                }
+
+                _unidadDeTrabajo.DiscardChanges();
                 var entidad = _mapper.Map<Habitacione>(obDatos);
                 var resp = await _unidadDeTrabajo.THabitacione.ModificarAsync(entidad);
                 if (!resp.Success) return Result<ETHabitacione>.Fail(resp.Error);
@@ -158,6 +240,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<IEnumerable<ETHabitacione>> resultado = new Result<IEnumerable<ETHabitacione>>();
             try
             {
+                if (fechaEntrada.Date < DateTime.Today)
+                    return Result<IEnumerable<ETHabitacione>>.Fail("No se permiten consultas ni reservaciones con fecha de entrada anterior al día de hoy.");
+
                 if (fechaEntrada >= fechaSalida)
                     return Result<IEnumerable<ETHabitacione>>.Fail("La fecha de entrada debe ser anterior a la fecha de salida.");
 
@@ -165,13 +250,12 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
                     cantidadHuespedes = 1;
 
                 // Ejecutado directamente en SQL Server mediante IQueryable con regla [fechaEntrada, fechaSalida)
+                // Solo habitaciones activas cuyo estado operativo actual sea estrictamente 'Disponible'
                 var query = _unidadDeTrabajo.THabitacione
                     .Consultar(new List<string> { "TipoHabitacion", "Reservaciones" })
                     .Where(h =>
                         h.Activo &&
-                        h.EstadoOperativo != "En Mantenimiento" &&
-                        h.EstadoOperativo != "Bloqueada" &&
-                        h.EstadoOperativo != "Fuera de Servicio" &&
+                        h.EstadoOperativo == "Disponible" &&
                         (!tipoHabitacionId.HasValue || tipoHabitacionId == 0 || h.TipoHabitacionId == tipoHabitacionId.Value) &&
                         (h.TipoHabitacion.CapacidadAdultos + h.TipoHabitacion.CapacidadNinos) >= cantidadHuespedes &&
                         !h.Reservaciones.Any(r =>

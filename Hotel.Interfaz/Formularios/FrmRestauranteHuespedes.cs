@@ -30,6 +30,7 @@ namespace Hotel.Interfaz.Formularios
 
         private int _pedidoSeleccionadoId;
         private bool _cargandoPedidos;
+        private bool _ocupado;
 
         public FrmRestauranteHuespedes(
             RestauranteControlador restCtrl,
@@ -48,6 +49,10 @@ namespace Hotel.Interfaz.Formularios
 
         private void MostrarCarga(string mensaje = "Procesando...")
         {
+            _ocupado = true;
+            btnEnviarPedido.Enabled = false;
+            btnCancelarMiPedido.Enabled = false;
+            btnRefrescar.Enabled = false;
             lblLoading.Text = mensaje;
             pnlLoading.Visible = true;
             pnlLoading.BringToFront();
@@ -56,14 +61,27 @@ namespace Hotel.Interfaz.Formularios
 
         private void OcultarCarga()
         {
+            _ocupado = false;
+            if (IsDisposed) return;
             pnlLoading.Visible = false;
+            btnEnviarPedido.Enabled = true;
+            btnRefrescar.Enabled = true;
+            if (dgvMisPedidos.CurrentRow != null && dgvMisPedidos.CurrentRow.Index >= 0 && dgvMisPedidos.CurrentRow.Index < _misPedidos.Count)
+                MostrarSeguimiento(_misPedidos[dgvMisPedidos.CurrentRow.Index], _misTodasReservasPorId);
             Cursor = Cursors.Default;
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            tmrMisPedidos.Stop();
+            base.OnFormClosing(e);
         }
 
         private async void FrmRestauranteHuespedes_Load(object? sender, EventArgs e)
         {
             await CargarMenuAsync();
-            tmrMisPedidos.Enabled = chkAutoRefrescoCliente.Checked;
+            if (!IsDisposed)
+                tmrMisPedidos.Enabled = chkAutoRefrescoCliente.Checked;
         }
 
         private async void btnRefrescar_Click(object? sender, EventArgs e) => await CargarMenuAsync();
@@ -89,18 +107,20 @@ namespace Hotel.Interfaz.Formularios
 
         private async void tabControl_SelectedIndexChanged(object? sender, EventArgs e)
         {
+            if (IsDisposed) return;
             if (tabControl.SelectedTab == tabMisPedidos)
                 await CargarMisPedidosAsync(silencioso: true);
         }
 
         private async void tmrMisPedidos_Tick(object? sender, EventArgs e)
         {
-            if (_cargandoPedidos || !Visible || tabControl.SelectedTab != tabMisPedidos) return;
+            if (IsDisposed || _ocupado || _cargandoPedidos || !Visible || tabControl.SelectedTab != tabMisPedidos) return;
             await CargarMisPedidosAsync(silencioso: true);
         }
 
         private async Task CargarMenuAsync()
         {
+            if (_ocupado) return;
             try
             {
                 MostrarCarga("Cargando menú gastronómico...");
@@ -110,6 +130,13 @@ namespace Hotel.Interfaz.Formularios
                 var tHab = _habCtrl.ListarAsync();
                 var tPed = _restCtrl.ListarPedidosAsync();
                 await Task.WhenAll(tCat, tPla, tRes, tHab, tPed);
+                if (IsDisposed) return;
+
+                if (!tPla.Result.Success || !tRes.Result.Success)
+                {
+                    var err = !tPla.Result.Success ? tPla.Result.Error : tRes.Result.Error;
+                    MessageBox.Show(string.IsNullOrWhiteSpace(err) ? "No se pudo cargar completamente el menú y tus reservaciones." : err, "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
 
                 _categorias = tCat.Result.Data?.Where(c => c.Activo).ToList() ?? new();
                 _todosPlatillos = tPla.Result.Data?.ToList() ?? new();
@@ -118,12 +145,20 @@ namespace Hotel.Interfaz.Formularios
 
                 var cliId = _sesion.Cliente?.Id ?? _sesion.Usuario?.ClienteId ?? 0;
                 var todasRes = tRes.Result.Data?.ToList() ?? new();
-                var misTodasRes = (!_sesion.PuedeGestionarTodasReservaciones && cliId > 0)
-                    ? todasRes.Where(r => r.ClienteId == cliId).ToList()
-                    : todasRes;
+                List<ETReservacione> misTodasRes;
+                if (_sesion.PuedeGestionarTodasReservaciones)
+                    misTodasRes = todasRes;
+                else if (cliId > 0)
+                    misTodasRes = todasRes.Where(r => r.ClienteId == cliId).ToList();
+                else
+                    misTodasRes = new List<ETReservacione>();
 
+                // Solo reservaciones confirmadas o en curso admiten pedidos (evita errores de cargo al folio en Pendiente Pago)
                 _misReservas = misTodasRes
-                    .Where(r => r.Estado != "Cancelada" && r.Estado != "Completada")
+                    .Where(r =>
+                        string.Equals(r.Estado, "Confirmada", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(r.Estado, "EnCurso", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(r.Estado, "En Curso", StringComparison.OrdinalIgnoreCase))
                     .OrderByDescending(r => r.FechaRegistro)
                     .ToList();
 
@@ -146,15 +181,20 @@ namespace Hotel.Interfaz.Formularios
                 ActualizarCarritoUI();
                 PoblarMisPedidos(tPed.Result.Data ?? Enumerable.Empty<ETPedidosRestaurante>(), misTodasRes);
             }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Error al cargar el restaurante: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
             finally
             {
                 OcultarCarga();
             }
         }
 
-        private async Task CargarMisPedidosAsync(bool silencioso)
+        private async Task CargarMisPedidosAsync(bool silencioso, bool forzar = false)
         {
-            if (_cargandoPedidos) return;
+            if (_cargandoPedidos && !forzar) return;
             _cargandoPedidos = true;
             try
             {
@@ -162,15 +202,27 @@ namespace Hotel.Interfaz.Formularios
                 var tRes = _resCtrl.ListarAsync();
                 var tPed = _restCtrl.ListarPedidosAsync();
                 await Task.WhenAll(tRes, tPed);
+                if (IsDisposed) return;
 
                 var cliId = _sesion.Cliente?.Id ?? _sesion.Usuario?.ClienteId ?? 0;
                 var todasRes = tRes.Result.Data?.ToList() ?? new();
-                var misTodasRes = (!_sesion.PuedeGestionarTodasReservaciones && cliId > 0)
-                    ? todasRes.Where(r => r.ClienteId == cliId).ToList()
-                    : todasRes;
+                List<ETReservacione> misTodasRes;
+                if (_sesion.PuedeGestionarTodasReservaciones)
+                    misTodasRes = todasRes;
+                else if (cliId > 0)
+                    misTodasRes = todasRes.Where(r => r.ClienteId == cliId).ToList();
+                else
+                    misTodasRes = new List<ETReservacione>();
 
                 if (tPed.Result.Success && tPed.Result.Data != null)
                     PoblarMisPedidos(tPed.Result.Data, misTodasRes);
+                else if (!silencioso)
+                    MessageBox.Show(string.IsNullOrWhiteSpace(tPed.Result.Error) ? "No se pudieron actualizar tus pedidos." : tPed.Result.Error, "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                if (!silencioso && !IsDisposed)
+                    MessageBox.Show($"Error al consultar pedidos: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -253,6 +305,7 @@ namespace Hotel.Interfaz.Formularios
         private void RenderizarMenu()
         {
             flowMenu.SuspendLayout();
+            foreach (Control old in flowMenu.Controls) old.Dispose();
             flowMenu.Controls.Clear();
 
             int catId = cboCategoria.SelectedValue is int id ? id : 0;
@@ -495,6 +548,7 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task EnviarPedidoAsync()
         {
+            if (_ocupado) return;
             if (_carrito.Count == 0)
             {
                 MessageBox.Show("Agrega al menos un platillo a tu pedido.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -502,18 +556,40 @@ namespace Hotel.Interfaz.Formularios
             }
             if (cboReservacion.SelectedValue is not int resId || resId <= 0)
             {
-                MessageBox.Show("Necesitas una reservación activa para realizar un pedido.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Necesitas una reservación Confirmada o En Curso para realizar un pedido.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             var hora = dtpHoraDeseada.Value.TimeOfDay;
             var fechaHoraDeseada = DateTime.Today.Add(hora);
-            if (fechaHoraDeseada < DateTime.Now.AddMinutes(-5))
+            if (fechaHoraDeseada < DateTime.Now)
+            {
+                var rHora = MessageBox.Show(
+                    $"La hora indicada ({fechaHoraDeseada:HH:mm}) ya pasó para el día de hoy.\n\n¿Deseas programarlo para mañana a las {fechaHoraDeseada:HH:mm}? (Selecciona 'No' para ajustar la hora).",
+                    "Hora deseada",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question);
+                if (rHora != DialogResult.Yes) return;
                 fechaHoraDeseada = fechaHoraDeseada.AddDays(1);
+            }
 
             var subtotal = _carrito.Sum(x => x.Cantidad * x.Platillo.Precio);
             var recargo = chkRoomService.Checked ? 2500.00m : 0m;
+            decimal totalPedido = subtotal + recargo;
             int maxPrep = _carrito.Max(x => x.Platillo.TiempoPreparacionMinutos);
+
+            string modalidadResumen = chkRoomService.Checked
+                ? $"Room Service (se cargará al folio de tu reservación)"
+                : $"Salón — Mesa #{(int)numMesa.Value}";
+
+            if (MessageBox.Show(
+                $"¿Confirmar envío del pedido?\n\nModalidad: {modalidadResumen}\nHora deseada: {fechaHoraDeseada:dd/MM HH:mm}\nTotal: {totalPedido:C2}",
+                "Confirmar Pedido",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question) != DialogResult.Yes)
+            {
+                return;
+            }
 
             var pedido = new ETPedidosRestaurante
             {
@@ -528,7 +604,7 @@ namespace Hotel.Interfaz.Formularios
                 InstruccionesEspeciales = txtInstrucciones.Text.Trim(),
                 Subtotal = subtotal,
                 RecargoRoomService = recargo,
-                Total = subtotal + recargo,
+                Total = totalPedido,
                 EstadoPedido = "Recibido",
                 DetallePedidos = _carrito.Select(x => new ETDetallePedido
                 {
@@ -544,6 +620,7 @@ namespace Hotel.Interfaz.Formularios
             {
                 MostrarCarga("Enviando pedido a cocina...");
                 var resp = await _restCtrl.CrearPedidoAsync(pedido);
+                if (IsDisposed) return;
                 if (!resp.Success)
                 {
                     MessageBox.Show(resp.Error, "No se pudo procesar el pedido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -566,8 +643,13 @@ namespace Hotel.Interfaz.Formularios
                 dtpHoraDeseada.Value = DateTime.Now.AddMinutes(30);
                 ActualizarCarritoUI();
 
-                await CargarMisPedidosAsync(silencioso: true);
-                tabControl.SelectedTab = tabMisPedidos;
+                await CargarMisPedidosAsync(silencioso: true, forzar: true);
+                if (!IsDisposed) tabControl.SelectedTab = tabMisPedidos;
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Error al enviar el pedido: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -650,7 +732,7 @@ namespace Hotel.Interfaz.Formularios
                 ? "Instrucciones generales: Ninguna"
                 : $"Instrucciones generales: {ped.InstruccionesEspeciales}";
 
-            dgvDetalleMiPedido.DataSource = ped.DetallePedidos.Select(d =>
+            dgvDetalleMiPedido.DataSource = (ped.DetallePedidos ?? Enumerable.Empty<ETDetallePedido>()).Select(d =>
             {
                 var pl = _todosPlatillos.FirstOrDefault(x => x.Id == d.PlatilloId);
                 return new
@@ -714,7 +796,8 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task CancelarMiPedidoAsync()
         {
-            if (dgvMisPedidos.CurrentRow == null || dgvMisPedidos.CurrentRow.Index >= _misPedidos.Count) return;
+            if (_ocupado) return;
+            if (dgvMisPedidos.CurrentRow == null || dgvMisPedidos.CurrentRow.Index < 0 || dgvMisPedidos.CurrentRow.Index >= _misPedidos.Count) return;
 
             var ped = _misPedidos[dgvMisPedidos.CurrentRow.Index];
             if (MessageBox.Show($"¿Cancelar tu pedido {ped.CodigoPedido}?", "Confirmar cancelación", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
@@ -724,12 +807,18 @@ namespace Hotel.Interfaz.Formularios
             {
                 MostrarCarga("Cancelando pedido...");
                 var resp = await _restCtrl.CambiarEstadoPedidoAsync(ped.Id, "Cancelado");
+                if (IsDisposed) return;
                 if (!resp.Success)
                 {
                     MessageBox.Show(resp.Error, "No se pudo cancelar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
-                await CargarMisPedidosAsync(silencioso: true);
+                await CargarMisPedidosAsync(silencioso: true, forzar: true);
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Error al cancelar pedido: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {

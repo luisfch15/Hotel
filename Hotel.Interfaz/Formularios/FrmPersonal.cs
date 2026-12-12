@@ -15,6 +15,7 @@ namespace Hotel.Interfaz.Formularios
         private List<ETUsuario> _filtrados = new();
         private ETUsuario? _usuarioSeleccionado;
         private int _rolSeleccionadoId;
+        private bool _ocupado;
 
         public FrmPersonal(UsuarioControlador usuarioCtrl, SesionActual sesion)
         {
@@ -26,6 +27,12 @@ namespace Hotel.Interfaz.Formularios
 
         private void MostrarCarga(string mensaje = "Procesando...")
         {
+            _ocupado = true;
+            btnGuardar.Enabled = false;
+            btnActualizar.Enabled = false;
+            btnEliminar.Enabled = false;
+            btnGuardarRol.Enabled = false;
+            btnActualizarRol.Enabled = false;
             lblLoading.Text = mensaje;
             pnlLoading.Visible = true;
             pnlLoading.BringToFront();
@@ -34,7 +41,14 @@ namespace Hotel.Interfaz.Formularios
 
         private void OcultarCarga()
         {
+            _ocupado = false;
+            if (IsDisposed) return;
             pnlLoading.Visible = false;
+            btnGuardar.Enabled = true;
+            btnActualizar.Enabled = true;
+            btnEliminar.Enabled = true;
+            btnGuardarRol.Enabled = true;
+            btnActualizarRol.Enabled = true;
             Cursor = Cursors.Default;
         }
 
@@ -67,12 +81,20 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task CargarTodoAsync()
         {
+            if (_ocupado) return;
             try
             {
                 MostrarCarga("Cargando cuentas de personal y puestos...");
                 var tRol = _usuarioCtrl.ListarRolesAsync();
                 var tUsr = _usuarioCtrl.ListarUsuariosAsync();
                 await Task.WhenAll(tRol, tUsr);
+                if (IsDisposed) return;
+
+                if (!tRol.Result.Success || !tUsr.Result.Success)
+                {
+                    var err = !tUsr.Result.Success ? tUsr.Result.Error : tRol.Result.Error;
+                    MessageBox.Show(string.IsNullOrWhiteSpace(err) ? "No se pudo cargar el personal y los puestos." : err, "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
 
                 _roles = (tRol.Result.Data ?? Enumerable.Empty<ETRole>()).OrderBy(r => r.Nombre).ToList();
                 _usuarios = (tUsr.Result.Data ?? Enumerable.Empty<ETUsuario>()).OrderBy(u => u.Nombres).ThenBy(u => u.Apellidos).ToList();
@@ -105,6 +127,11 @@ namespace Hotel.Interfaz.Formularios
                 }).ToList();
 
                 FiltrarUsuarios();
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Error al cargar personal: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -141,14 +168,17 @@ namespace Hotel.Interfaz.Formularios
             if (!string.IsNullOrEmpty(texto))
             {
                 q = q.Where(u =>
-                    u.NombreUsuario.Contains(texto, StringComparison.OrdinalIgnoreCase) ||
-                    u.Nombres.Contains(texto, StringComparison.OrdinalIgnoreCase) ||
-                    u.Apellidos.Contains(texto, StringComparison.OrdinalIgnoreCase) ||
-                    u.Email.Contains(texto, StringComparison.OrdinalIgnoreCase) ||
+                    (u.NombreUsuario ?? string.Empty).Contains(texto, StringComparison.OrdinalIgnoreCase) ||
+                    (u.Nombres ?? string.Empty).Contains(texto, StringComparison.OrdinalIgnoreCase) ||
+                    (u.Apellidos ?? string.Empty).Contains(texto, StringComparison.OrdinalIgnoreCase) ||
+                    (u.Email ?? string.Empty).Contains(texto, StringComparison.OrdinalIgnoreCase) ||
                     ObtenerNombreRol(u.RolId).Contains(texto, StringComparison.OrdinalIgnoreCase));
             }
 
             _filtrados = q.ToList();
+            if (_usuarioSeleccionado != null && !_filtrados.Any(u => u.Id == _usuarioSeleccionado.Id))
+                LimpiarUsuario();
+
             dgvUsuarios.DataSource = _filtrados.Select(u => new
             {
                 u.Id,
@@ -229,6 +259,7 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task GuardarUsuarioAsync(bool esNuevo)
         {
+            if (_ocupado) return;
             if (cboRol.SelectedValue is not int rolId || rolId <= 0)
             {
                 MessageBox.Show("Selecciona el puesto / rol para esta cuenta.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -257,9 +288,21 @@ namespace Hotel.Interfaz.Formularios
                 return;
             }
 
+            if (nombreUsuario.Any(char.IsWhiteSpace))
+            {
+                MessageBox.Show("El nombre de usuario no puede contener espacios.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             if (!Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
             {
                 MessageBox.Show("El formato del correo electrónico no es válido.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(telefono) && !Regex.IsMatch(telefono, @"^[\d\s+\-()]{7,30}$"))
+            {
+                MessageBox.Show("El formato del teléfono no es válido (mínimo 7 dígitos).", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -269,18 +312,26 @@ namespace Hotel.Interfaz.Formularios
                 return;
             }
 
-            if (!string.IsNullOrEmpty(password) && password.Length < 4)
+            if (!string.IsNullOrEmpty(password) && (string.IsNullOrWhiteSpace(password) || password.Length < 4))
             {
-                MessageBox.Show("La contraseña debe tener al menos 4 caracteres.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("La contraseña debe tener al menos 4 caracteres no vacíos.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             int actualId = esNuevo ? 0 : _usuarioSeleccionado!.Id;
 
-            if (!esNuevo && _sesion.Usuario != null && actualId == _sesion.Usuario.Id && !chkActivo.Checked)
+            if (!esNuevo && _sesion.Usuario != null && actualId == _sesion.Usuario.Id)
             {
-                MessageBox.Show("No puedes desactivar tu propia cuenta mientras tienes sesión abierta.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
+                if (!chkActivo.Checked)
+                {
+                    MessageBox.Show("No puedes desactivar tu propia cuenta mientras tienes sesión abierta.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                if (rolId != _sesion.Usuario.RolId)
+                {
+                    MessageBox.Show("No puedes cambiar tu propio puesto/rol mientras tienes sesión abierta.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
             }
 
             // Validar duplicados antes de enviar
@@ -302,9 +353,10 @@ namespace Hotel.Interfaz.Formularios
                 RolId = rolId,
                 ClienteId = esNuevo ? null : _usuarioSeleccionado!.ClienteId,
                 NombreUsuario = nombreUsuario,
+                // Si se deja vacío al editar, el servidor conserva el hash actual
                 PasswordHash = !string.IsNullOrEmpty(password)
                     ? UsuarioControlador.GenerarHashPassword(password)
-                    : _usuarioSeleccionado!.PasswordHash,
+                    : string.Empty,
                 Nombres = nombres,
                 Apellidos = apellidos,
                 Email = email,
@@ -320,6 +372,7 @@ namespace Hotel.Interfaz.Formularios
                 var resp = esNuevo
                     ? await _usuarioCtrl.InsertarUsuarioAsync(dto)
                     : await _usuarioCtrl.ModificarUsuarioAsync(dto);
+                if (IsDisposed) return;
 
                 if (!resp.Success)
                 {
@@ -340,7 +393,13 @@ namespace Hotel.Interfaz.Formularios
                     MessageBoxIcon.Information);
 
                 LimpiarUsuario();
+                _ocupado = false;
                 await CargarTodoAsync();
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Error al guardar cuenta: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -350,6 +409,7 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task EliminarUsuarioAsync()
         {
+            if (_ocupado) return;
             if (_usuarioSeleccionado == null)
             {
                 MessageBox.Show("Selecciona una cuenta de la tabla primero.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -373,18 +433,28 @@ namespace Hotel.Interfaz.Formularios
             {
                 MostrarCarga("Eliminando cuenta...");
                 var resp = await _usuarioCtrl.EliminarUsuarioAsync(_usuarioSeleccionado.Id);
+                if (IsDisposed) return;
                 if (!resp.Success)
                 {
                     MessageBox.Show(
-                        "No se pudo eliminar la cuenta (puede tener registros asociados). Puedes desactivarla desmarcando 'Cuenta activa'.",
+                        string.IsNullOrWhiteSpace(resp.Error)
+                            ? "No se pudo eliminar la cuenta. Puedes desactivarla desmarcando 'Cuenta activa'."
+                            : resp.Error,
                         "Aviso",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
                     return;
                 }
 
+                MessageBox.Show("Cuenta eliminada correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LimpiarUsuario();
+                _ocupado = false;
                 await CargarTodoAsync();
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Error al eliminar cuenta: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -399,6 +469,8 @@ namespace Hotel.Interfaz.Formularios
             var r = _roles[e.RowIndex];
             _rolSeleccionadoId = r.Id;
             txtRolNombre.Text = r.Nombre;
+            if (!string.IsNullOrWhiteSpace(r.TipoInterfaz) && !cboTipoInterfaz.Items.Contains(r.TipoInterfaz))
+                cboTipoInterfaz.Items.Add(r.TipoInterfaz);
             int idxTipo = cboTipoInterfaz.Items.IndexOf(r.TipoInterfaz);
             cboTipoInterfaz.SelectedIndex = idxTipo >= 0 ? idxTipo : 0;
             txtRolDesc.Text = r.Descripcion ?? string.Empty;
@@ -418,6 +490,7 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task GuardarRolAsync(bool esNuevo)
         {
+            if (_ocupado) return;
             var nombre = txtRolNombre.Text.Trim();
             if (string.IsNullOrWhiteSpace(nombre))
             {
@@ -430,9 +503,22 @@ namespace Hotel.Interfaz.Formularios
                 return;
             }
 
+            int actualRolId = esNuevo ? 0 : _rolSeleccionadoId;
+            if (!esNuevo && _sesion.Rol != null && actualRolId == _sesion.Rol.Id && !chkRolActivo.Checked)
+            {
+                MessageBox.Show("No puedes desactivar tu propio puesto/rol mientras tienes sesión abierta.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (_roles.Any(r => r.Id != actualRolId && string.Equals(r.Nombre, nombre, StringComparison.OrdinalIgnoreCase)))
+            {
+                MessageBox.Show($"Ya existe un puesto/rol llamado '{nombre}'.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             var dto = new ETRole
             {
-                Id = esNuevo ? 0 : _rolSeleccionadoId,
+                Id = actualRolId,
                 Nombre = nombre,
                 TipoInterfaz = cboTipoInterfaz.SelectedItem?.ToString() ?? "Administrativa",
                 Descripcion = string.IsNullOrWhiteSpace(txtRolDesc.Text) ? null : txtRolDesc.Text.Trim(),
@@ -445,6 +531,7 @@ namespace Hotel.Interfaz.Formularios
                 var resp = esNuevo
                     ? await _usuarioCtrl.InsertarRolAsync(dto)
                     : await _usuarioCtrl.ModificarRolAsync(dto);
+                if (IsDisposed) return;
 
                 if (!resp.Success)
                 {
@@ -456,8 +543,15 @@ namespace Hotel.Interfaz.Formularios
                     return;
                 }
 
+                MessageBox.Show(esNuevo ? "Puesto creado correctamente." : "Puesto actualizado correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LimpiarRol();
+                _ocupado = false;
                 await CargarTodoAsync();
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Error al guardar puesto: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {

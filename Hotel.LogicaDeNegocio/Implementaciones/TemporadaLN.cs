@@ -1,4 +1,5 @@
 using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -38,13 +39,53 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        private static string? ValidarDatosTemporada(ETTemporada obDatos)
+        {
+            if (string.IsNullOrWhiteSpace(obDatos.Nombre))
+                return "El nombre de la temporada es obligatorio.";
+
+            obDatos.Nombre = obDatos.Nombre.Trim();
+            obDatos.Descripcion = string.IsNullOrWhiteSpace(obDatos.Descripcion) ? null : obDatos.Descripcion.Trim();
+
+            if (obDatos.Nombre.Length > 80)
+                return "El nombre de la temporada no puede exceder 80 caracteres.";
+
+            if (obDatos.Descripcion != null && obDatos.Descripcion.Length > 200)
+                return "La descripción de la temporada no puede exceder 200 caracteres.";
+
+            if (obDatos.FechaInicio == default || obDatos.FechaFin == default)
+                return "Debe indicar fechas de inicio y fin válidas para la temporada.";
+
+            if (obDatos.FechaInicio >= obDatos.FechaFin)
+                return "La fecha de inicio de la temporada debe ser anterior a la fecha de fin.";
+
+            if (obDatos.FactorMultiplicador <= 0m || obDatos.FactorMultiplicador >= 100m)
+                return "El factor multiplicador debe ser mayor que 0 y menor que 100.";
+
+            if (obDatos.SobretasaFinDeSemana < 0m || obDatos.SobretasaFinDeSemana > 100m)
+                return "La sobretasa de fin de semana debe estar entre 0% y 100%.";
+
+            return null;
+        }
+
         public async Task<Result<bool>> EliminarAsync(ETTemporada obDatos)
         {
             Result<bool> resultado = new Result<bool>();
             try
             {
-                var entidad = _mapper.Map<Temporada>(obDatos);
-                var resp = await _unidadDeTrabajo.TTemporada.EliminarAsync(entidad);
+                if (obDatos.Id <= 0)
+                    return Result<bool>.Fail("Debe indicar un identificador de temporada válido.");
+
+                var existente = await _unidadDeTrabajo.TTemporada.ObtenerEntidadAsync(t => t.Id == obDatos.Id);
+                if (existente.Data == null)
+                    return Result<bool>.Fail("La temporada no existe.");
+
+                bool tieneReservas = await _unidadDeTrabajo.TReservacione.Consultar()
+                    .AnyAsync(r => r.TemporadaId == obDatos.Id);
+                if (tieneReservas)
+                    return Result<bool>.Fail("No se puede eliminar esta temporada porque tiene reservaciones asociadas. Puedes desactivarla.");
+
+                var resp = await _unidadDeTrabajo.TTemporada.EliminarAsync(existente.Data);
                 if (!resp.Success) return Result<bool>.Fail(resp.Error);
                 resultado.Data = resp.Data;
             }
@@ -62,8 +103,17 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<ETTemporada> resultado = new Result<ETTemporada>();
             try
             {
-                if (obDatos.FechaInicio > obDatos.FechaFin)
-                    return Result<ETTemporada>.Fail("La fecha de inicio de la temporada no puede ser posterior a la fecha de fin.");
+                var errorVal = ValidarDatosTemporada(obDatos);
+                if (errorVal != null)
+                    return Result<ETTemporada>.Fail(errorVal);
+
+                if (obDatos.Activo)
+                {
+                    bool traslape = await _unidadDeTrabajo.TTemporada.Consultar()
+                        .AnyAsync(t => t.Activo && obDatos.FechaInicio <= t.FechaFin && obDatos.FechaFin >= t.FechaInicio);
+                    if (traslape)
+                        return Result<ETTemporada>.Fail("El rango de fechas se traslapa con otra temporada activa.");
+                }
 
                 var entidad = _mapper.Map<Temporada>(obDatos);
                 var resp = await _unidadDeTrabajo.TTemporada.InsertarAsync(entidad);
@@ -102,6 +152,26 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<ETTemporada> resultado = new Result<ETTemporada>();
             try
             {
+                if (obDatos.Id <= 0)
+                    return Result<ETTemporada>.Fail("Debe indicar un identificador de temporada válido.");
+
+                var errorVal = ValidarDatosTemporada(obDatos);
+                if (errorVal != null)
+                    return Result<ETTemporada>.Fail(errorVal);
+
+                var existente = await _unidadDeTrabajo.TTemporada.ObtenerEntidadAsync(t => t.Id == obDatos.Id);
+                if (existente.Data == null)
+                    return Result<ETTemporada>.Fail("La temporada que intenta modificar no existe.");
+
+                if (obDatos.Activo)
+                {
+                    bool traslape = await _unidadDeTrabajo.TTemporada.Consultar()
+                        .AnyAsync(t => t.Id != obDatos.Id && t.Activo && obDatos.FechaInicio <= t.FechaFin && obDatos.FechaFin >= t.FechaInicio);
+                    if (traslape)
+                        return Result<ETTemporada>.Fail("El rango de fechas se traslapa con otra temporada activa.");
+                }
+
+                _unidadDeTrabajo.DiscardChanges();
                 var entidad = _mapper.Map<Temporada>(obDatos);
                 var resp = await _unidadDeTrabajo.TTemporada.ModificarAsync(entidad);
                 if (!resp.Success) return Result<ETTemporada>.Fail(resp.Error);

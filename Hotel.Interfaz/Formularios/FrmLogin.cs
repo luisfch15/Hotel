@@ -10,6 +10,7 @@ namespace Hotel.Interfaz.Formularios
         private readonly ClienteControlador _clienteCtrl;
         private readonly SesionActual _sesion;
         private readonly IServiceProvider _serviceProvider;
+        private bool _ocupado;
 
         public FrmLogin(
             UsuarioControlador usuarioCtrl,
@@ -26,6 +27,10 @@ namespace Hotel.Interfaz.Formularios
 
         private void MostrarCarga(string mensaje = "Procesando...")
         {
+            _ocupado = true;
+            AcceptButton = null;
+            btnIngresar.Enabled = false;
+            btnRegistrarse.Enabled = false;
             lblLoading.Text = mensaje;
             pnlLoading.Visible = true;
             pnlLoading.BringToFront();
@@ -34,8 +39,23 @@ namespace Hotel.Interfaz.Formularios
 
         private void OcultarCarga()
         {
+            _ocupado = false;
+            if (IsDisposed) return;
             pnlLoading.Visible = false;
+            btnIngresar.Enabled = true;
+            btnRegistrarse.Enabled = true;
+            AcceptButton = btnIngresar;
             Cursor = Cursors.Default;
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (_ocupado && e.CloseReason == CloseReason.UserClosing)
+            {
+                e.Cancel = true;
+                return;
+            }
+            base.OnFormClosing(e);
         }
 
         private void chkMostrar_CheckedChanged(object? sender, EventArgs e)
@@ -50,6 +70,7 @@ namespace Hotel.Interfaz.Formularios
 
         private void btnRegistrarse_Click(object? sender, EventArgs e)
         {
+            if (_ocupado) return;
             lblError.Text = string.Empty;
             using var frmRegistro = _serviceProvider.GetRequiredService<FrmRegistroCliente>();
             if (frmRegistro.ShowDialog(this) == DialogResult.OK && !string.IsNullOrWhiteSpace(frmRegistro.NombreUsuarioRegistrado))
@@ -62,6 +83,7 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task IniciarSesionAsync()
         {
+            if (_ocupado) return;
             lblError.Text = string.Empty;
             if (string.IsNullOrWhiteSpace(txtUsuario.Text) || string.IsNullOrWhiteSpace(txtPassword.Text))
             {
@@ -73,6 +95,8 @@ namespace Hotel.Interfaz.Formularios
             {
                 MostrarCarga("Verificando credenciales...");
                 var resp = await _usuarioCtrl.AutenticarAsync(txtUsuario.Text.Trim(), txtPassword.Text, _clienteCtrl);
+                if (IsDisposed) return;
+
                 if (!resp.Success)
                 {
                     lblError.Text = resp.Error;
@@ -80,8 +104,13 @@ namespace Hotel.Interfaz.Formularios
                 }
 
                 _sesion.Iniciar(resp.Data.Usuario, resp.Data.Rol, resp.Data.Cliente);
+                _ocupado = false;
                 DialogResult = DialogResult.OK;
                 Close();
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed) lblError.Text = $"Ocurrió un error inesperado: {ex.Message}";
             }
             finally
             {

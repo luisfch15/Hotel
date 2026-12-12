@@ -73,6 +73,21 @@ namespace Hotel.Interfaz.Formularios
             pbLoading = new ProgressBar();
             lblLoading = new Label();
             tmrAutoRefresco = new System.Windows.Forms.Timer(components);
+            tabCategorias = new TabPage();
+            pnlSplitCat = new TableLayoutPanel();
+            pnlTablaCat = new Panel();
+            dgvCategorias = new DataGridView();
+            pnlFormCat = new Panel();
+            btnEliminarCat = new Button();
+            btnLimpiarCat = new Button();
+            btnActualizarCat = new Button();
+            btnGuardarCat = new Button();
+            chkCatActivo = new CheckBox();
+            txtCatDesc = new TextBox();
+            lblCatDesc = new Label();
+            txtCatNombre = new TextBox();
+            lblCatNombre = new Label();
+            lblFormCatTit = new Label();
             tabControl.SuspendLayout();
             tabMenu.SuspendLayout();
             pnlSplitMenu.SuspendLayout();
@@ -91,6 +106,11 @@ namespace Hotel.Interfaz.Formularios
             pnlDetHeader.SuspendLayout();
             pnlAccionesComandas.SuspendLayout();
             pnlFiltrosComandas.SuspendLayout();
+            tabCategorias.SuspendLayout();
+            pnlSplitCat.SuspendLayout();
+            pnlTablaCat.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvCategorias).BeginInit();
+            pnlFormCat.SuspendLayout();
             pnlLoading.SuspendLayout();
             SuspendLayout();
             // 
@@ -98,6 +118,7 @@ namespace Hotel.Interfaz.Formularios
             // 
             tabControl.Controls.Add(tabMenu);
             tabControl.Controls.Add(tabComandas);
+            tabControl.Controls.Add(tabCategorias);
             tabControl.Dock = DockStyle.Fill;
             tabControl.Font = new Font("Segoe UI", 9.5F);
             tabControl.Location = new Point(0, 0);
@@ -233,6 +254,7 @@ namespace Hotel.Interfaz.Formularios
             // 
             txtNombre.BorderStyle = BorderStyle.FixedSingle;
             txtNombre.Location = new Point(16, 120);
+            txtNombre.MaxLength = 120;
             txtNombre.Name = "txtNombre";
             txtNombre.Size = new Size(290, 24);
             txtNombre.TabIndex = 4;
@@ -251,6 +273,7 @@ namespace Hotel.Interfaz.Formularios
             // 
             txtDescripcion.BorderStyle = BorderStyle.FixedSingle;
             txtDescripcion.Location = new Point(16, 174);
+            txtDescripcion.MaxLength = 300;
             txtDescripcion.Multiline = true;
             txtDescripcion.Name = "txtDescripcion";
             txtDescripcion.Size = new Size(290, 52);
@@ -756,6 +779,207 @@ namespace Hotel.Interfaz.Formularios
             dgvDetallePedido.Size = new Size(384, 240);
             dgvDetallePedido.TabIndex = 1;
             // 
+            // tabCategorias
+            // 
+            tabCategorias.BackColor = Color.FromArgb(248, 250, 252);
+            tabCategorias.Controls.Add(pnlSplitCat);
+            tabCategorias.Location = new Point(4, 26);
+            tabCategorias.Name = "tabCategorias";
+            tabCategorias.Padding = new Padding(10);
+            tabCategorias.Size = new Size(952, 570);
+            tabCategorias.TabIndex = 2;
+            tabCategorias.Text = "Categorías";
+            // 
+            // pnlSplitCat
+            // 
+            pnlSplitCat.ColumnCount = 2;
+            pnlSplitCat.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 64F));
+            pnlSplitCat.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 36F));
+            pnlSplitCat.Controls.Add(pnlTablaCat, 0, 0);
+            pnlSplitCat.Controls.Add(pnlFormCat, 1, 0);
+            pnlSplitCat.Dock = DockStyle.Fill;
+            pnlSplitCat.Location = new Point(10, 10);
+            pnlSplitCat.Name = "pnlSplitCat";
+            pnlSplitCat.RowCount = 1;
+            pnlSplitCat.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            pnlSplitCat.Size = new Size(932, 550);
+            pnlSplitCat.TabIndex = 0;
+            // 
+            // pnlTablaCat
+            // 
+            pnlTablaCat.BackColor = Color.White;
+            pnlTablaCat.BorderStyle = BorderStyle.FixedSingle;
+            pnlTablaCat.Controls.Add(dgvCategorias);
+            pnlTablaCat.Dock = DockStyle.Fill;
+            pnlTablaCat.Location = new Point(0, 0);
+            pnlTablaCat.Margin = new Padding(0, 0, 10, 0);
+            pnlTablaCat.Name = "pnlTablaCat";
+            pnlTablaCat.Padding = new Padding(12);
+            pnlTablaCat.Size = new Size(586, 550);
+            pnlTablaCat.TabIndex = 0;
+            // 
+            // dgvCategorias
+            // 
+            dgvCategorias.AllowUserToAddRows = false;
+            dgvCategorias.AllowUserToDeleteRows = false;
+            dgvCategorias.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvCategorias.BackgroundColor = Color.White;
+            dgvCategorias.BorderStyle = BorderStyle.None;
+            dgvCategorias.Dock = DockStyle.Fill;
+            dgvCategorias.Location = new Point(12, 12);
+            dgvCategorias.MultiSelect = false;
+            dgvCategorias.Name = "dgvCategorias";
+            dgvCategorias.ReadOnly = true;
+            dgvCategorias.RowHeadersVisible = false;
+            dgvCategorias.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvCategorias.Size = new Size(560, 524);
+            dgvCategorias.TabIndex = 0;
+            dgvCategorias.CellClick += dgvCategorias_CellClick;
+            // 
+            // pnlFormCat
+            // 
+            pnlFormCat.AutoScroll = true;
+            pnlFormCat.BackColor = Color.White;
+            pnlFormCat.BorderStyle = BorderStyle.FixedSingle;
+            pnlFormCat.Controls.Add(btnEliminarCat);
+            pnlFormCat.Controls.Add(btnLimpiarCat);
+            pnlFormCat.Controls.Add(btnActualizarCat);
+            pnlFormCat.Controls.Add(btnGuardarCat);
+            pnlFormCat.Controls.Add(chkCatActivo);
+            pnlFormCat.Controls.Add(txtCatDesc);
+            pnlFormCat.Controls.Add(lblCatDesc);
+            pnlFormCat.Controls.Add(txtCatNombre);
+            pnlFormCat.Controls.Add(lblCatNombre);
+            pnlFormCat.Controls.Add(lblFormCatTit);
+            pnlFormCat.Dock = DockStyle.Fill;
+            pnlFormCat.Location = new Point(596, 0);
+            pnlFormCat.Margin = new Padding(0);
+            pnlFormCat.Name = "pnlFormCat";
+            pnlFormCat.Size = new Size(336, 550);
+            pnlFormCat.TabIndex = 1;
+            // 
+            // lblFormCatTit
+            // 
+            lblFormCatTit.AutoSize = true;
+            lblFormCatTit.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            lblFormCatTit.Location = new Point(16, 14);
+            lblFormCatTit.Name = "lblFormCatTit";
+            lblFormCatTit.Size = new Size(162, 20);
+            lblFormCatTit.TabIndex = 0;
+            lblFormCatTit.Text = "Gestión de Categoría";
+            // 
+            // lblCatNombre
+            // 
+            lblCatNombre.AutoSize = true;
+            lblCatNombre.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblCatNombre.Location = new Point(16, 48);
+            lblCatNombre.Name = "lblCatNombre";
+            lblCatNombre.Size = new Size(146, 15);
+            lblCatNombre.TabIndex = 1;
+            lblCatNombre.Text = "Nombre de la categoría";
+            // 
+            // txtCatNombre
+            // 
+            txtCatNombre.BorderStyle = BorderStyle.FixedSingle;
+            txtCatNombre.Location = new Point(16, 68);
+            txtCatNombre.MaxLength = 60;
+            txtCatNombre.Name = "txtCatNombre";
+            txtCatNombre.Size = new Size(290, 24);
+            txtCatNombre.TabIndex = 2;
+            // 
+            // lblCatDesc
+            // 
+            lblCatDesc.AutoSize = true;
+            lblCatDesc.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblCatDesc.Location = new Point(16, 106);
+            lblCatDesc.Name = "lblCatDesc";
+            lblCatDesc.Size = new Size(78, 15);
+            lblCatDesc.TabIndex = 3;
+            lblCatDesc.Text = "Descripción";
+            // 
+            // txtCatDesc
+            // 
+            txtCatDesc.BorderStyle = BorderStyle.FixedSingle;
+            txtCatDesc.Location = new Point(16, 126);
+            txtCatDesc.MaxLength = 250;
+            txtCatDesc.Multiline = true;
+            txtCatDesc.Name = "txtCatDesc";
+            txtCatDesc.Size = new Size(290, 76);
+            txtCatDesc.TabIndex = 4;
+            // 
+            // chkCatActivo
+            // 
+            chkCatActivo.AutoSize = true;
+            chkCatActivo.Checked = true;
+            chkCatActivo.CheckState = CheckState.Checked;
+            chkCatActivo.Location = new Point(16, 214);
+            chkCatActivo.Name = "chkCatActivo";
+            chkCatActivo.Size = new Size(64, 21);
+            chkCatActivo.TabIndex = 5;
+            chkCatActivo.Text = "Activa";
+            // 
+            // btnGuardarCat
+            // 
+            btnGuardarCat.BackColor = Color.FromArgb(37, 99, 235);
+            btnGuardarCat.Cursor = Cursors.Hand;
+            btnGuardarCat.FlatAppearance.BorderSize = 0;
+            btnGuardarCat.FlatStyle = FlatStyle.Flat;
+            btnGuardarCat.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnGuardarCat.ForeColor = Color.White;
+            btnGuardarCat.Location = new Point(16, 252);
+            btnGuardarCat.Name = "btnGuardarCat";
+            btnGuardarCat.Size = new Size(140, 36);
+            btnGuardarCat.TabIndex = 6;
+            btnGuardarCat.Text = "Guardar";
+            btnGuardarCat.UseVisualStyleBackColor = false;
+            btnGuardarCat.Click += btnGuardarCat_Click;
+            // 
+            // btnActualizarCat
+            // 
+            btnActualizarCat.BackColor = Color.FromArgb(2, 132, 199);
+            btnActualizarCat.Cursor = Cursors.Hand;
+            btnActualizarCat.FlatAppearance.BorderSize = 0;
+            btnActualizarCat.FlatStyle = FlatStyle.Flat;
+            btnActualizarCat.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnActualizarCat.ForeColor = Color.White;
+            btnActualizarCat.Location = new Point(166, 252);
+            btnActualizarCat.Name = "btnActualizarCat";
+            btnActualizarCat.Size = new Size(140, 36);
+            btnActualizarCat.TabIndex = 7;
+            btnActualizarCat.Text = "Actualizar";
+            btnActualizarCat.UseVisualStyleBackColor = false;
+            btnActualizarCat.Click += btnActualizarCat_Click;
+            // 
+            // btnLimpiarCat
+            // 
+            btnLimpiarCat.BackColor = Color.White;
+            btnLimpiarCat.Cursor = Cursors.Hand;
+            btnLimpiarCat.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnLimpiarCat.FlatStyle = FlatStyle.Flat;
+            btnLimpiarCat.Location = new Point(16, 296);
+            btnLimpiarCat.Name = "btnLimpiarCat";
+            btnLimpiarCat.Size = new Size(140, 34);
+            btnLimpiarCat.TabIndex = 8;
+            btnLimpiarCat.Text = "Limpiar";
+            btnLimpiarCat.UseVisualStyleBackColor = false;
+            btnLimpiarCat.Click += btnLimpiarCat_Click;
+            // 
+            // btnEliminarCat
+            // 
+            btnEliminarCat.BackColor = Color.FromArgb(220, 38, 38);
+            btnEliminarCat.Cursor = Cursors.Hand;
+            btnEliminarCat.FlatAppearance.BorderSize = 0;
+            btnEliminarCat.FlatStyle = FlatStyle.Flat;
+            btnEliminarCat.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnEliminarCat.ForeColor = Color.White;
+            btnEliminarCat.Location = new Point(166, 296);
+            btnEliminarCat.Name = "btnEliminarCat";
+            btnEliminarCat.Size = new Size(140, 34);
+            btnEliminarCat.TabIndex = 9;
+            btnEliminarCat.Text = "Eliminar";
+            btnEliminarCat.UseVisualStyleBackColor = false;
+            btnEliminarCat.Click += btnEliminarCat_Click;
+            // 
             // pnlLoading
             // 
             pnlLoading.BackColor = Color.FromArgb(241, 245, 249);
@@ -827,6 +1051,12 @@ namespace Hotel.Interfaz.Formularios
             pnlAccionesComandas.PerformLayout();
             pnlFiltrosComandas.ResumeLayout(false);
             pnlFiltrosComandas.PerformLayout();
+            tabCategorias.ResumeLayout(false);
+            pnlSplitCat.ResumeLayout(false);
+            pnlTablaCat.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dgvCategorias).EndInit();
+            pnlFormCat.ResumeLayout(false);
+            pnlFormCat.PerformLayout();
             pnlLoading.ResumeLayout(false);
             ResumeLayout(false);
         }
@@ -888,5 +1118,20 @@ namespace Hotel.Interfaz.Formularios
         private Label lblLoading = null!;
         private ProgressBar pbLoading = null!;
         private System.Windows.Forms.Timer tmrAutoRefresco = null!;
+        private TabPage tabCategorias = null!;
+        private TableLayoutPanel pnlSplitCat = null!;
+        private Panel pnlTablaCat = null!;
+        private DataGridView dgvCategorias = null!;
+        private Panel pnlFormCat = null!;
+        private Label lblFormCatTit = null!;
+        private Label lblCatNombre = null!;
+        private TextBox txtCatNombre = null!;
+        private Label lblCatDesc = null!;
+        private TextBox txtCatDesc = null!;
+        private CheckBox chkCatActivo = null!;
+        private Button btnGuardarCat = null!;
+        private Button btnActualizarCat = null!;
+        private Button btnLimpiarCat = null!;
+        private Button btnEliminarCat = null!;
     }
 }

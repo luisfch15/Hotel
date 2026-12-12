@@ -13,6 +13,7 @@ namespace Hotel.Interfaz.Formularios
 
         private ETUsuario? _usuarioActual;
         private ETCliente? _clienteActual;
+        private bool _ocupado;
 
         public Action? OnPerfilActualizado { get; set; }
 
@@ -26,10 +27,15 @@ namespace Hotel.Interfaz.Formularios
             _clienteCtrl = clienteCtrl;
             _sesion = sesion;
             cboTipoDoc.SelectedIndex = 0;
+            dtpNacimiento.MaxDate = DateTime.Today;
         }
 
         private void MostrarCarga(string mensaje = "Procesando...")
         {
+            _ocupado = true;
+            btnGuardarInfo.Enabled = false;
+            btnGuardarAcceso.Enabled = false;
+            btnRecargar.Enabled = false;
             lblLoading.Text = mensaje;
             pnlLoading.Visible = true;
             pnlLoading.BringToFront();
@@ -38,7 +44,12 @@ namespace Hotel.Interfaz.Formularios
 
         private void OcultarCarga()
         {
+            _ocupado = false;
+            if (IsDisposed) return;
             pnlLoading.Visible = false;
+            btnGuardarInfo.Enabled = _usuarioActual != null;
+            btnGuardarAcceso.Enabled = _usuarioActual != null;
+            btnRecargar.Enabled = true;
             Cursor = Cursors.Default;
         }
 
@@ -57,6 +68,7 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task CargarPerfilAsync()
         {
+            if (_ocupado) return;
             lblErrorAcceso.Text = string.Empty;
 
             if (_sesion.Usuario == null || _sesion.Usuario.Id <= 0)
@@ -72,6 +84,7 @@ namespace Hotel.Interfaz.Formularios
                 MostrarCarga("Cargando datos de tu cuenta...");
 
                 var usrResp = await _usuarioCtrl.BuscarUsuarioAsync(_sesion.Usuario.Id);
+                if (IsDisposed) return;
                 if (!usrResp.Success || usrResp.Data == null)
                 {
                     MessageBox.Show(
@@ -91,11 +104,17 @@ namespace Hotel.Interfaz.Formularios
                 if (clienteId > 0)
                 {
                     var cliResp = await _clienteCtrl.BuscarAsync(clienteId);
+                    if (IsDisposed) return;
                     if (cliResp.Success && cliResp.Data != null)
                         _clienteActual = cliResp.Data;
                 }
 
                 PoblarCampos();
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Error al cargar tu perfil: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -122,7 +141,12 @@ namespace Hotel.Interfaz.Formularios
                 cboTipoDoc.SelectedIndex = idxTipo >= 0 ? idxTipo : 0;
                 txtNumDoc.Text = _clienteActual.NumeroDocumento;
                 txtNacionalidad.Text = _clienteActual.Nacionalidad;
-                dtpNacimiento.Value = _clienteActual.FechaNacimiento.ToDateTime(TimeOnly.MinValue);
+                var fechaNac = _clienteActual.FechaNacimiento == default
+                    ? DateTime.Today.AddYears(-25)
+                    : _clienteActual.FechaNacimiento.ToDateTime(TimeOnly.MinValue);
+                if (fechaNac < dtpNacimiento.MinDate) fechaNac = DateTime.Today.AddYears(-25);
+                if (fechaNac > dtpNacimiento.MaxDate) fechaNac = dtpNacimiento.MaxDate;
+                dtpNacimiento.Value = fechaNac;
                 txtTelEmergencia.Text = _clienteActual.TelefonoEmergencia ?? string.Empty;
                 txtDireccion.Text = _clienteActual.DireccionResidencia ?? string.Empty;
                 txtPreferencias.Text = _clienteActual.PreferenciasHabitacion ?? string.Empty;
@@ -146,7 +170,7 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task GuardarInformacionAsync()
         {
-            if (_usuarioActual == null) return;
+            if (_ocupado || _usuarioActual == null) return;
 
             var nombres = txtNombres.Text.Trim();
             var apellidos = txtApellidos.Text.Trim();
@@ -167,6 +191,12 @@ namespace Hotel.Interfaz.Formularios
                 return;
             }
 
+            if (!string.IsNullOrWhiteSpace(telefono) && !Regex.IsMatch(telefono, @"^[\d\s+\-()]{7,30}$"))
+            {
+                MessageBox.Show("El formato del teléfono no es válido (mínimo 7 dígitos).", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             if (_clienteActual != null)
             {
                 if (string.IsNullOrWhiteSpace(txtNumDoc.Text) || string.IsNullOrWhiteSpace(telefono))
@@ -180,6 +210,7 @@ namespace Hotel.Interfaz.Formularios
             {
                 MostrarCarga("Guardando información de tu cuenta...");
 
+                ETCliente? clienteAnterior = _clienteActual;
                 ETCliente? clienteActualizado = _clienteActual;
 
                 if (_clienteActual != null)
@@ -191,7 +222,7 @@ namespace Hotel.Interfaz.Formularios
                         NumeroDocumento = txtNumDoc.Text.Trim(),
                         Nombres = nombres,
                         Apellidos = apellidos,
-                        Nacionalidad = string.IsNullOrWhiteSpace(txtNacionalidad.Text) ? "Nacional" : txtNacionalidad.Text.Trim(),
+                        Nacionalidad = string.IsNullOrWhiteSpace(txtNacionalidad.Text) ? "Costarricense" : txtNacionalidad.Text.Trim(),
                         FechaNacimiento = DateOnly.FromDateTime(dtpNacimiento.Value),
                         Email = email,
                         Telefono = telefono,
@@ -206,6 +237,7 @@ namespace Hotel.Interfaz.Formularios
                     };
 
                     var cliResp = await _clienteCtrl.ModificarAsync(cliDto);
+                    if (IsDisposed) return;
                     if (!cliResp.Success || cliResp.Data == null)
                     {
                         MessageBox.Show(
@@ -224,7 +256,7 @@ namespace Hotel.Interfaz.Formularios
                     RolId = _usuarioActual.RolId,
                     ClienteId = _usuarioActual.ClienteId,
                     NombreUsuario = _usuarioActual.NombreUsuario,
-                    PasswordHash = _usuarioActual.PasswordHash,
+                    PasswordHash = string.Empty,
                     Nombres = nombres,
                     Apellidos = apellidos,
                     Email = email,
@@ -235,8 +267,13 @@ namespace Hotel.Interfaz.Formularios
                 };
 
                 var usrResp = await _usuarioCtrl.ModificarUsuarioAsync(usrDto);
+                if (IsDisposed) return;
                 if (!usrResp.Success || usrResp.Data == null)
                 {
+                    // Revertir el cambio en Clientes si falló la actualización del Usuario
+                    if (clienteAnterior != null)
+                        await _clienteCtrl.ModificarAsync(clienteAnterior);
+
                     MessageBox.Show(
                         string.IsNullOrWhiteSpace(usrResp.Error) ? "No se pudo actualizar los datos de tu cuenta." : usrResp.Error,
                         "Aviso",
@@ -256,6 +293,11 @@ namespace Hotel.Interfaz.Formularios
 
                 MessageBox.Show("Tu información fue actualizada correctamente.", "Perfil actualizado", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Error al guardar tu perfil: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
             finally
             {
                 OcultarCarga();
@@ -264,8 +306,8 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task GuardarAccesoAsync()
         {
+            if (_ocupado || _usuarioActual == null) return;
             lblErrorAcceso.Text = string.Empty;
-            if (_usuarioActual == null) return;
 
             var nuevoUsuario = txtUsuario.Text.Trim();
             var passActual = txtPassActual.Text;
@@ -278,24 +320,32 @@ namespace Hotel.Interfaz.Formularios
                 return;
             }
 
-            if (string.IsNullOrWhiteSpace(passActual))
+            if (nuevoUsuario.Any(char.IsWhiteSpace))
+            {
+                lblErrorAcceso.Text = "El nombre de usuario no puede contener espacios.";
+                return;
+            }
+
+            if (string.IsNullOrEmpty(passActual))
             {
                 lblErrorAcceso.Text = "Ingresa tu contraseña actual para confirmar los cambios.";
                 return;
             }
 
-            if (!UsuarioControlador.VerificarPassword(passActual, _usuarioActual.PasswordHash))
+            bool cambiaPassword = !string.IsNullOrEmpty(passNueva) || !string.IsNullOrEmpty(passConfirmar);
+            bool cambiaUsuario = !string.Equals(nuevoUsuario, _usuarioActual.NombreUsuario, StringComparison.Ordinal);
+
+            if (!cambiaPassword && !cambiaUsuario)
             {
-                lblErrorAcceso.Text = "La contraseña actual es incorrecta.";
+                lblErrorAcceso.Text = "No hay cambios por guardar en usuario o contraseña.";
                 return;
             }
 
-            bool cambiaPassword = !string.IsNullOrEmpty(passNueva) || !string.IsNullOrEmpty(passConfirmar);
             if (cambiaPassword)
             {
-                if (passNueva.Length < 4)
+                if (string.IsNullOrWhiteSpace(passNueva) || passNueva.Length < 4)
                 {
-                    lblErrorAcceso.Text = "La nueva contraseña debe tener al menos 4 caracteres.";
+                    lblErrorAcceso.Text = "La nueva contraseña debe tener al menos 4 caracteres no vacíos.";
                     return;
                 }
                 if (passNueva != passConfirmar)
@@ -309,36 +359,62 @@ namespace Hotel.Interfaz.Formularios
             {
                 MostrarCarga("Actualizando credenciales de acceso...");
 
-                var usrDto = new ETUsuario
+                // Verificar contraseña actual en el servidor (sin exponer PasswordHash)
+                if (cambiaPassword)
                 {
-                    Id = _usuarioActual.Id,
-                    RolId = _usuarioActual.RolId,
-                    ClienteId = _usuarioActual.ClienteId,
-                    NombreUsuario = nuevoUsuario,
-                    PasswordHash = cambiaPassword
-                        ? UsuarioControlador.GenerarHashPassword(passNueva)
-                        : _usuarioActual.PasswordHash,
-                    Nombres = _usuarioActual.Nombres,
-                    Apellidos = _usuarioActual.Apellidos,
-                    Email = _usuarioActual.Email,
-                    Telefono = _usuarioActual.Telefono,
-                    UltimoAcceso = _usuarioActual.UltimoAcceso,
-                    FechaRegistro = _usuarioActual.FechaRegistro,
-                    Activo = _usuarioActual.Activo
-                };
-
-                var resp = await _usuarioCtrl.ModificarUsuarioAsync(usrDto);
-                if (!resp.Success || resp.Data == null)
+                    var passResp = await _usuarioCtrl.CambiarPasswordAsync(_usuarioActual.Id, passActual, passNueva);
+                    if (IsDisposed) return;
+                    if (!passResp.Success)
+                    {
+                        lblErrorAcceso.Text = string.IsNullOrWhiteSpace(passResp.Error)
+                            ? "La contraseña actual es incorrecta."
+                            : passResp.Error;
+                        return;
+                    }
+                }
+                else
                 {
-                    lblErrorAcceso.Text = string.IsNullOrWhiteSpace(resp.Error)
-                        ? "No se pudo actualizar tus credenciales."
-                        : resp.Error;
-                    return;
+                    var authResp = await _usuarioCtrl.AutenticarAsync(_usuarioActual.NombreUsuario, passActual, _clienteCtrl);
+                    if (IsDisposed) return;
+                    if (!authResp.Success)
+                    {
+                        lblErrorAcceso.Text = "La contraseña actual es incorrecta.";
+                        return;
+                    }
                 }
 
-                _usuarioActual = resp.Data;
-                if (_sesion.Rol != null)
-                    _sesion.Iniciar(_usuarioActual, _sesion.Rol, _clienteActual);
+                if (cambiaUsuario)
+                {
+                    var usrDto = new ETUsuario
+                    {
+                        Id = _usuarioActual.Id,
+                        RolId = _usuarioActual.RolId,
+                        ClienteId = _usuarioActual.ClienteId,
+                        NombreUsuario = nuevoUsuario,
+                        PasswordHash = string.Empty,
+                        Nombres = _usuarioActual.Nombres,
+                        Apellidos = _usuarioActual.Apellidos,
+                        Email = _usuarioActual.Email,
+                        Telefono = _usuarioActual.Telefono,
+                        UltimoAcceso = _usuarioActual.UltimoAcceso,
+                        FechaRegistro = _usuarioActual.FechaRegistro,
+                        Activo = _usuarioActual.Activo
+                    };
+
+                    var resp = await _usuarioCtrl.ModificarUsuarioAsync(usrDto);
+                    if (IsDisposed) return;
+                    if (!resp.Success || resp.Data == null)
+                    {
+                        lblErrorAcceso.Text = string.IsNullOrWhiteSpace(resp.Error)
+                            ? "No se pudo actualizar tu nombre de usuario."
+                            : resp.Error;
+                        return;
+                    }
+
+                    _usuarioActual = resp.Data;
+                    if (_sesion.Rol != null)
+                        _sesion.Iniciar(_usuarioActual, _sesion.Rol, _clienteActual);
+                }
 
                 txtPassActual.Clear();
                 txtPassNueva.Clear();
@@ -347,12 +423,18 @@ namespace Hotel.Interfaz.Formularios
                 OnPerfilActualizado?.Invoke();
 
                 MessageBox.Show(
-                    cambiaPassword
+                    cambiaPassword && cambiaUsuario
                         ? "Tu usuario y contraseña han sido actualizados correctamente."
-                        : "Tu nombre de usuario ha sido actualizado correctamente.",
+                        : cambiaPassword
+                            ? "Tu contraseña ha sido actualizada correctamente."
+                            : "Tu nombre de usuario ha sido actualizado correctamente.",
                     "Acceso actualizado",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed) lblErrorAcceso.Text = $"Ocurrió un error inesperado: {ex.Message}";
             }
             finally
             {

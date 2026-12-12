@@ -43,8 +43,22 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<bool> resultado = new Result<bool>();
             try
             {
-                var entidad = _mapper.Map<DetallePedido>(obDatos);
-                var resp = await _unidadDeTrabajo.TDetallePedido.EliminarAsync(entidad);
+                if (obDatos.Id <= 0)
+                    return Result<bool>.Fail("Debe indicar un identificador de detalle de pedido válido.");
+
+                var existente = await _unidadDeTrabajo.TDetallePedido.ObtenerEntidadAsync(d => d.Id == obDatos.Id);
+                if (existente.Data == null)
+                    return Result<bool>.Fail("El detalle de pedido no existe.");
+
+                var pedResp = await _unidadDeTrabajo.TPedidosRestaurante.ObtenerEntidadAsync(p => p.Id == existente.Data.PedidoId);
+                if (pedResp.Data != null &&
+                    (string.Equals(pedResp.Data.EstadoPedido, "Entregado", StringComparison.OrdinalIgnoreCase) ||
+                     string.Equals(pedResp.Data.EstadoPedido, "Cancelado", StringComparison.OrdinalIgnoreCase)))
+                {
+                    return Result<bool>.Fail($"No se pueden eliminar líneas de un pedido en estado '{pedResp.Data.EstadoPedido}'.");
+                }
+
+                var resp = await _unidadDeTrabajo.TDetallePedido.EliminarAsync(existente.Data);
                 if (!resp.Success) return Result<bool>.Fail(resp.Error);
                 resultado.Data = resp.Data;
             }
@@ -62,9 +76,33 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<ETDetallePedido> resultado = new Result<ETDetallePedido>();
             try
             {
+                if (obDatos.PedidoId <= 0 || obDatos.PlatilloId <= 0)
+                    return Result<ETDetallePedido>.Fail("Debe indicar un pedido y un platillo válidos.");
+
                 if (obDatos.Cantidad <= 0)
                     return Result<ETDetallePedido>.Fail("La cantidad del detalle de pedido debe ser mayor que cero.");
 
+                if (obDatos.PrecioUnitario < 0)
+                    return Result<ETDetallePedido>.Fail("El precio unitario no puede ser negativo.");
+
+                if (!string.IsNullOrEmpty(obDatos.ComentariosPlatillo) && obDatos.ComentariosPlatillo.Length > 200)
+                    return Result<ETDetallePedido>.Fail("Los comentarios del platillo no pueden exceder 200 caracteres.");
+
+                var pedResp = await _unidadDeTrabajo.TPedidosRestaurante.ObtenerEntidadAsync(p => p.Id == obDatos.PedidoId);
+                if (pedResp.Data == null)
+                    return Result<ETDetallePedido>.Fail("El pedido asociado no existe.");
+
+                if (string.Equals(pedResp.Data.EstadoPedido, "Entregado", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(pedResp.Data.EstadoPedido, "Cancelado", StringComparison.OrdinalIgnoreCase))
+                {
+                    return Result<ETDetallePedido>.Fail($"No se pueden agregar platillos a un pedido en estado '{pedResp.Data.EstadoPedido}'.");
+                }
+
+                var plaResp = await _unidadDeTrabajo.TPlatillo.ObtenerEntidadAsync(p => p.Id == obDatos.PlatilloId);
+                if (plaResp.Data == null || !plaResp.Data.Activo || !plaResp.Data.Disponible)
+                    return Result<ETDetallePedido>.Fail("El platillo seleccionado no existe o no está disponible.");
+
+                obDatos.PrecioUnitario = plaResp.Data.Precio;
                 obDatos.Subtotal = obDatos.Cantidad * obDatos.PrecioUnitario;
                 var entidad = _mapper.Map<DetallePedido>(obDatos);
                 var resp = await _unidadDeTrabajo.TDetallePedido.InsertarAsync(entidad);
@@ -103,10 +141,32 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<ETDetallePedido> resultado = new Result<ETDetallePedido>();
             try
             {
+                if (obDatos.Id <= 0)
+                    return Result<ETDetallePedido>.Fail("Debe indicar un identificador de detalle de pedido válido.");
+
                 if (obDatos.Cantidad <= 0)
                     return Result<ETDetallePedido>.Fail("La cantidad debe ser mayor que cero.");
 
+                if (obDatos.PrecioUnitario < 0)
+                    return Result<ETDetallePedido>.Fail("El precio unitario no puede ser negativo.");
+
+                if (!string.IsNullOrEmpty(obDatos.ComentariosPlatillo) && obDatos.ComentariosPlatillo.Length > 200)
+                    return Result<ETDetallePedido>.Fail("Los comentarios del platillo no pueden exceder 200 caracteres.");
+
+                var existente = await _unidadDeTrabajo.TDetallePedido.ObtenerEntidadAsync(d => d.Id == obDatos.Id);
+                if (existente.Data == null)
+                    return Result<ETDetallePedido>.Fail("El detalle de pedido que intenta modificar no existe.");
+
+                var pedResp = await _unidadDeTrabajo.TPedidosRestaurante.ObtenerEntidadAsync(p => p.Id == existente.Data.PedidoId);
+                if (pedResp.Data != null &&
+                    (string.Equals(pedResp.Data.EstadoPedido, "Entregado", StringComparison.OrdinalIgnoreCase) ||
+                     string.Equals(pedResp.Data.EstadoPedido, "Cancelado", StringComparison.OrdinalIgnoreCase)))
+                {
+                    return Result<ETDetallePedido>.Fail($"No se pueden modificar líneas de un pedido en estado '{pedResp.Data.EstadoPedido}'.");
+                }
+
                 obDatos.Subtotal = obDatos.Cantidad * obDatos.PrecioUnitario;
+                _unidadDeTrabajo.DiscardChanges();
                 var entidad = _mapper.Map<DetallePedido>(obDatos);
                 var resp = await _unidadDeTrabajo.TDetallePedido.ModificarAsync(entidad);
                 if (!resp.Success) return Result<ETDetallePedido>.Fail(resp.Error);

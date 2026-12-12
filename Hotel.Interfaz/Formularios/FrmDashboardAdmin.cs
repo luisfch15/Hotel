@@ -9,6 +9,7 @@ namespace Hotel.Interfaz.Formularios
         private readonly ReservacionControlador _resCtrl;
         private readonly PagoFacturaControlador _pagoCtrl;
         private readonly SesionActual _sesion;
+        private bool _ocupado;
 
         public Action<string>? NavegarA { get; set; }
 
@@ -32,6 +33,7 @@ namespace Hotel.Interfaz.Formularios
 
         private void MostrarCarga(string mensaje = "Procesando...")
         {
+            _ocupado = true;
             lblLoading.Text = mensaje;
             pnlLoading.Visible = true;
             pnlLoading.BringToFront();
@@ -40,6 +42,8 @@ namespace Hotel.Interfaz.Formularios
 
         private void OcultarCarga()
         {
+            _ocupado = false;
+            if (IsDisposed) return;
             pnlLoading.Visible = false;
             Cursor = Cursors.Default;
         }
@@ -61,6 +65,7 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task CargarDashboardAsync()
         {
+            if (_ocupado) return;
             try
             {
                 MostrarCarga("Cargando indicadores y reservaciones...");
@@ -69,14 +74,21 @@ namespace Hotel.Interfaz.Formularios
                 var tRes = _resCtrl.ListarAsync();
                 var tPag = _pagoCtrl.ListarPagosAsync();
                 await Task.WhenAll(tHab, tRes, tPag);
+                if (IsDisposed) return;
+
+                if (!tHab.Result.Success || !tRes.Result.Success || !tPag.Result.Success)
+                {
+                    var err = !tHab.Result.Success ? tHab.Result.Error : (!tRes.Result.Success ? tRes.Result.Error : tPag.Result.Error);
+                    MessageBox.Show(string.IsNullOrWhiteSpace(err) ? "No se pudieron consultar los indicadores desde la API." : err, "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
 
                 var habitaciones = tHab.Result.Data?.Where(h => h.Activo).ToList() ?? new();
                 var reservaciones = tRes.Result.Data?.ToList() ?? new();
                 var pagos = tPag.Result.Data?.Where(p => p.EstadoPago == "Confirmado").ToList() ?? new();
 
-                lblDisponibles.Text = habitaciones.Count(h => h.EstadoOperativo == "Disponible").ToString();
-                lblOcupadas.Text = habitaciones.Count(h => h.EstadoOperativo == "Ocupada").ToString();
-                lblLimpieza.Text = habitaciones.Count(h => h.EstadoOperativo.Contains("Limpieza", StringComparison.OrdinalIgnoreCase)).ToString();
+                lblDisponibles.Text = habitaciones.Count(h => string.Equals(h.EstadoOperativo, "Disponible", StringComparison.OrdinalIgnoreCase)).ToString();
+                lblOcupadas.Text = habitaciones.Count(h => string.Equals(h.EstadoOperativo, "Ocupada", StringComparison.OrdinalIgnoreCase)).ToString();
+                lblLimpieza.Text = habitaciones.Count(h => (h.EstadoOperativo ?? string.Empty).Contains("Limpieza", StringComparison.OrdinalIgnoreCase)).ToString();
                 lblIngresos.Text = pagos.Sum(p => p.Monto).ToString("C2");
 
                 dgvRecientes.DataSource = reservaciones
@@ -94,6 +106,11 @@ namespace Hotel.Interfaz.Formularios
                         Saldo = r.SaldoPendiente.ToString("C2")
                     })
                     .ToList();
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Error al cargar el panel principal: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {

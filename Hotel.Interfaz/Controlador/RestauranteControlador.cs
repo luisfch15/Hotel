@@ -19,6 +19,9 @@ namespace Hotel.Interfaz.Controlador
         public Task<Result<ETCategoriasPlatillo>> ModificarCategoriaAsync(ETCategoriasPlatillo cat)
             => PutAsync<ETCategoriasPlatillo>("CategoriasPlatillo/Modificar", cat);
 
+        public Task<Result<bool>> EliminarCategoriaAsync(int id)
+            => DeleteAsync<bool>($"CategoriasPlatillo/Eliminar/{id}");
+
         // Platillos
         public Task<Result<IEnumerable<ETPlatillo>>> ListarPlatillosAsync()
             => GetAsync<IEnumerable<ETPlatillo>>("Platillo/Listar");

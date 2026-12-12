@@ -1,7 +1,9 @@
 using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Hotel.Dominio.Entidades;
 using Hotel.Dominio.EntidadesTipadas;
@@ -45,8 +47,22 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<bool> resultado = new Result<bool>();
             try
             {
-                var entidad = _mapper.Map<Factura>(obDatos);
-                var resp = await _unidadDeTrabajo.TFactura.EliminarAsync(entidad);
+                if (obDatos.Id <= 0)
+                    return Result<bool>.Fail("Debe indicar un identificador de factura válido.");
+
+                var existente = await _unidadDeTrabajo.TFactura.ObtenerEntidadAsync(
+                    f => f.Id == obDatos.Id,
+                    new List<string> { "DetalleFacturas" });
+                if (existente.Data == null)
+                    return Result<bool>.Fail("La factura no existe.");
+
+                if (string.Equals(existente.Data.EstadoFactura, "Pagada", StringComparison.OrdinalIgnoreCase) ||
+                    existente.Data.DetalleFacturas.Count > 0)
+                {
+                    return Result<bool>.Fail("Por control contable no se permite eliminar físicamente una factura ya emitida.");
+                }
+
+                var resp = await _unidadDeTrabajo.TFactura.EliminarAsync(existente.Data);
                 if (!resp.Success) return Result<bool>.Fail(resp.Error);
                 resultado.Data = resp.Data;
             }
@@ -62,17 +78,95 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
         public async Task<Result<ETFactura>> InsertarAsync(ETFactura obDatos)
         {
             Result<ETFactura> resultado = new Result<ETFactura>();
+
+            if (obDatos.ReservacionId <= 0)
+                return Result<ETFactura>.Fail("Debe indicar una reservación válida para facturar.");
+
+            if (obDatos.ClienteId <= 0)
+                return Result<ETFactura>.Fail("Debe indicar un cliente válido.");
+
+            if (obDatos.SubtotalHospedaje < 0 || obDatos.SubtotalRestaurante < 0 || obDatos.DescuentoTotal < 0 || obDatos.MontoIva < 0 || obDatos.TotalFactura < 0)
+                return Result<ETFactura>.Fail("Los montos de la factura no pueden ser negativos.");
+
+            if (obDatos.PorcentajeIva < 0 || obDatos.PorcentajeIva > 100)
+                return Result<ETFactura>.Fail("El porcentaje de IVA debe estar entre 0 y 100.");
+
+            if (!string.IsNullOrEmpty(obDatos.NumeroFactura) && obDatos.NumeroFactura.Length > 40)
+                return Result<ETFactura>.Fail("El número de factura no puede exceder 40 caracteres.");
+
+            if (!string.IsNullOrEmpty(obDatos.EstadoFactura) && obDatos.EstadoFactura.Length > 20)
+                return Result<ETFactura>.Fail("El estado de factura no puede exceder 20 caracteres.");
+
             _unidadDeTrabajo.EmpezarTransaccion();
             try
             {
+                var reservaResp = await _unidadDeTrabajo.TReservacione.ObtenerEntidadAsync(r => r.Id == obDatos.ReservacionId);
+                if (reservaResp.Data == null)
+                {
+                    _unidadDeTrabajo.RollBack();
+                    return Result<ETFactura>.Fail("La reservación asociada no existe.");
+                }
+
+                if (!string.Equals(reservaResp.Data.Estado, "Completada", StringComparison.OrdinalIgnoreCase))
+                {
+                    _unidadDeTrabajo.RollBack();
+                    return Result<ETFactura>.Fail($"Solo se permite emitir la factura definitiva cuando la reservación ha completado el Check-Out (estado actual: '{reservaResp.Data.Estado}').");
+                }
+
+                if (reservaResp.Data.ClienteId != obDatos.ClienteId)
+                {
+                    _unidadDeTrabajo.RollBack();
+                    return Result<ETFactura>.Fail("El cliente indicado en la factura no coincide con el titular de la reservación.");
+                }
+
+                bool yaFacturada = await _unidadDeTrabajo.TFactura.Consultar().AnyAsync(f => f.ReservacionId == obDatos.ReservacionId);
+                if (yaFacturada)
+                {
+                    _unidadDeTrabajo.RollBack();
+                    return Result<ETFactura>.Fail("Esta reservación ya cuenta con una factura emitida.");
+                }
+
                 if (string.IsNullOrWhiteSpace(obDatos.NumeroFactura))
-                    obDatos.NumeroFactura = $"FAC-{DateTime.Now:yyyyMMddHHmmss}";
+                {
+                    string numGen;
+                    do
+                    {
+                        numGen = $"FAC-{DateTime.Now:yyyyMMddHHmmss}-{Random.Shared.Next(100, 999)}";
+                    } while (await _unidadDeTrabajo.TFactura.Consultar().AnyAsync(f => f.NumeroFactura == numGen));
+                    obDatos.NumeroFactura = numGen;
+                }
+                else
+                {
+                    obDatos.NumeroFactura = obDatos.NumeroFactura.Trim();
+                    bool numDup = await _unidadDeTrabajo.TFactura.Consultar().AnyAsync(f => f.NumeroFactura == obDatos.NumeroFactura);
+                    if (numDup)
+                    {
+                        _unidadDeTrabajo.RollBack();
+                        return Result<ETFactura>.Fail($"Ya existe una factura con el número '{obDatos.NumeroFactura}'.");
+                    }
+                }
 
                 if (obDatos.FechaEmision == default)
                     obDatos.FechaEmision = DateTime.Now;
 
                 if (string.IsNullOrWhiteSpace(obDatos.EstadoFactura))
-                    obDatos.EstadoFactura = "Pagada";
+                    obDatos.EstadoFactura = reservaResp.Data.SaldoPendiente > 0 ? "Pendiente" : "Pagada";
+
+                if (obDatos.DetalleFacturas != null)
+                {
+                    foreach (var d in obDatos.DetalleFacturas)
+                    {
+                        if (d.Cantidad <= 0)
+                        {
+                            _unidadDeTrabajo.RollBack();
+                            return Result<ETFactura>.Fail("Todas las líneas del detalle de factura deben tener cantidad mayor a cero.");
+                        }
+                        if (!string.IsNullOrEmpty(d.CategoriaServicio) && d.CategoriaServicio.Length > 40)
+                            d.CategoriaServicio = d.CategoriaServicio[..40];
+                        if (!string.IsNullOrEmpty(d.Descripcion) && d.Descripcion.Length > 250)
+                            d.Descripcion = d.Descripcion[..250];
+                    }
+                }
 
                 var entidad = _mapper.Map<Factura>(obDatos);
                 var resp = await _unidadDeTrabajo.TFactura.InsertarAsync(entidad);
@@ -82,12 +176,20 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
                     return Result<ETFactura>.Fail(resp.Error);
                 }
 
-                // Actualizar acumulado del cliente
+                // Actualizar acumulado del cliente dentro de la misma transacción
                 var clienteResp = await _unidadDeTrabajo.TCliente.ObtenerEntidadAsync(c => c.Id == obDatos.ClienteId);
-                if (clienteResp.Data != null)
+                if (clienteResp.Data == null)
                 {
-                    clienteResp.Data.TotalFacturadoAcumulado += entidad.TotalFactura;
-                    await _unidadDeTrabajo.TCliente.ModificarAsync(clienteResp.Data);
+                    _unidadDeTrabajo.RollBack();
+                    return Result<ETFactura>.Fail("El cliente asociado a la factura no existe.");
+                }
+
+                clienteResp.Data.TotalFacturadoAcumulado += entidad.TotalFactura;
+                var modCli = await _unidadDeTrabajo.TCliente.ModificarAsync(clienteResp.Data);
+                if (!modCli.Success)
+                {
+                    _unidadDeTrabajo.RollBack();
+                    return Result<ETFactura>.Fail(modCli.Error);
                 }
 
                 _unidadDeTrabajo.CompletarTran();
@@ -126,6 +228,29 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<ETFactura> resultado = new Result<ETFactura>();
             try
             {
+                if (obDatos.Id <= 0)
+                    return Result<ETFactura>.Fail("Debe indicar un identificador de factura válido.");
+
+                var existente = await _unidadDeTrabajo.TFactura.ObtenerEntidadAsync(f => f.Id == obDatos.Id);
+                if (existente.Data == null)
+                    return Result<ETFactura>.Fail("La factura que intenta modificar no existe.");
+
+                if (string.Equals(existente.Data.EstadoFactura, "Pagada", StringComparison.OrdinalIgnoreCase))
+                    return Result<ETFactura>.Fail("No se permite modificar una factura que ya está en estado 'Pagada'.");
+
+                if (obDatos.TotalFactura < 0 || obDatos.SubtotalHospedaje < 0 || obDatos.SubtotalRestaurante < 0 || obDatos.MontoIva < 0)
+                    return Result<ETFactura>.Fail("Los montos de la factura no pueden ser negativos.");
+
+                if (!string.IsNullOrWhiteSpace(obDatos.NumeroFactura))
+                {
+                    obDatos.NumeroFactura = obDatos.NumeroFactura.Trim();
+                    bool numDup = await _unidadDeTrabajo.TFactura.Consultar()
+                        .AnyAsync(f => f.Id != obDatos.Id && f.NumeroFactura == obDatos.NumeroFactura);
+                    if (numDup)
+                        return Result<ETFactura>.Fail($"Ya existe otra factura con el número '{obDatos.NumeroFactura}'.");
+                }
+
+                _unidadDeTrabajo.DiscardChanges();
                 var entidad = _mapper.Map<Factura>(obDatos);
                 var resp = await _unidadDeTrabajo.TFactura.ModificarAsync(entidad);
                 if (!resp.Success) return Result<ETFactura>.Fail(resp.Error);

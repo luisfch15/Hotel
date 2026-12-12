@@ -31,6 +31,24 @@ namespace Hotel.Interfaz.Formularios
             dgvIngresos = new DataGridView();
             tabPlatillos = new TabPage();
             dgvPlatillos = new DataGridView();
+            tabReservaciones = new TabPage();
+            dgvReporteReservas = new DataGridView();
+            pnlFiltroRes = new Panel();
+            cboEstadoRes = new ComboBox();
+            lblEstadoRes = new Label();
+            dtpHastaRes = new DateTimePicker();
+            lblHastaRes = new Label();
+            dtpDesdeRes = new DateTimePicker();
+            lblDesdeRes = new Label();
+            tabPedidos = new TabPage();
+            dgvReportePedidos = new DataGridView();
+            pnlFiltroPed = new Panel();
+            cboEstadoPed = new ComboBox();
+            lblEstadoPed = new Label();
+            dtpHastaPed = new DateTimePicker();
+            lblHastaPed = new Label();
+            dtpDesdePed = new DateTimePicker();
+            lblDesdePed = new Label();
             pnlLoading = new Panel();
             pbLoading = new ProgressBar();
             lblLoading = new Label();
@@ -44,6 +62,12 @@ namespace Hotel.Interfaz.Formularios
             ((System.ComponentModel.ISupportInitialize)dgvIngresos).BeginInit();
             tabPlatillos.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvPlatillos).BeginInit();
+            tabReservaciones.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvReporteReservas).BeginInit();
+            pnlFiltroRes.SuspendLayout();
+            tabPedidos.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvReportePedidos).BeginInit();
+            pnlFiltroPed.SuspendLayout();
             pnlLoading.SuspendLayout();
             SuspendLayout();
             // 
@@ -129,7 +153,7 @@ namespace Hotel.Interfaz.Formularios
             btnExportar.Name = "btnExportar";
             btnExportar.Size = new Size(170, 34);
             btnExportar.TabIndex = 5;
-            btnExportar.Text = "Exportar CSV (Excel)";
+            btnExportar.Text = "Exportar a Excel";
             btnExportar.UseVisualStyleBackColor = false;
             btnExportar.Click += btnExportar_Click;
             // 
@@ -138,6 +162,8 @@ namespace Hotel.Interfaz.Formularios
             tabControl.Controls.Add(tabOcupacion);
             tabControl.Controls.Add(tabIngresos);
             tabControl.Controls.Add(tabPlatillos);
+            tabControl.Controls.Add(tabReservaciones);
+            tabControl.Controls.Add(tabPedidos);
             tabControl.Dock = DockStyle.Fill;
             tabControl.Font = new Font("Segoe UI", 9.5F);
             tabControl.Location = new Point(0, 56);
@@ -227,6 +253,206 @@ namespace Hotel.Interfaz.Formularios
             dgvPlatillos.Size = new Size(908, 470);
             dgvPlatillos.TabIndex = 0;
             // 
+            // tabReservaciones
+            // 
+            tabReservaciones.BackColor = Color.White;
+            tabReservaciones.Controls.Add(dgvReporteReservas);
+            tabReservaciones.Controls.Add(pnlFiltroRes);
+            tabReservaciones.Location = new Point(4, 26);
+            tabReservaciones.Name = "tabReservaciones";
+            tabReservaciones.Padding = new Padding(12);
+            tabReservaciones.Size = new Size(932, 494);
+            tabReservaciones.TabIndex = 3;
+            tabReservaciones.Text = "Reservaciones por Fecha y Estado";
+            // 
+            // pnlFiltroRes
+            // 
+            pnlFiltroRes.Controls.Add(cboEstadoRes);
+            pnlFiltroRes.Controls.Add(lblEstadoRes);
+            pnlFiltroRes.Controls.Add(dtpHastaRes);
+            pnlFiltroRes.Controls.Add(lblHastaRes);
+            pnlFiltroRes.Controls.Add(dtpDesdeRes);
+            pnlFiltroRes.Controls.Add(lblDesdeRes);
+            pnlFiltroRes.Dock = DockStyle.Top;
+            pnlFiltroRes.Location = new Point(12, 12);
+            pnlFiltroRes.Name = "pnlFiltroRes";
+            pnlFiltroRes.Size = new Size(908, 44);
+            pnlFiltroRes.TabIndex = 0;
+            // 
+            // lblDesdeRes
+            // 
+            lblDesdeRes.AutoSize = true;
+            lblDesdeRes.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblDesdeRes.Location = new Point(0, 12);
+            lblDesdeRes.Name = "lblDesdeRes";
+            lblDesdeRes.Size = new Size(48, 15);
+            lblDesdeRes.TabIndex = 0;
+            lblDesdeRes.Text = "Desde:";
+            // 
+            // dtpDesdeRes
+            // 
+            dtpDesdeRes.Format = DateTimePickerFormat.Short;
+            dtpDesdeRes.Location = new Point(54, 8);
+            dtpDesdeRes.Name = "dtpDesdeRes";
+            dtpDesdeRes.Size = new Size(124, 24);
+            dtpDesdeRes.TabIndex = 1;
+            dtpDesdeRes.ValueChanged += FiltroReservas_Changed;
+            // 
+            // lblHastaRes
+            // 
+            lblHastaRes.AutoSize = true;
+            lblHastaRes.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblHastaRes.Location = new Point(194, 12);
+            lblHastaRes.Name = "lblHastaRes";
+            lblHastaRes.Size = new Size(46, 15);
+            lblHastaRes.TabIndex = 2;
+            lblHastaRes.Text = "Hasta:";
+            // 
+            // dtpHastaRes
+            // 
+            dtpHastaRes.Format = DateTimePickerFormat.Short;
+            dtpHastaRes.Location = new Point(246, 8);
+            dtpHastaRes.Name = "dtpHastaRes";
+            dtpHastaRes.Size = new Size(124, 24);
+            dtpHastaRes.TabIndex = 3;
+            dtpHastaRes.ValueChanged += FiltroReservas_Changed;
+            // 
+            // lblEstadoRes
+            // 
+            lblEstadoRes.AutoSize = true;
+            lblEstadoRes.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblEstadoRes.Location = new Point(388, 12);
+            lblEstadoRes.Name = "lblEstadoRes";
+            lblEstadoRes.Size = new Size(51, 15);
+            lblEstadoRes.TabIndex = 4;
+            lblEstadoRes.Text = "Estado:";
+            // 
+            // cboEstadoRes
+            // 
+            cboEstadoRes.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboEstadoRes.Items.AddRange(new object[] { "Todos", "Pendiente Pago", "Confirmada", "EnCurso", "Completada", "Cancelada" });
+            cboEstadoRes.Location = new Point(445, 8);
+            cboEstadoRes.Name = "cboEstadoRes";
+            cboEstadoRes.Size = new Size(165, 24);
+            cboEstadoRes.TabIndex = 5;
+            cboEstadoRes.SelectedIndexChanged += FiltroReservas_Changed;
+            // 
+            // dgvReporteReservas
+            // 
+            dgvReporteReservas.AllowUserToAddRows = false;
+            dgvReporteReservas.AllowUserToDeleteRows = false;
+            dgvReporteReservas.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvReporteReservas.BackgroundColor = Color.White;
+            dgvReporteReservas.BorderStyle = BorderStyle.None;
+            dgvReporteReservas.Dock = DockStyle.Fill;
+            dgvReporteReservas.Location = new Point(12, 56);
+            dgvReporteReservas.Name = "dgvReporteReservas";
+            dgvReporteReservas.ReadOnly = true;
+            dgvReporteReservas.RowHeadersVisible = false;
+            dgvReporteReservas.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvReporteReservas.Size = new Size(908, 426);
+            dgvReporteReservas.TabIndex = 1;
+            // 
+            // tabPedidos
+            // 
+            tabPedidos.BackColor = Color.White;
+            tabPedidos.Controls.Add(dgvReportePedidos);
+            tabPedidos.Controls.Add(pnlFiltroPed);
+            tabPedidos.Location = new Point(4, 26);
+            tabPedidos.Name = "tabPedidos";
+            tabPedidos.Padding = new Padding(12);
+            tabPedidos.Size = new Size(932, 494);
+            tabPedidos.TabIndex = 4;
+            tabPedidos.Text = "Pedidos por Fecha y Estado";
+            // 
+            // pnlFiltroPed
+            // 
+            pnlFiltroPed.Controls.Add(cboEstadoPed);
+            pnlFiltroPed.Controls.Add(lblEstadoPed);
+            pnlFiltroPed.Controls.Add(dtpHastaPed);
+            pnlFiltroPed.Controls.Add(lblHastaPed);
+            pnlFiltroPed.Controls.Add(dtpDesdePed);
+            pnlFiltroPed.Controls.Add(lblDesdePed);
+            pnlFiltroPed.Dock = DockStyle.Top;
+            pnlFiltroPed.Location = new Point(12, 12);
+            pnlFiltroPed.Name = "pnlFiltroPed";
+            pnlFiltroPed.Size = new Size(908, 44);
+            pnlFiltroPed.TabIndex = 0;
+            // 
+            // lblDesdePed
+            // 
+            lblDesdePed.AutoSize = true;
+            lblDesdePed.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblDesdePed.Location = new Point(0, 12);
+            lblDesdePed.Name = "lblDesdePed";
+            lblDesdePed.Size = new Size(48, 15);
+            lblDesdePed.TabIndex = 0;
+            lblDesdePed.Text = "Desde:";
+            // 
+            // dtpDesdePed
+            // 
+            dtpDesdePed.Format = DateTimePickerFormat.Short;
+            dtpDesdePed.Location = new Point(54, 8);
+            dtpDesdePed.Name = "dtpDesdePed";
+            dtpDesdePed.Size = new Size(124, 24);
+            dtpDesdePed.TabIndex = 1;
+            dtpDesdePed.ValueChanged += FiltroPedidos_Changed;
+            // 
+            // lblHastaPed
+            // 
+            lblHastaPed.AutoSize = true;
+            lblHastaPed.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblHastaPed.Location = new Point(194, 12);
+            lblHastaPed.Name = "lblHastaPed";
+            lblHastaPed.Size = new Size(46, 15);
+            lblHastaPed.TabIndex = 2;
+            lblHastaPed.Text = "Hasta:";
+            // 
+            // dtpHastaPed
+            // 
+            dtpHastaPed.Format = DateTimePickerFormat.Short;
+            dtpHastaPed.Location = new Point(246, 8);
+            dtpHastaPed.Name = "dtpHastaPed";
+            dtpHastaPed.Size = new Size(124, 24);
+            dtpHastaPed.TabIndex = 3;
+            dtpHastaPed.ValueChanged += FiltroPedidos_Changed;
+            // 
+            // lblEstadoPed
+            // 
+            lblEstadoPed.AutoSize = true;
+            lblEstadoPed.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblEstadoPed.Location = new Point(388, 12);
+            lblEstadoPed.Name = "lblEstadoPed";
+            lblEstadoPed.Size = new Size(51, 15);
+            lblEstadoPed.TabIndex = 4;
+            lblEstadoPed.Text = "Estado:";
+            // 
+            // cboEstadoPed
+            // 
+            cboEstadoPed.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboEstadoPed.Items.AddRange(new object[] { "Todos", "Recibido", "En Cocina", "En Camino", "Entregado", "Cancelado" });
+            cboEstadoPed.Location = new Point(445, 8);
+            cboEstadoPed.Name = "cboEstadoPed";
+            cboEstadoPed.Size = new Size(165, 24);
+            cboEstadoPed.TabIndex = 5;
+            cboEstadoPed.SelectedIndexChanged += FiltroPedidos_Changed;
+            // 
+            // dgvReportePedidos
+            // 
+            dgvReportePedidos.AllowUserToAddRows = false;
+            dgvReportePedidos.AllowUserToDeleteRows = false;
+            dgvReportePedidos.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvReportePedidos.BackgroundColor = Color.White;
+            dgvReportePedidos.BorderStyle = BorderStyle.None;
+            dgvReportePedidos.Dock = DockStyle.Fill;
+            dgvReportePedidos.Location = new Point(12, 56);
+            dgvReportePedidos.Name = "dgvReportePedidos";
+            dgvReportePedidos.ReadOnly = true;
+            dgvReportePedidos.RowHeadersVisible = false;
+            dgvReportePedidos.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvReportePedidos.Size = new Size(908, 426);
+            dgvReportePedidos.TabIndex = 1;
+            // 
             // pnlLoading
             // 
             pnlLoading.BackColor = Color.FromArgb(241, 245, 249);
@@ -284,6 +510,14 @@ namespace Hotel.Interfaz.Formularios
             ((System.ComponentModel.ISupportInitialize)dgvIngresos).EndInit();
             tabPlatillos.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvPlatillos).EndInit();
+            tabReservaciones.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dgvReporteReservas).EndInit();
+            pnlFiltroRes.ResumeLayout(false);
+            pnlFiltroRes.PerformLayout();
+            tabPedidos.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dgvReportePedidos).EndInit();
+            pnlFiltroPed.ResumeLayout(false);
+            pnlFiltroPed.PerformLayout();
             pnlLoading.ResumeLayout(false);
             ResumeLayout(false);
         }
@@ -304,6 +538,24 @@ namespace Hotel.Interfaz.Formularios
         private DataGridView dgvIngresos = null!;
         private TabPage tabPlatillos = null!;
         private DataGridView dgvPlatillos = null!;
+        private TabPage tabReservaciones = null!;
+        private Panel pnlFiltroRes = null!;
+        private Label lblDesdeRes = null!;
+        private DateTimePicker dtpDesdeRes = null!;
+        private Label lblHastaRes = null!;
+        private DateTimePicker dtpHastaRes = null!;
+        private Label lblEstadoRes = null!;
+        private ComboBox cboEstadoRes = null!;
+        private DataGridView dgvReporteReservas = null!;
+        private TabPage tabPedidos = null!;
+        private Panel pnlFiltroPed = null!;
+        private Label lblDesdePed = null!;
+        private DateTimePicker dtpDesdePed = null!;
+        private Label lblHastaPed = null!;
+        private DateTimePicker dtpHastaPed = null!;
+        private Label lblEstadoPed = null!;
+        private ComboBox cboEstadoPed = null!;
+        private DataGridView dgvReportePedidos = null!;
         private Panel pnlLoading = null!;
         private Label lblLoading = null!;
         private ProgressBar pbLoading = null!;

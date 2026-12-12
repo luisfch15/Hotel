@@ -327,7 +327,7 @@ namespace Hotel.Interfaz.Formularios
             // cboTipoDoc
             // 
             cboTipoDoc.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboTipoDoc.Items.AddRange(new object[] { "Cédula", "Pasaporte", "DIMEX", "Licencia" });
+            cboTipoDoc.Items.AddRange(new object[] { "Cédula", "Pasaporte", "DNI", "DIMEX", "Licencia" });
             cboTipoDoc.Location = new Point(0, 50);
             cboTipoDoc.Name = "cboTipoDoc";
             cboTipoDoc.Size = new Size(228, 24);
@@ -347,7 +347,7 @@ namespace Hotel.Interfaz.Formularios
             // 
             txtNumDoc.BorderStyle = BorderStyle.FixedSingle;
             txtNumDoc.Location = new Point(242, 50);
-            txtNumDoc.MaxLength = 40;
+            txtNumDoc.MaxLength = 30;
             txtNumDoc.Name = "txtNumDoc";
             txtNumDoc.Size = new Size(228, 24);
             txtNumDoc.TabIndex = 4;
@@ -507,7 +507,7 @@ namespace Hotel.Interfaz.Formularios
             // 
             txtUsuario.BorderStyle = BorderStyle.FixedSingle;
             txtUsuario.Location = new Point(18, 106);
-            txtUsuario.MaxLength = 60;
+            txtUsuario.MaxLength = 50;
             txtUsuario.Name = "txtUsuario";
             txtUsuario.Size = new Size(376, 24);
             txtUsuario.TabIndex = 3;

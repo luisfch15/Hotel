@@ -1,4 +1,5 @@
 using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -38,13 +39,53 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        private static string? ValidarDatosTipo(ETTiposHabitacion obDatos)
+        {
+            if (string.IsNullOrWhiteSpace(obDatos.Nombre))
+                return "El nombre del tipo de habitación es obligatorio.";
+
+            obDatos.Nombre = obDatos.Nombre.Trim();
+            obDatos.Descripcion = string.IsNullOrWhiteSpace(obDatos.Descripcion) ? null : obDatos.Descripcion.Trim();
+
+            if (obDatos.Nombre.Length > 60)
+                return "El nombre del tipo de habitación no puede exceder 60 caracteres.";
+
+            if (obDatos.Descripcion != null && obDatos.Descripcion.Length > 300)
+                return "La descripción no puede exceder 300 caracteres.";
+
+            if (obDatos.PrecioBasePorNoche <= 0m)
+                return "El precio base por noche debe ser mayor a cero.";
+
+            if (obDatos.RecargoPersonaExtra < 0m)
+                return "El recargo por persona extra no puede ser negativo.";
+
+            if (obDatos.CapacidadAdultos <= 0)
+                return "La capacidad de adultos debe ser mayor a cero.";
+
+            if (obDatos.CapacidadNinos < 0)
+                return "La capacidad de niños no puede ser negativa.";
+
+            return null;
+        }
+
         public async Task<Result<bool>> EliminarAsync(ETTiposHabitacion obDatos)
         {
             Result<bool> resultado = new Result<bool>();
             try
             {
-                var entidad = _mapper.Map<TiposHabitacion>(obDatos);
-                var resp = await _unidadDeTrabajo.TTiposHabitacion.EliminarAsync(entidad);
+                if (obDatos.Id <= 0)
+                    return Result<bool>.Fail("Debe indicar un identificador de tipo de habitación válido.");
+
+                var existente = await _unidadDeTrabajo.TTiposHabitacion.ObtenerEntidadAsync(t => t.Id == obDatos.Id);
+                if (existente.Data == null)
+                    return Result<bool>.Fail("El tipo de habitación no existe.");
+
+                bool tieneHabitaciones = await _unidadDeTrabajo.THabitacione.Consultar()
+                    .AnyAsync(h => h.TipoHabitacionId == obDatos.Id);
+                if (tieneHabitaciones)
+                    return Result<bool>.Fail("No se puede eliminar este tipo de habitación porque tiene habitaciones asociadas. Puedes desactivarlo.");
+
+                var resp = await _unidadDeTrabajo.TTiposHabitacion.EliminarAsync(existente.Data);
                 if (!resp.Success) return Result<bool>.Fail(resp.Error);
                 resultado.Data = resp.Data;
             }
@@ -62,8 +103,14 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<ETTiposHabitacion> resultado = new Result<ETTiposHabitacion>();
             try
             {
-                if (string.IsNullOrWhiteSpace(obDatos.Nombre) || obDatos.PrecioBasePorNoche <= 0)
-                    return Result<ETTiposHabitacion>.Fail("El nombre del tipo de habitación es obligatorio y el precio base debe ser mayor a cero.");
+                var errorVal = ValidarDatosTipo(obDatos);
+                if (errorVal != null)
+                    return Result<ETTiposHabitacion>.Fail(errorVal);
+
+                bool dup = await _unidadDeTrabajo.TTiposHabitacion.Consultar()
+                    .AnyAsync(t => t.Nombre == obDatos.Nombre);
+                if (dup)
+                    return Result<ETTiposHabitacion>.Fail($"Ya existe un tipo de habitación llamado '{obDatos.Nombre}'.");
 
                 var entidad = _mapper.Map<TiposHabitacion>(obDatos);
                 var resp = await _unidadDeTrabajo.TTiposHabitacion.InsertarAsync(entidad);
@@ -102,6 +149,23 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<ETTiposHabitacion> resultado = new Result<ETTiposHabitacion>();
             try
             {
+                if (obDatos.Id <= 0)
+                    return Result<ETTiposHabitacion>.Fail("Debe indicar un identificador de tipo de habitación válido.");
+
+                var errorVal = ValidarDatosTipo(obDatos);
+                if (errorVal != null)
+                    return Result<ETTiposHabitacion>.Fail(errorVal);
+
+                var existente = await _unidadDeTrabajo.TTiposHabitacion.ObtenerEntidadAsync(t => t.Id == obDatos.Id);
+                if (existente.Data == null)
+                    return Result<ETTiposHabitacion>.Fail("El tipo de habitación que intenta modificar no existe.");
+
+                bool dup = await _unidadDeTrabajo.TTiposHabitacion.Consultar()
+                    .AnyAsync(t => t.Id != obDatos.Id && t.Nombre == obDatos.Nombre);
+                if (dup)
+                    return Result<ETTiposHabitacion>.Fail($"Ya existe otro tipo de habitación llamado '{obDatos.Nombre}'.");
+
+                _unidadDeTrabajo.DiscardChanges();
                 var entidad = _mapper.Map<TiposHabitacion>(obDatos);
                 var resp = await _unidadDeTrabajo.TTiposHabitacion.ModificarAsync(entidad);
                 if (!resp.Success) return Result<ETTiposHabitacion>.Fail(resp.Error);

@@ -10,6 +10,7 @@ namespace Hotel.Interfaz.Formularios
     {
         private readonly UsuarioControlador _usuarioCtrl;
         private readonly ClienteControlador _clienteCtrl;
+        private bool _ocupado;
 
         public string? NombreUsuarioRegistrado { get; private set; }
 
@@ -21,11 +22,17 @@ namespace Hotel.Interfaz.Formularios
             _usuarioCtrl = usuarioCtrl;
             _clienteCtrl = clienteCtrl;
             cboTipoDoc.SelectedIndex = 0;
+            dtpNacimiento.MaxDate = DateTime.Today;
             dtpNacimiento.Value = DateTime.Today.AddYears(-25);
         }
 
         private void MostrarCarga(string mensaje = "Procesando...")
         {
+            _ocupado = true;
+            AcceptButton = null;
+            CancelButton = null;
+            btnRegistrar.Enabled = false;
+            btnCancelar.Enabled = false;
             lblLoading.Text = mensaje;
             pnlLoading.Visible = true;
             pnlLoading.BringToFront();
@@ -34,8 +41,24 @@ namespace Hotel.Interfaz.Formularios
 
         private void OcultarCarga()
         {
+            _ocupado = false;
+            if (IsDisposed) return;
             pnlLoading.Visible = false;
+            btnRegistrar.Enabled = true;
+            btnCancelar.Enabled = true;
+            AcceptButton = btnRegistrar;
+            CancelButton = btnCancelar;
             Cursor = Cursors.Default;
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (_ocupado && e.CloseReason == CloseReason.UserClosing)
+            {
+                e.Cancel = true;
+                return;
+            }
+            base.OnFormClosing(e);
         }
 
         private void chkMostrar_CheckedChanged(object? sender, EventArgs e)
@@ -47,6 +70,7 @@ namespace Hotel.Interfaz.Formularios
 
         private void btnCancelar_Click(object? sender, EventArgs e)
         {
+            if (_ocupado) return;
             DialogResult = DialogResult.Cancel;
             Close();
         }
@@ -64,20 +88,25 @@ namespace Hotel.Interfaz.Formularios
                 || tipo.Contains("Staff", StringComparison.OrdinalIgnoreCase)
                 || tipo.Contains("Recep", StringComparison.OrdinalIgnoreCase)
                 || tipo.Contains("Escritorio", StringComparison.OrdinalIgnoreCase)
+                || tipo.Contains("Cocina", StringComparison.OrdinalIgnoreCase)
+                || tipo.Contains("Limpieza", StringComparison.OrdinalIgnoreCase)
                 || nombre.Contains("Admin", StringComparison.OrdinalIgnoreCase)
                 || nombre.Contains("Recep", StringComparison.OrdinalIgnoreCase)
                 || nombre.Contains("Gerente", StringComparison.OrdinalIgnoreCase)
-                || nombre.Contains("Cocin", StringComparison.OrdinalIgnoreCase);
+                || nombre.Contains("Cocin", StringComparison.OrdinalIgnoreCase)
+                || nombre.Contains("Limpiez", StringComparison.OrdinalIgnoreCase)
+                || nombre.Contains("Manten", StringComparison.OrdinalIgnoreCase);
         }
 
         private async Task RegistrarAsync()
         {
+            if (_ocupado) return;
             lblError.Text = string.Empty;
 
             var numDoc = txtNumDoc.Text.Trim();
             var nombres = txtNombres.Text.Trim();
             var apellidos = txtApellidos.Text.Trim();
-            var nacionalidad = string.IsNullOrWhiteSpace(txtNacionalidad.Text) ? "Nacional" : txtNacionalidad.Text.Trim();
+            var nacionalidad = string.IsNullOrWhiteSpace(txtNacionalidad.Text) ? "Costarricense" : txtNacionalidad.Text.Trim();
             var email = txtEmail.Text.Trim();
             var telefono = txtTelefono.Text.Trim();
             var direccion = txtDireccion.Text.Trim();
@@ -97,13 +126,31 @@ namespace Hotel.Interfaz.Formularios
                 return;
             }
 
+            if (numDoc.Length < 4)
+            {
+                lblError.Text = "El número de documento debe tener al menos 4 caracteres.";
+                return;
+            }
+
+            if (!Regex.IsMatch(telefono, @"^[\d\s+\-()]{7,30}$"))
+            {
+                lblError.Text = "Ingresa un número de teléfono válido (mínimo 7 dígitos).";
+                return;
+            }
+
+            if (nombreUsuario.Any(char.IsWhiteSpace))
+            {
+                lblError.Text = "El nombre de usuario no puede contener espacios.";
+                return;
+            }
+
             if (!Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
             {
                 lblError.Text = "El formato del correo electrónico no es válido.";
                 return;
             }
 
-            if (password.Length < 4)
+            if (string.IsNullOrWhiteSpace(password) || password.Length < 4)
             {
                 lblError.Text = "La contraseña debe tener al menos 4 caracteres.";
                 return;
@@ -220,6 +267,7 @@ namespace Hotel.Interfaz.Formularios
                     return;
                 }
 
+                if (IsDisposed) return;
                 NombreUsuarioRegistrado = nombreUsuario;
                 MessageBox.Show(
                     "¡Registro completado con éxito! Ahora puedes iniciar sesión con tu usuario y contraseña.",
@@ -227,8 +275,13 @@ namespace Hotel.Interfaz.Formularios
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
 
+                _ocupado = false;
                 DialogResult = DialogResult.OK;
                 Close();
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed) lblError.Text = $"Ocurrió un error inesperado: {ex.Message}";
             }
             finally
             {

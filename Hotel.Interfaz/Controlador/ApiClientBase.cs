@@ -108,20 +108,55 @@ namespace Hotel.Interfaz.Controlador
 
             try
             {
-                var res = JsonSerializer.Deserialize<Result<T>>(contenido, _jsonOptions);
-                if (res != null)
+                using var doc = JsonDocument.Parse(contenido);
+                var root = doc.RootElement;
+
+                // Detectar si viene en formato Result<T> (propiedades success / error / data)
+                bool pareceResult = root.ValueKind == JsonValueKind.Object &&
+                    (root.TryGetProperty("success", out _) || root.TryGetProperty("Success", out _) ||
+                     root.TryGetProperty("error", out _) || root.TryGetProperty("Error", out _));
+
+                if (pareceResult)
                 {
-                    if (!response.IsSuccessStatusCode && res.Success && string.IsNullOrWhiteSpace(res.Error))
+                    var res = JsonSerializer.Deserialize<Result<T>>(contenido, _jsonOptions);
+                    if (res != null)
                     {
-                        res.Success = false;
-                        res.Error = $"Error HTTP {(int)response.StatusCode}.";
+                        if (!response.IsSuccessStatusCode && res.Success && string.IsNullOrWhiteSpace(res.Error))
+                        {
+                            res.Success = false;
+                            res.Error = $"Error HTTP {(int)response.StatusCode}.";
+                        }
+                        return res;
                     }
-                    return res;
+                }
+                else if (!response.IsSuccessStatusCode && root.ValueKind == JsonValueKind.Object)
+                {
+                    // Extraer detalle legible de ProblemDetails / ValidationProblemDetails de ASP.NET Core
+                    if (root.TryGetProperty("errors", out var errorsEl) && errorsEl.ValueKind == JsonValueKind.Object)
+                    {
+                        var mensajes = new List<string>();
+                        foreach (var prop in errorsEl.EnumerateObject())
+                        {
+                            if (prop.Value.ValueKind == JsonValueKind.Array)
+                            {
+                                foreach (var item in prop.Value.EnumerateArray())
+                                    mensajes.Add(item.GetString() ?? prop.Name);
+                            }
+                        }
+                        if (mensajes.Count > 0)
+                            return Result<T>.Fail(string.Join(" ", mensajes));
+                    }
+
+                    if (root.TryGetProperty("detail", out var detailEl) && !string.IsNullOrWhiteSpace(detailEl.GetString()))
+                        return Result<T>.Fail(detailEl.GetString()!);
+
+                    if (root.TryGetProperty("title", out var titleEl) && !string.IsNullOrWhiteSpace(titleEl.GetString()))
+                        return Result<T>.Fail(titleEl.GetString()!);
                 }
             }
             catch
             {
-                // Si el backend devolvió un ProblemDetails o texto plano
+                // Si el backend devolvió texto plano u otro formato
             }
 
             return Result<T>.Fail($"Error HTTP {(int)response.StatusCode}: {contenido}");

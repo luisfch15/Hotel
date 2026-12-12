@@ -8,6 +8,7 @@ namespace Hotel.Interfaz.Formularios
         private readonly HabitacionControlador _habCtrl;
         private List<ETTiposHabitacion> _tipos = new();
         private int _idSeleccionado;
+        private bool _ocupado;
 
         public FrmTipoHabitacion(HabitacionControlador habCtrl)
         {
@@ -17,6 +18,10 @@ namespace Hotel.Interfaz.Formularios
 
         private void MostrarCarga(string mensaje = "Procesando...")
         {
+            _ocupado = true;
+            btnGuardar.Enabled = false;
+            btnActualizar.Enabled = false;
+            btnEliminar.Enabled = false;
             lblLoading.Text = mensaje;
             pnlLoading.Visible = true;
             pnlLoading.BringToFront();
@@ -25,7 +30,12 @@ namespace Hotel.Interfaz.Formularios
 
         private void OcultarCarga()
         {
+            _ocupado = false;
+            if (IsDisposed) return;
             pnlLoading.Visible = false;
+            btnGuardar.Enabled = true;
+            btnActualizar.Enabled = true;
+            btnEliminar.Enabled = true;
             Cursor = Cursors.Default;
         }
 
@@ -44,10 +54,12 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task CargarAsync()
         {
+            if (_ocupado) return;
             try
             {
                 MostrarCarga("Cargando tipos de habitación...");
                 var resp = await _habCtrl.ListarTiposAsync();
+                if (IsDisposed) return;
                 if (!resp.Success)
                 {
                     MessageBox.Show(resp.Error, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -59,11 +71,16 @@ namespace Hotel.Interfaz.Formularios
                     t.Id,
                     t.Nombre,
                     Adultos = t.CapacidadAdultos,
-                    Ninos = t.CapacidadNinos,
+                    Niños = t.CapacidadNinos,
                     TarifaBase = t.PrecioBasePorNoche.ToString("C2"),
                     PersonaExtra = t.RecargoPersonaExtra.ToString("C2"),
                     t.Activo
                 }).ToList();
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Error al cargar tipos de habitación: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -97,7 +114,9 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task GuardarAsync(bool esNuevo)
         {
-            if (string.IsNullOrWhiteSpace(txtNombre.Text))
+            if (_ocupado) return;
+            var nombre = txtNombre.Text.Trim();
+            if (string.IsNullOrWhiteSpace(nombre))
             {
                 MessageBox.Show("Ingresa el nombre del tipo de habitación.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
@@ -108,11 +127,18 @@ namespace Hotel.Interfaz.Formularios
                 return;
             }
 
+            int actualId = esNuevo ? 0 : _idSeleccionado;
+            if (_tipos.Any(t => t.Id != actualId && string.Equals(t.Nombre, nombre, StringComparison.OrdinalIgnoreCase)))
+            {
+                MessageBox.Show($"Ya existe un tipo de habitación llamado '{nombre}'.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             var dto = new ETTiposHabitacion
             {
-                Id = esNuevo ? 0 : _idSeleccionado,
-                Nombre = txtNombre.Text.Trim(),
-                Descripcion = txtDescripcion.Text.Trim(),
+                Id = actualId,
+                Nombre = nombre,
+                Descripcion = string.IsNullOrWhiteSpace(txtDescripcion.Text) ? null : txtDescripcion.Text.Trim(),
                 CapacidadAdultos = (int)numAdultos.Value,
                 CapacidadNinos = (int)numNinos.Value,
                 PrecioBasePorNoche = numPrecio.Value,
@@ -124,13 +150,21 @@ namespace Hotel.Interfaz.Formularios
             {
                 MostrarCarga(esNuevo ? "Guardando tipo de habitación..." : "Actualizando tipo...");
                 var resp = esNuevo ? await _habCtrl.InsertarTipoAsync(dto) : await _habCtrl.ModificarTipoAsync(dto);
+                if (IsDisposed) return;
                 if (!resp.Success)
                 {
-                    MessageBox.Show(resp.Error, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(resp.Error, "Validación / Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
+                MessageBox.Show(esNuevo ? "Tipo de habitación registrado." : "Tipo de habitación actualizado.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 Limpiar();
+                _ocupado = false;
                 await CargarAsync();
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Error al guardar tipo de habitación: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -140,20 +174,33 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task EliminarAsync()
         {
-            if (_idSeleccionado <= 0) return;
+            if (_ocupado) return;
+            if (_idSeleccionado <= 0)
+            {
+                MessageBox.Show("Selecciona un tipo de habitación de la tabla primero.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             if (MessageBox.Show("¿Eliminar este tipo de habitación?", "Confirmar", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
             try
             {
                 MostrarCarga("Eliminando tipo de habitación...");
                 var resp = await _habCtrl.EliminarTipoAsync(_idSeleccionado);
+                if (IsDisposed) return;
                 if (!resp.Success)
                 {
-                    MessageBox.Show(resp.Error, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(resp.Error, "No se pudo eliminar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
+                MessageBox.Show("Tipo de habitación eliminado correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 Limpiar();
+                _ocupado = false;
                 await CargarAsync();
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Error al eliminar tipo de habitación: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {

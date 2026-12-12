@@ -35,7 +35,7 @@ namespace Hotel.AccesoDatos.Implementaciones
             catch (Exception ex)
             {
                 objRespuesta.Success = false;
-                objRespuesta.Error = ex.Message;
+                objRespuesta.Error = ex.InnerException?.Message ?? ex.Message;
                 objRespuesta.Data = null;
             }
             return objRespuesta;
@@ -53,7 +53,7 @@ namespace Hotel.AccesoDatos.Implementaciones
             catch (Exception ex)
             {
                 objRespuesta.Success = false;
-                objRespuesta.Error = ex.Message;
+                objRespuesta.Error = ex.InnerException?.Message ?? ex.Message;
                 objRespuesta.Data = null;
             }
             return objRespuesta;
@@ -71,7 +71,7 @@ namespace Hotel.AccesoDatos.Implementaciones
             catch (Exception ex)
             {
                 objRespuesta.Success = false;
-                objRespuesta.Error = ex.Message;
+                objRespuesta.Error = ex.InnerException?.Message ?? ex.Message;
                 objRespuesta.Data = false;
             }
             return objRespuesta;

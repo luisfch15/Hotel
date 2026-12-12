@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using System.Security.Cryptography;
 using System.Text;
+using Hotel.Dominio.DTO;
 using Hotel.Dominio.EntidadesTipadas;
 using Hotel.Utilitario;
 
@@ -34,56 +35,55 @@ namespace Hotel.Interfaz.Controlador
         public Task<Result<bool>> EliminarUsuarioAsync(int id)
             => DeleteAsync<bool>($"Usuario/Eliminar/{id}");
 
+        public Task<Result<bool>> CambiarPasswordAsync(int usuarioId, string passwordActual, string passwordNueva)
+            => PostAsync<bool>("Usuario/CambiarPassword", new CambioPasswordDTO
+            {
+                UsuarioId = usuarioId,
+                PasswordActual = passwordActual,
+                PasswordNueva = passwordNueva
+            });
+
         public async Task<Result<(ETUsuario Usuario, ETRole Rol, ETCliente? Cliente)>> AutenticarAsync(
             string nombreUsuario,
             string password,
             ClienteControlador clienteControlador)
         {
-            var usuariosResp = await ListarUsuariosAsync();
-            if (!usuariosResp.Success || usuariosResp.Data == null)
+            var loginResp = await PostAsync<ETUsuario>("Usuario/Autenticar", new LoginRequestDTO
+            {
+                NombreUsuario = nombreUsuario,
+                Password = password
+            });
+
+            if (!loginResp.Success || loginResp.Data == null)
                 return Result<(ETUsuario, ETRole, ETCliente?)>.Fail(
-                    string.IsNullOrWhiteSpace(usuariosResp.Error)
-                        ? "No se pudo consultar la lista de usuarios en la API."
-                        : usuariosResp.Error);
+                    string.IsNullOrWhiteSpace(loginResp.Error)
+                        ? "No se pudo validar el inicio de sesión en la API."
+                        : loginResp.Error);
 
-            var usuario = usuariosResp.Data.FirstOrDefault(u =>
-                u.Activo &&
-                (string.Equals(u.NombreUsuario, nombreUsuario, StringComparison.OrdinalIgnoreCase) ||
-                 string.Equals(u.Email, nombreUsuario, StringComparison.OrdinalIgnoreCase)));
-
-            if (usuario == null)
-                return Result<(ETUsuario, ETRole, ETCliente?)>.Fail("Usuario no encontrado o inactivo.");
-
-            if (!VerificarPassword(password, usuario.PasswordHash))
-                return Result<(ETUsuario, ETRole, ETCliente?)>.Fail("Contraseña incorrecta.");
+            var usuario = loginResp.Data;
 
             var rolesResp = await ListarRolesAsync();
-            var rol = rolesResp.Data?.FirstOrDefault(r => r.Id == usuario.RolId)
-                ?? new ETRole { Id = usuario.RolId, Nombre = "Usuario", TipoInterfaz = "Cliente", Activo = true };
+            if (!rolesResp.Success || rolesResp.Data == null)
+                return Result<(ETUsuario, ETRole, ETCliente?)>.Fail(
+                    string.IsNullOrWhiteSpace(rolesResp.Error)
+                        ? "No se pudo consultar la configuración de puestos/roles."
+                        : rolesResp.Error);
+
+            var rol = rolesResp.Data.FirstOrDefault(r => r.Id == usuario.RolId);
+            if (rol == null || !rol.Activo)
+                return Result<(ETUsuario, ETRole, ETCliente?)>.Fail("El puesto/rol asignado a esta cuenta no existe o está inactivo.");
 
             ETCliente? cliente = null;
             if (usuario.ClienteId.HasValue && usuario.ClienteId.Value > 0)
             {
                 var cliResp = await clienteControlador.BuscarAsync(usuario.ClienteId.Value);
-                if (cliResp.Success)
-                    cliente = cliResp.Data;
+                if (!cliResp.Success || cliResp.Data == null)
+                    return Result<(ETUsuario, ETRole, ETCliente?)>.Fail(
+                        "No se pudo cargar el perfil de cliente vinculado a esta cuenta. Intenta de nuevo.");
+                cliente = cliResp.Data;
             }
 
             return Result<(ETUsuario, ETRole, ETCliente?)>.Ok((usuario, rol, cliente));
-        }
-
-        public static bool VerificarPassword(string ingresada, string? almacenada)
-        {
-            if (string.IsNullOrEmpty(almacenada)) return false;
-            if (string.Equals(ingresada, almacenada, StringComparison.Ordinal)) return true;
-
-            // Compatibilidad si la BD guarda SHA-256 en hex (mayúsculas o minúsculas) o Base64
-            var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(ingresada));
-            var hex = Convert.ToHexString(bytes);
-            var b64 = Convert.ToBase64String(bytes);
-
-            return string.Equals(hex, almacenada, StringComparison.OrdinalIgnoreCase)
-                || string.Equals(b64, almacenada, StringComparison.Ordinal);
         }
 
         public static string GenerarHashPassword(string password)

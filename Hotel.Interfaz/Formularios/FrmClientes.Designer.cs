@@ -242,6 +242,7 @@ namespace Hotel.Interfaz.Formularios
             // 
             txtNumDoc.BorderStyle = BorderStyle.FixedSingle;
             txtNumDoc.Location = new Point(166, 58);
+            txtNumDoc.MaxLength = 30;
             txtNumDoc.Name = "txtNumDoc";
             txtNumDoc.Size = new Size(168, 23);
             txtNumDoc.TabIndex = 4;
@@ -260,6 +261,7 @@ namespace Hotel.Interfaz.Formularios
             // 
             txtNombres.BorderStyle = BorderStyle.FixedSingle;
             txtNombres.Location = new Point(16, 108);
+            txtNombres.MaxLength = 100;
             txtNombres.Name = "txtNombres";
             txtNombres.Size = new Size(318, 23);
             txtNombres.TabIndex = 6;
@@ -278,6 +280,7 @@ namespace Hotel.Interfaz.Formularios
             // 
             txtApellidos.BorderStyle = BorderStyle.FixedSingle;
             txtApellidos.Location = new Point(16, 156);
+            txtApellidos.MaxLength = 100;
             txtApellidos.Name = "txtApellidos";
             txtApellidos.Size = new Size(318, 23);
             txtApellidos.TabIndex = 8;
@@ -296,6 +299,7 @@ namespace Hotel.Interfaz.Formularios
             // 
             txtNacionalidad.BorderStyle = BorderStyle.FixedSingle;
             txtNacionalidad.Location = new Point(16, 204);
+            txtNacionalidad.MaxLength = 60;
             txtNacionalidad.Name = "txtNacionalidad";
             txtNacionalidad.Size = new Size(155, 23);
             txtNacionalidad.TabIndex = 10;
@@ -333,6 +337,7 @@ namespace Hotel.Interfaz.Formularios
             // 
             txtEmail.BorderStyle = BorderStyle.FixedSingle;
             txtEmail.Location = new Point(16, 252);
+            txtEmail.MaxLength = 150;
             txtEmail.Name = "txtEmail";
             txtEmail.Size = new Size(318, 23);
             txtEmail.TabIndex = 14;
@@ -351,6 +356,7 @@ namespace Hotel.Interfaz.Formularios
             // 
             txtTelefono.BorderStyle = BorderStyle.FixedSingle;
             txtTelefono.Location = new Point(16, 300);
+            txtTelefono.MaxLength = 30;
             txtTelefono.Name = "txtTelefono";
             txtTelefono.Size = new Size(154, 23);
             txtTelefono.TabIndex = 16;
@@ -369,6 +375,7 @@ namespace Hotel.Interfaz.Formularios
             // 
             txtEmergencia.BorderStyle = BorderStyle.FixedSingle;
             txtEmergencia.Location = new Point(180, 300);
+            txtEmergencia.MaxLength = 30;
             txtEmergencia.Name = "txtEmergencia";
             txtEmergencia.Size = new Size(154, 23);
             txtEmergencia.TabIndex = 18;
@@ -387,6 +394,7 @@ namespace Hotel.Interfaz.Formularios
             // 
             txtPreferencias.BorderStyle = BorderStyle.FixedSingle;
             txtPreferencias.Location = new Point(16, 348);
+            txtPreferencias.MaxLength = 250;
             txtPreferencias.Name = "txtPreferencias";
             txtPreferencias.Size = new Size(318, 23);
             txtPreferencias.TabIndex = 20;

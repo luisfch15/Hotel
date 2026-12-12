@@ -48,16 +48,30 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<bool> resultado = new Result<bool>();
             try
             {
+                if (obDatos.Id <= 0)
+                    return Result<bool>.Fail("Debe indicar un identificador de reservación válido.");
+
                 var existente = await _unidadDeTrabajo.TReservacione.ObtenerEntidadAsync(r => r.Id == obDatos.Id);
-                if (existente.Data != null &&
-                    (string.Equals(existente.Data.Estado, "EnCurso", StringComparison.OrdinalIgnoreCase) ||
-                     string.Equals(existente.Data.Estado, "Completada", StringComparison.OrdinalIgnoreCase)))
+                if (existente.Data == null)
+                    return Result<bool>.Fail("La reservación no existe.");
+
+                if (string.Equals(existente.Data.Estado, "EnCurso", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(existente.Data.Estado, "En Curso", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(existente.Data.Estado, "Completada", StringComparison.OrdinalIgnoreCase))
                 {
                     return Result<bool>.Fail("No se puede eliminar una reservación en curso o completada.");
                 }
 
-                var entidad = _mapper.Map<Reservacione>(obDatos);
-                var resp = await _unidadDeTrabajo.TReservacione.EliminarAsync(entidad);
+                bool tienePagos = await _unidadDeTrabajo.TPago.Consultar().AnyAsync(p => p.ReservacionId == obDatos.Id);
+                bool tienePedidos = await _unidadDeTrabajo.TPedidosRestaurante.Consultar().AnyAsync(p => p.ReservacionId == obDatos.Id);
+                bool tieneFactura = await _unidadDeTrabajo.TFactura.Consultar().AnyAsync(f => f.ReservacionId == obDatos.Id);
+                bool tieneConsumos = await _unidadDeTrabajo.TConsumosAdicionale.Consultar().AnyAsync(c => c.ReservacionId == obDatos.Id);
+                bool tieneAcompanantes = await _unidadDeTrabajo.TAcompanantesReserva.Consultar().AnyAsync(a => a.ReservacionId == obDatos.Id);
+
+                if (tienePagos || tienePedidos || tieneFactura || tieneConsumos || tieneAcompanantes)
+                    return Result<bool>.Fail("No se puede eliminar la reservación porque tiene pagos, pedidos, consumos, factura o acompañantes asociados. Utiliza la opción 'Cancelar'.");
+
+                var resp = await _unidadDeTrabajo.TReservacione.EliminarAsync(existente.Data);
                 if (!resp.Success) return Result<bool>.Fail(resp.Error);
                 resultado.Data = resp.Data;
             }
@@ -74,12 +88,44 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
         {
             Result<ETReservacione> resultado = new Result<ETReservacione>();
 
-            if (obDatos.FechaInicio >= obDatos.FechaFin)
-                return Result<ETReservacione>.Fail("La fecha de entrada debe ser anterior a la fecha de salida.");
+            if (obDatos.FechaInicio.Date < DateTime.Today)
+                return Result<ETReservacione>.Fail("No se permiten reservaciones con fecha de entrada anterior al día de hoy.");
+
+            if (obDatos.FechaInicio.Date >= obDatos.FechaFin.Date)
+                return Result<ETReservacione>.Fail("La fecha de entrada debe ser anterior a la fecha de salida (mínimo 1 noche).");
+
+            if (obDatos.CantidadAdultos <= 0)
+                return Result<ETReservacione>.Fail("Debe indicar al menos un huésped adulto.");
+
+            if (obDatos.CantidadNinos < 0)
+                return Result<ETReservacione>.Fail("La cantidad de niños no puede ser negativa.");
+
+            if (obDatos.RecargoFinDeSemana < 0 || obDatos.RecargoPersonasExtra < 0 || obDatos.DescuentoCliente < 0 || obDatos.TotalPagado < 0)
+                return Result<ETReservacione>.Fail("Los montos de recargos, descuentos o pagos no pueden ser negativos.");
+
+            if (obDatos.PorcentajeIva < 0 || obDatos.PorcentajeIva > 100 || obDatos.PorcentajeAnticipo < 0 || obDatos.PorcentajeAnticipo > 100)
+                return Result<ETReservacione>.Fail("Los porcentajes de IVA y anticipo deben estar entre 0 y 100.");
+
+            if (obDatos.FactorTemporada < 0 || obDatos.FactorTemporada >= 100)
+                return Result<ETReservacione>.Fail("El factor de temporada está fuera del rango permitido.");
+
+            if (!string.IsNullOrEmpty(obDatos.Observaciones) && obDatos.Observaciones.Length > 500)
+                return Result<ETReservacione>.Fail("Las observaciones no pueden exceder 500 caracteres.");
+
+            if (!string.IsNullOrEmpty(obDatos.Codigo) && obDatos.Codigo.Length > 30)
+                return Result<ETReservacione>.Fail("El código de reservación no puede exceder 30 caracteres.");
 
             _unidadDeTrabajo.EmpezarTransaccion();
             try
             {
+                // 0. Validar cliente activo
+                var clienteResp = await _unidadDeTrabajo.TCliente.ObtenerEntidadAsync(c => c.Id == obDatos.ClienteId);
+                if (clienteResp.Data == null || !clienteResp.Data.Activo)
+                {
+                    _unidadDeTrabajo.RollBack();
+                    return Result<ETReservacione>.Fail("El cliente seleccionado no existe o se encuentra inactivo.");
+                }
+
                 // 1. Validar habitación activa y operativa
                 var habResp = await _unidadDeTrabajo.THabitacione.ObtenerEntidadAsync(
                     h => h.Id == obDatos.HabitacionId,
@@ -92,16 +138,13 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
                 }
 
                 var habitacion = habResp.Data;
-                if (habitacion.EstadoOperativo == "En Mantenimiento" ||
-                    habitacion.EstadoOperativo == "Bloqueada" ||
-                    habitacion.EstadoOperativo == "Fuera de Servicio")
+                if (!string.Equals(habitacion.EstadoOperativo, "Disponible", StringComparison.OrdinalIgnoreCase))
                 {
                     _unidadDeTrabajo.RollBack();
-                    return Result<ETReservacione>.Fail($"La habitación {habitacion.Numero} no se puede reservar porque está '{habitacion.EstadoOperativo}'.");
+                    return Result<ETReservacione>.Fail($"La habitación {habitacion.Numero} no se puede reservar porque su estado actual es '{habitacion.EstadoOperativo}'.");
                 }
 
                 // 2. Validar capacidad de huéspedes
-                if (obDatos.CantidadAdultos <= 0) obDatos.CantidadAdultos = 1;
                 obDatos.CantidadHuespedes = obDatos.CantidadAdultos + obDatos.CantidadNinos;
                 int capacidadMaxima = habitacion.TipoHabitacion.CapacidadAdultos + habitacion.TipoHabitacion.CapacidadNinos;
                 if (obDatos.CantidadHuespedes > capacidadMaxima)
@@ -137,15 +180,16 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
 
                 if (obDatos.SubtotalHospedaje <= 0)
                 {
-                    obDatos.SubtotalHospedaje = (noches * obDatos.TarifaBasePorNoche * obDatos.FactorTemporada)
-                        + obDatos.RecargoFinDeSemana + obDatos.RecargoPersonasExtra - obDatos.DescuentoCliente;
+                    obDatos.SubtotalHospedaje = Math.Max(0m,
+                        (noches * obDatos.TarifaBasePorNoche * obDatos.FactorTemporada)
+                        + obDatos.RecargoFinDeSemana + obDatos.RecargoPersonasExtra - obDatos.DescuentoCliente);
                 }
 
                 if (obDatos.PorcentajeIva <= 0)
                     obDatos.PorcentajeIva = 13.00m;
 
                 obDatos.MontoIva = Math.Round(obDatos.SubtotalHospedaje * (obDatos.PorcentajeIva / 100m), 2);
-                obDatos.CostoTotal = obDatos.SubtotalHospedaje + obDatos.MontoIva + obDatos.TotalConsumosRestaurante + obDatos.TotalConsumosMinibarOtros + obDatos.AjustesAutorizados;
+                obDatos.CostoTotal = Math.Max(0m, obDatos.SubtotalHospedaje + obDatos.MontoIva + obDatos.TotalConsumosRestaurante + obDatos.TotalConsumosMinibarOtros + obDatos.AjustesAutorizados);
 
                 if (obDatos.PorcentajeAnticipo <= 0)
                     obDatos.PorcentajeAnticipo = 30.00m;
@@ -154,13 +198,37 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
                 obDatos.SaldoPendiente = Math.Max(0m, obDatos.CostoTotal - obDatos.TotalPagado);
 
                 if (string.IsNullOrWhiteSpace(obDatos.Codigo))
-                    obDatos.Codigo = $"RES-{DateTime.Now:yyyy}-{Random.Shared.Next(1000, 9999)}";
+                {
+                    string codigoGen;
+                    do
+                    {
+                        codigoGen = $"RES-{DateTime.Now:yyyyMMdd}-{Random.Shared.Next(1000, 9999)}";
+                    } while (await _unidadDeTrabajo.TReservacione.Consultar().AnyAsync(r => r.Codigo == codigoGen));
+                    obDatos.Codigo = codigoGen;
+                }
+                else
+                {
+                    obDatos.Codigo = obDatos.Codigo.Trim();
+                    bool codigoDup = await _unidadDeTrabajo.TReservacione.Consultar().AnyAsync(r => r.Codigo == obDatos.Codigo);
+                    if (codigoDup)
+                    {
+                        _unidadDeTrabajo.RollBack();
+                        return Result<ETReservacione>.Fail($"Ya existe una reservación con el código '{obDatos.Codigo}'.");
+                    }
+                }
 
                 if (obDatos.FechaRegistro == default)
                     obDatos.FechaRegistro = DateTime.Now;
 
                 if (string.IsNullOrWhiteSpace(obDatos.Estado))
                     obDatos.Estado = "Pendiente Pago";
+
+                var estadosValidos = new[] { "Pendiente Pago", "Confirmada", "EnCurso", "Completada", "Cancelada" };
+                if (!estadosValidos.Contains(obDatos.Estado))
+                {
+                    _unidadDeTrabajo.RollBack();
+                    return Result<ETReservacione>.Fail($"El estado '{obDatos.Estado}' no es válido para una reservación.");
+                }
 
                 var entidad = _mapper.Map<Reservacione>(obDatos);
                 var resp = await _unidadDeTrabajo.TReservacione.InsertarAsync(entidad);
@@ -204,18 +272,144 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
         public async Task<Result<ETReservacione>> ModificarAsync(ETReservacione obDatos)
         {
             Result<ETReservacione> resultado = new Result<ETReservacione>();
+            if (obDatos.Id <= 0)
+                return Result<ETReservacione>.Fail("Debe indicar un identificador de reservación válido.");
+
+            if (obDatos.FechaInicio.Date >= obDatos.FechaFin.Date)
+                return Result<ETReservacione>.Fail("La fecha de entrada debe ser anterior a la fecha de salida.");
+
+            if (obDatos.CantidadAdultos <= 0 || obDatos.CantidadNinos < 0)
+                return Result<ETReservacione>.Fail("La cantidad de huéspedes no es válida.");
+
+            var estadosValidos = new[] { "Pendiente Pago", "Confirmada", "EnCurso", "Completada", "Cancelada" };
+            if (string.IsNullOrWhiteSpace(obDatos.Estado) || !estadosValidos.Contains(obDatos.Estado))
+                return Result<ETReservacione>.Fail($"El estado '{obDatos.Estado}' no es válido para una reservación.");
+
+            if (!string.IsNullOrEmpty(obDatos.Observaciones) && obDatos.Observaciones.Length > 500)
+                return Result<ETReservacione>.Fail("Las observaciones no pueden exceder 500 caracteres.");
+
+            _unidadDeTrabajo.EmpezarTransaccion();
             try
             {
-                if (obDatos.FechaInicio >= obDatos.FechaFin)
-                    return Result<ETReservacione>.Fail("La fecha de entrada debe ser anterior a la fecha de salida.");
+                var actualResp = await _unidadDeTrabajo.TReservacione.ObtenerEntidadAsync(r => r.Id == obDatos.Id);
+                if (actualResp.Data == null)
+                {
+                    _unidadDeTrabajo.RollBack();
+                    return Result<ETReservacione>.Fail("La reservación que intenta modificar no existe.");
+                }
 
+                var actual = actualResp.Data;
+                bool esCancelacion = string.Equals(obDatos.Estado, "Cancelada", StringComparison.OrdinalIgnoreCase);
+
+                if (esCancelacion)
+                {
+                    if (string.Equals(actual.Estado, "EnCurso", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(actual.Estado, "En Curso", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(actual.Estado, "Completada", StringComparison.OrdinalIgnoreCase))
+                    {
+                        _unidadDeTrabajo.RollBack();
+                        return Result<ETReservacione>.Fail($"No se puede cancelar una reservación en estado '{actual.Estado}'.");
+                    }
+
+                    obDatos.SaldoPendiente = 0m;
+                }
+                else
+                {
+                    if (string.Equals(actual.Estado, "Cancelada", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(actual.Estado, "Completada", StringComparison.OrdinalIgnoreCase))
+                    {
+                        _unidadDeTrabajo.RollBack();
+                        return Result<ETReservacione>.Fail($"No se puede modificar una reservación en estado final '{actual.Estado}'.");
+                    }
+
+                    bool cambiaronFechasOHab = actual.HabitacionId != obDatos.HabitacionId ||
+                                               actual.FechaInicio.Date != obDatos.FechaInicio.Date ||
+                                               actual.FechaFin.Date != obDatos.FechaFin.Date;
+
+                    if (cambiaronFechasOHab)
+                    {
+                        if (obDatos.FechaInicio.Date < DateTime.Today && obDatos.FechaInicio.Date < actual.FechaInicio.Date)
+                        {
+                            _unidadDeTrabajo.RollBack();
+                            return Result<ETReservacione>.Fail("No se puede mover la fecha de entrada a una fecha pasada.");
+                        }
+
+                        var habCheck = await _unidadDeTrabajo.THabitacione.ObtenerEntidadAsync(
+                            h => h.Id == obDatos.HabitacionId,
+                            new List<string> { "TipoHabitacion" });
+                        if (habCheck.Data == null || !habCheck.Data.Activo)
+                        {
+                            _unidadDeTrabajo.RollBack();
+                            return Result<ETReservacione>.Fail("La habitación seleccionada no existe o está inactiva.");
+                        }
+
+                        obDatos.CantidadHuespedes = obDatos.CantidadAdultos + obDatos.CantidadNinos;
+                        int capMax = habCheck.Data.TipoHabitacion.CapacidadAdultos + habCheck.Data.TipoHabitacion.CapacidadNinos;
+                        if (obDatos.CantidadHuespedes > capMax)
+                        {
+                            _unidadDeTrabajo.RollBack();
+                            return Result<ETReservacione>.Fail($"La cantidad de huéspedes ({obDatos.CantidadHuespedes}) supera la capacidad máxima ({capMax}).");
+                        }
+
+                        bool traslape = await _unidadDeTrabajo.TReservacione.Consultar()
+                            .AnyAsync(r =>
+                                r.Id != obDatos.Id &&
+                                r.HabitacionId == obDatos.HabitacionId &&
+                                r.Estado != "Cancelada" &&
+                                r.Estado != "Completada" &&
+                                obDatos.FechaInicio < r.FechaFin &&
+                                obDatos.FechaFin > r.FechaInicio);
+
+                        if (traslape)
+                        {
+                            _unidadDeTrabajo.RollBack();
+                            return Result<ETReservacione>.Fail("La habitación ya tiene otra reservación activa en ese rango de fechas.");
+                        }
+                    }
+                }
+
+                if (!string.IsNullOrWhiteSpace(obDatos.Codigo))
+                {
+                    obDatos.Codigo = obDatos.Codigo.Trim();
+                    bool codigoDup = await _unidadDeTrabajo.TReservacione.Consultar()
+                        .AnyAsync(r => r.Id != obDatos.Id && r.Codigo == obDatos.Codigo);
+                    if (codigoDup)
+                    {
+                        _unidadDeTrabajo.RollBack();
+                        return Result<ETReservacione>.Fail($"Ya existe otra reservación con el código '{obDatos.Codigo}'.");
+                    }
+                }
+
+                _unidadDeTrabajo.DiscardChanges();
                 var entidad = _mapper.Map<Reservacione>(obDatos);
                 var resp = await _unidadDeTrabajo.TReservacione.ModificarAsync(entidad);
-                if (!resp.Success) return Result<ETReservacione>.Fail(resp.Error);
+                if (!resp.Success)
+                {
+                    _unidadDeTrabajo.RollBack();
+                    return Result<ETReservacione>.Fail(resp.Error);
+                }
+
+                if (esCancelacion)
+                {
+                    var habResp = await _unidadDeTrabajo.THabitacione.ObtenerEntidadAsync(h => h.Id == obDatos.HabitacionId);
+                    if (habResp.Data != null && string.Equals(habResp.Data.EstadoOperativo, "Reservada", StringComparison.OrdinalIgnoreCase))
+                    {
+                        habResp.Data.EstadoOperativo = "Disponible";
+                        var modHab = await _unidadDeTrabajo.THabitacione.ModificarAsync(habResp.Data);
+                        if (!modHab.Success)
+                        {
+                            _unidadDeTrabajo.RollBack();
+                            return Result<ETReservacione>.Fail(modHab.Error);
+                        }
+                    }
+                }
+
+                _unidadDeTrabajo.CompletarTran();
                 resultado.Data = _mapper.Map<ETReservacione>(resp.Data);
             }
             catch (Exception ex)
             {
+                _unidadDeTrabajo.RollBack();
                 _logger.LogError("Error al modificar reservación: {Mensaje}", ex.Message);
                 resultado.Error = "Error al modificar reservación : " + ex.Message;
                 resultado.Success = false;
@@ -253,6 +447,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
         public async Task<Result<ETReservacione>> RegistrarCheckInAsync(int reservacionId, string? codigoLlaveMagnetica = null)
         {
             Result<ETReservacione> resultado = new Result<ETReservacione>();
+            if (!string.IsNullOrEmpty(codigoLlaveMagnetica) && codigoLlaveMagnetica.Trim().Length > 50)
+                return Result<ETReservacione>.Fail("El código de llave magnética no puede exceder 50 caracteres.");
+
             _unidadDeTrabajo.EmpezarTransaccion();
             try
             {
@@ -271,22 +468,40 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
                 }
 
                 var habResp = await _unidadDeTrabajo.THabitacione.ObtenerEntidadAsync(h => h.Id == reserva.HabitacionId);
-                if (habResp.Data == null)
+                if (habResp.Data == null || !habResp.Data.Activo)
                 {
                     _unidadDeTrabajo.RollBack();
-                    return Result<ETReservacione>.Fail("La habitación asociada a la reservación no existe.");
+                    return Result<ETReservacione>.Fail("La habitación asociada a la reservación no existe o está inactiva.");
+                }
+
+                if (!string.Equals(habResp.Data.EstadoOperativo, "Disponible", StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(habResp.Data.EstadoOperativo, "Reservada", StringComparison.OrdinalIgnoreCase))
+                {
+                    _unidadDeTrabajo.RollBack();
+                    return Result<ETReservacione>.Fail($"No se puede realizar Check-In porque la habitación {habResp.Data.Numero} está en estado '{habResp.Data.EstadoOperativo}'.");
                 }
 
                 reserva.Estado = "EnCurso";
                 reserva.FechaHoraCheckInReal = DateTime.Now;
                 reserva.CodigoLlaveMagnetica = string.IsNullOrWhiteSpace(codigoLlaveMagnetica)
                     ? $"KEY-{reserva.HabitacionId}-{DateTime.Now:HHmmss}"
-                    : codigoLlaveMagnetica;
+                    : codigoLlaveMagnetica.Trim();
 
                 habResp.Data.EstadoOperativo = "Ocupada";
 
-                await _unidadDeTrabajo.TReservacione.ModificarAsync(reserva);
-                await _unidadDeTrabajo.THabitacione.ModificarAsync(habResp.Data);
+                var modRes = await _unidadDeTrabajo.TReservacione.ModificarAsync(reserva);
+                if (!modRes.Success)
+                {
+                    _unidadDeTrabajo.RollBack();
+                    return Result<ETReservacione>.Fail(modRes.Error);
+                }
+
+                var modHab = await _unidadDeTrabajo.THabitacione.ModificarAsync(habResp.Data);
+                if (!modHab.Success)
+                {
+                    _unidadDeTrabajo.RollBack();
+                    return Result<ETReservacione>.Fail(modHab.Error);
+                }
 
                 _unidadDeTrabajo.CompletarTran();
                 resultado.Data = _mapper.Map<ETReservacione>(reserva);
@@ -308,6 +523,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             string? observacionesCheckOut = null)
         {
             Result<ETReservacione> resultado = new Result<ETReservacione>();
+            if (!string.IsNullOrEmpty(observacionesCheckOut) && observacionesCheckOut.Trim().Length > 300)
+                return Result<ETReservacione>.Fail("Las observaciones de Check-Out no pueden exceder 300 caracteres.");
+
             _unidadDeTrabajo.EmpezarTransaccion();
             try
             {
@@ -333,18 +551,36 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
                     return Result<ETReservacione>.Fail("La habitación asociada no existe.");
                 }
 
+                decimal nuevoCostoTotal = reserva.SubtotalHospedaje + reserva.MontoIva + reserva.TotalConsumosRestaurante + reserva.TotalConsumosMinibarOtros + ajustesAutorizados;
+                if (nuevoCostoTotal < 0m)
+                {
+                    _unidadDeTrabajo.RollBack();
+                    return Result<ETReservacione>.Fail("Los ajustes autorizados no pueden generar un costo total negativo.");
+                }
+
                 reserva.FechaHoraCheckOutReal = DateTime.Now;
                 reserva.InspeccionHabitacionOk = inspeccionOk;
                 reserva.AjustesAutorizados = ajustesAutorizados;
-                reserva.ObservacionesCheckOut = observacionesCheckOut;
-                reserva.CostoTotal = reserva.SubtotalHospedaje + reserva.MontoIva + reserva.TotalConsumosRestaurante + reserva.TotalConsumosMinibarOtros + reserva.AjustesAutorizados;
+                reserva.ObservacionesCheckOut = string.IsNullOrWhiteSpace(observacionesCheckOut) ? null : observacionesCheckOut.Trim();
+                reserva.CostoTotal = nuevoCostoTotal;
                 reserva.SaldoPendiente = Math.Max(0m, reserva.CostoTotal - reserva.TotalPagado);
                 reserva.Estado = "Completada";
 
                 habResp.Data.EstadoOperativo = "En Limpieza";
 
-                await _unidadDeTrabajo.TReservacione.ModificarAsync(reserva);
-                await _unidadDeTrabajo.THabitacione.ModificarAsync(habResp.Data);
+                var modRes = await _unidadDeTrabajo.TReservacione.ModificarAsync(reserva);
+                if (!modRes.Success)
+                {
+                    _unidadDeTrabajo.RollBack();
+                    return Result<ETReservacione>.Fail(modRes.Error);
+                }
+
+                var modHab = await _unidadDeTrabajo.THabitacione.ModificarAsync(habResp.Data);
+                if (!modHab.Success)
+                {
+                    _unidadDeTrabajo.RollBack();
+                    return Result<ETReservacione>.Fail(modHab.Error);
+                }
 
                 _unidadDeTrabajo.CompletarTran();
                 resultado.Data = _mapper.Map<ETReservacione>(reserva);

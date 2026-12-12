@@ -95,22 +95,10 @@ namespace Hotel.AccesoDatos.Implementaciones
             }
         }
 
-        // Descarta los cambios pendientes rastreados por el ChangeTracker
+        // Descarta y desadjunta todas las entidades rastreadas por el ChangeTracker
         public void DiscardChanges()
         {
-            foreach (var entry in _Contexto.ChangeTracker.Entries())
-            {
-                switch (entry.State)
-                {
-                    case EntityState.Modified:
-                    case EntityState.Deleted:
-                        entry.Reload();
-                        break;
-                    case EntityState.Added:
-                        entry.State = EntityState.Detached;
-                        break;
-                }
-            }
+            _Contexto.ChangeTracker.Clear();
         }
 
         // Cierra la conexión física a la base de datos

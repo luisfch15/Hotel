@@ -405,7 +405,7 @@ namespace Hotel.Interfaz.Formularios
             numMonto.DecimalPlaces = 2;
             numMonto.Location = new Point(0, 22);
             numMonto.Maximum = new decimal(new int[] { 10000000, 0, 0, 0 });
-            numMonto.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            numMonto.Minimum = new decimal(new int[] { 1, 0, 0, 131072 });
             numMonto.Name = "numMonto";
             numMonto.Size = new Size(140, 24);
             numMonto.TabIndex = 1;
@@ -591,6 +591,7 @@ namespace Hotel.Interfaz.Formularios
             txtLlave.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             txtLlave.BorderStyle = BorderStyle.FixedSingle;
             txtLlave.Location = new Point(0, 144);
+            txtLlave.MaxLength = 50;
             txtLlave.Name = "txtLlave";
             txtLlave.PlaceholderText = "Si queda vacío, el sistema genera el código automáticamente";
             txtLlave.Size = new Size(470, 24);
@@ -712,6 +713,7 @@ namespace Hotel.Interfaz.Formularios
             txtObsOut.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             txtObsOut.BorderStyle = BorderStyle.FixedSingle;
             txtObsOut.Location = new Point(0, 224);
+            txtObsOut.MaxLength = 300;
             txtObsOut.Multiline = true;
             txtObsOut.Name = "txtObsOut";
             txtObsOut.Size = new Size(470, 52);

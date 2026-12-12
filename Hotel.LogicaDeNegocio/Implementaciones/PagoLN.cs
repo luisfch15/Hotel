@@ -46,14 +46,17 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<bool> resultado = new Result<bool>();
             try
             {
-                var pagoExistente = await _unidadDeTrabajo.TPago.ObtenerEntidadAsync(p => p.Id == obDatos.Id);
-                if (pagoExistente.Data != null && string.Equals(pagoExistente.Data.EstadoPago, "Confirmado", StringComparison.OrdinalIgnoreCase))
-                {
-                    return Result<bool>.Fail("Por regla de negocio no se permite eliminar físicamente transacciones de pago confirmadas.");
-                }
+                if (obDatos.Id <= 0)
+                    return Result<bool>.Fail("Debe indicar un identificador de pago válido.");
 
-                var entidad = _mapper.Map<Pago>(obDatos);
-                var resp = await _unidadDeTrabajo.TPago.EliminarAsync(entidad);
+                var pagoExistente = await _unidadDeTrabajo.TPago.ObtenerEntidadAsync(p => p.Id == obDatos.Id);
+                if (pagoExistente.Data == null)
+                    return Result<bool>.Fail("El pago no existe.");
+
+                if (string.Equals(pagoExistente.Data.EstadoPago, "Confirmado", StringComparison.OrdinalIgnoreCase))
+                    return Result<bool>.Fail("Por regla de negocio no se permite eliminar físicamente transacciones de pago confirmadas.");
+
+                var resp = await _unidadDeTrabajo.TPago.EliminarAsync(pagoExistente.Data);
                 if (!resp.Success) return Result<bool>.Fail(resp.Error);
                 resultado.Data = resp.Data;
             }
@@ -75,6 +78,22 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             if (string.IsNullOrWhiteSpace(obDatos.MetodoPago))
                 return Result<ETPago>.Fail("Debe indicar el método de pago.");
 
+            obDatos.MetodoPago = obDatos.MetodoPago.Trim();
+            if (obDatos.MetodoPago.Length > 40)
+                return Result<ETPago>.Fail("El método de pago no puede exceder 40 caracteres.");
+
+            if (!string.IsNullOrEmpty(obDatos.ReferenciaTransaccion) && obDatos.ReferenciaTransaccion.Length > 100)
+                return Result<ETPago>.Fail("La referencia de transacción no puede exceder 100 caracteres.");
+
+            if (!string.IsNullOrEmpty(obDatos.Observaciones) && obDatos.Observaciones.Length > 250)
+                return Result<ETPago>.Fail("Las observaciones no pueden exceder 250 caracteres.");
+
+            if (!string.IsNullOrEmpty(obDatos.TipoComprobante) && obDatos.TipoComprobante.Length > 30)
+                return Result<ETPago>.Fail("El tipo de comprobante no puede exceder 30 caracteres.");
+
+            if (!string.IsNullOrEmpty(obDatos.NumeroComprobante) && obDatos.NumeroComprobante.Length > 40)
+                return Result<ETPago>.Fail("El número de comprobante no puede exceder 40 caracteres.");
+
             _unidadDeTrabajo.EmpezarTransaccion();
             try
             {
@@ -86,10 +105,22 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
                 }
 
                 var reserva = reservaResp.Data;
-                if (reserva.SaldoPendiente > 0 && obDatos.Monto > reserva.SaldoPendiente)
+                if (string.Equals(reserva.Estado, "Cancelada", StringComparison.OrdinalIgnoreCase))
                 {
                     _unidadDeTrabajo.RollBack();
-                    return Result<ETPago>.Fail($"El monto ({obDatos.Monto:C}) excede el saldo pendiente de la reservación ({reserva.SaldoPendiente:C}).");
+                    return Result<ETPago>.Fail("No se pueden registrar pagos sobre una reservación cancelada.");
+                }
+
+                if (reserva.SaldoPendiente <= 0m)
+                {
+                    _unidadDeTrabajo.RollBack();
+                    return Result<ETPago>.Fail("Esta reservación ya se encuentra completamente pagada (saldo pendiente ₡0.00).");
+                }
+
+                if (obDatos.Monto > reserva.SaldoPendiente)
+                {
+                    _unidadDeTrabajo.RollBack();
+                    return Result<ETPago>.Fail($"El monto ({obDatos.Monto:C2}) excede el saldo pendiente de la reservación ({reserva.SaldoPendiente:C2}).");
                 }
 
                 if (obDatos.FechaPago == default)
@@ -98,11 +129,35 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
                 if (string.IsNullOrWhiteSpace(obDatos.EstadoPago))
                     obDatos.EstadoPago = "Confirmado";
 
+                var estadosValidos = new[] { "Confirmado", "Pendiente", "Anulado" };
+                if (!estadosValidos.Contains(obDatos.EstadoPago))
+                {
+                    _unidadDeTrabajo.RollBack();
+                    return Result<ETPago>.Fail($"El estado de pago '{obDatos.EstadoPago}' no es válido.");
+                }
+
                 if (string.IsNullOrWhiteSpace(obDatos.TipoComprobante))
                     obDatos.TipoComprobante = "Recibo";
 
                 if (string.IsNullOrWhiteSpace(obDatos.NumeroComprobante))
-                    obDatos.NumeroComprobante = $"PAG-{DateTime.Now:yyyyMMddHHmmss}";
+                {
+                    string numGen;
+                    do
+                    {
+                        numGen = $"PAG-{DateTime.Now:yyyyMMddHHmmss}-{Random.Shared.Next(100, 999)}";
+                    } while (await _unidadDeTrabajo.TPago.Consultar().AnyAsync(p => p.NumeroComprobante == numGen));
+                    obDatos.NumeroComprobante = numGen;
+                }
+                else
+                {
+                    obDatos.NumeroComprobante = obDatos.NumeroComprobante.Trim();
+                    bool dupComp = await _unidadDeTrabajo.TPago.Consultar().AnyAsync(p => p.NumeroComprobante == obDatos.NumeroComprobante);
+                    if (dupComp)
+                    {
+                        _unidadDeTrabajo.RollBack();
+                        return Result<ETPago>.Fail($"Ya existe un pago con el comprobante '{obDatos.NumeroComprobante}'.");
+                    }
+                }
 
                 var entidad = _mapper.Map<Pago>(obDatos);
                 var resp = await _unidadDeTrabajo.TPago.InsertarAsync(entidad);
@@ -112,21 +167,24 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
                     return Result<ETPago>.Fail(resp.Error);
                 }
 
-                // Actualizar balance y estado de la reservación en la misma transacción
-                reserva.TotalPagado += entidad.Monto;
-                reserva.SaldoPendiente = Math.Max(0m, reserva.CostoTotal - reserva.TotalPagado);
-
-                if ((reserva.Estado == "Pendiente Pago" || reserva.Estado == "PendientePago") &&
-                    reserva.TotalPagado >= reserva.MontoAnticipoRequerido)
+                // Actualizar balance y estado solo cuando el pago está confirmado
+                if (string.Equals(entidad.EstadoPago, "Confirmado", StringComparison.OrdinalIgnoreCase))
                 {
-                    reserva.Estado = "Confirmada";
-                }
+                    reserva.TotalPagado += entidad.Monto;
+                    reserva.SaldoPendiente = Math.Max(0m, reserva.CostoTotal - reserva.TotalPagado);
 
-                var modReserva = await _unidadDeTrabajo.TReservacione.ModificarAsync(reserva);
-                if (!modReserva.Success)
-                {
-                    _unidadDeTrabajo.RollBack();
-                    return Result<ETPago>.Fail(modReserva.Error);
+                    if ((reserva.Estado == "Pendiente Pago" || reserva.Estado == "PendientePago") &&
+                        reserva.TotalPagado >= reserva.MontoAnticipoRequerido)
+                    {
+                        reserva.Estado = "Confirmada";
+                    }
+
+                    var modReserva = await _unidadDeTrabajo.TReservacione.ModificarAsync(reserva);
+                    if (!modReserva.Success)
+                    {
+                        _unidadDeTrabajo.RollBack();
+                        return Result<ETPago>.Fail(modReserva.Error);
+                    }
                 }
 
                 _unidadDeTrabajo.CompletarTran();
@@ -165,6 +223,32 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<ETPago> resultado = new Result<ETPago>();
             try
             {
+                if (obDatos.Id <= 0)
+                    return Result<ETPago>.Fail("Debe indicar un identificador de pago válido.");
+
+                var existente = await _unidadDeTrabajo.TPago.ObtenerEntidadAsync(p => p.Id == obDatos.Id);
+                if (existente.Data == null)
+                    return Result<ETPago>.Fail("El pago que intenta modificar no existe.");
+
+                if (string.Equals(existente.Data.EstadoPago, "Confirmado", StringComparison.OrdinalIgnoreCase))
+                    return Result<ETPago>.Fail("Por regla de negocio no se permite modificar un pago confirmado.");
+
+                if (obDatos.Monto <= 0)
+                    return Result<ETPago>.Fail("El monto del pago debe ser mayor que cero.");
+
+                if (string.IsNullOrWhiteSpace(obDatos.MetodoPago))
+                    return Result<ETPago>.Fail("Debe indicar el método de pago.");
+
+                if (!string.IsNullOrWhiteSpace(obDatos.NumeroComprobante))
+                {
+                    obDatos.NumeroComprobante = obDatos.NumeroComprobante.Trim();
+                    bool dupComp = await _unidadDeTrabajo.TPago.Consultar()
+                        .AnyAsync(p => p.Id != obDatos.Id && p.NumeroComprobante == obDatos.NumeroComprobante);
+                    if (dupComp)
+                        return Result<ETPago>.Fail($"Ya existe otro pago con el comprobante '{obDatos.NumeroComprobante}'.");
+                }
+
+                _unidadDeTrabajo.DiscardChanges();
                 var entidad = _mapper.Map<Pago>(obDatos);
                 var resp = await _unidadDeTrabajo.TPago.ModificarAsync(entidad);
                 if (!resp.Success) return Result<ETPago>.Fail(resp.Error);
@@ -207,6 +291,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<IEnumerable<IngresoPeriodoDTO>> resultado = new Result<IEnumerable<IngresoPeriodoDTO>>();
             try
             {
+                if (fechaInicio.HasValue && fechaFin.HasValue && fechaInicio.Value > fechaFin.Value)
+                    return Result<IEnumerable<IngresoPeriodoDTO>>.Fail("La fecha inicial no puede ser mayor que la fecha final.");
+
                 var query = _unidadDeTrabajo.TPago.Consultar()
                     .Where(p => p.EstadoPago == "Confirmado");
 
@@ -214,7 +301,12 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
                     query = query.Where(p => p.FechaPago >= fechaInicio.Value);
 
                 if (fechaFin.HasValue)
-                    query = query.Where(p => p.FechaPago <= fechaFin.Value);
+                {
+                    var finEfectivo = fechaFin.Value.TimeOfDay == TimeSpan.Zero
+                        ? fechaFin.Value.Date.AddDays(1).AddTicks(-1)
+                        : fechaFin.Value;
+                    query = query.Where(p => p.FechaPago <= finEfectivo);
+                }
 
                 var resumen = await query
                     .GroupBy(p => new { p.FechaPago.Year, p.FechaPago.Month, p.MetodoPago })

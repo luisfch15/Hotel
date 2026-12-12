@@ -50,6 +50,12 @@ namespace Hotel.Interfaz.Formularios
 
         private void MostrarCarga(string mensaje = "Procesando...")
         {
+            _ocupado = true;
+            btnRegistrarPago.Enabled = false;
+            btnCheckIn.Enabled = false;
+            btnCheckOut.Enabled = false;
+            btnEmitirFactura.Enabled = false;
+            btnRefrescar.Enabled = false;
             lblLoading.Text = mensaje;
             pnlLoading.Visible = true;
             pnlLoading.BringToFront();
@@ -58,9 +64,19 @@ namespace Hotel.Interfaz.Formularios
 
         private void OcultarCarga()
         {
+            _ocupado = false;
+            if (IsDisposed) return;
             pnlLoading.Visible = false;
+            btnRefrescar.Enabled = true;
+            if (_seleccionada != null)
+            {
+                ActualizarPanelResumen(_seleccionada);
+                ActualizarFacturacionDetallada(_seleccionada);
+            }
             Cursor = Cursors.Default;
         }
+
+        private bool _ocupado;
 
         private async void FrmCheckInOut_Load(object? sender, EventArgs e) => await CargarTodoAsync();
         private async void btnRefrescar_Click(object? sender, EventArgs e) => await CargarTodoAsync();
@@ -79,8 +95,8 @@ namespace Hotel.Interfaz.Formularios
             if (_seleccionada.SaldoPendiente > 0 && anticipoFaltante > _seleccionada.SaldoPendiente)
                 anticipoFaltante = _seleccionada.SaldoPendiente;
 
-            if (anticipoFaltante >= 1)
-                numMonto.Value = Math.Clamp(anticipoFaltante, 1, 10000000);
+            if (anticipoFaltante > 0m)
+                numMonto.Value = Math.Clamp(anticipoFaltante, numMonto.Minimum, numMonto.Maximum);
             else
                 MessageBox.Show("El anticipo mínimo (30%) ya se encuentra cubierto.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
@@ -88,14 +104,15 @@ namespace Hotel.Interfaz.Formularios
         private void btnMontoSaldo_Click(object? sender, EventArgs e)
         {
             if (_seleccionada == null) return;
-            if (_seleccionada.SaldoPendiente >= 1)
-                numMonto.Value = Math.Clamp(_seleccionada.SaldoPendiente, 1, 10000000);
+            if (_seleccionada.SaldoPendiente > 0m)
+                numMonto.Value = Math.Clamp(_seleccionada.SaldoPendiente, numMonto.Minimum, numMonto.Maximum);
             else
                 MessageBox.Show("Esta reservación ya no tiene saldo pendiente.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private async Task CargarTodoAsync(bool enfocarPestanaSugerida = false)
         {
+            if (_ocupado) return;
             try
             {
                 MostrarCarga("Cargando reservaciones, pagos y facturación...");
@@ -107,11 +124,17 @@ namespace Hotel.Interfaz.Formularios
                 var tFac = _pagoCtrl.ListarFacturasAsync();
                 var tPla = _restCtrl.ListarPlatillosAsync();
                 await Task.WhenAll(tRes, tCli, tHab, tTip, tFac, tPla);
+                if (IsDisposed) return;
 
                 if (!tRes.Result.Success)
                 {
                     MessageBox.Show(tRes.Result.Error, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
+                }
+
+                if (!tFac.Result.Success)
+                {
+                    MessageBox.Show("Advertencia: no se pudo consultar el historial de facturas. Intenta recargar antes de emitir nuevas facturas.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
 
                 _clientesPorId = (tCli.Result.Data ?? Enumerable.Empty<ETCliente>()).ToDictionary(c => c.Id);
@@ -127,6 +150,11 @@ namespace Hotel.Interfaz.Formularios
                     .ToList();
 
                 FiltrarTabla(enfocarPestanaSugerida);
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Error al cargar operaciones: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -179,8 +207,8 @@ namespace Hotel.Interfaz.Formularios
             if (!string.IsNullOrEmpty(f))
             {
                 q = q.Where(r =>
-                    r.Codigo.Contains(f, StringComparison.OrdinalIgnoreCase) ||
-                    r.Estado.Contains(f, StringComparison.OrdinalIgnoreCase) ||
+                    (r.Codigo ?? string.Empty).Contains(f, StringComparison.OrdinalIgnoreCase) ||
+                    (r.Estado ?? string.Empty).Contains(f, StringComparison.OrdinalIgnoreCase) ||
                     ObtenerNombreCliente(r.ClienteId).Contains(f, StringComparison.OrdinalIgnoreCase) ||
                     ObtenerHabitacionCorta(r.HabitacionId).Contains(f, StringComparison.OrdinalIgnoreCase));
             }
@@ -293,46 +321,54 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task CargarDetallesSeleccionadaAsync(ETReservacione r, bool enfocarPestanaSugerida)
         {
-            ActualizarPanelResumen(r);
-
-            var tPagos = _pagoCtrl.ObtenerPagosPorReservacionAsync(r.Id);
-            var tPedidos = _restCtrl.ObtenerPedidosPorReservacionAsync(r.Id);
-            await Task.WhenAll(tPagos, tPedidos);
-
-            if (_seleccionada == null || _seleccionada.Id != r.Id) return;
-
-            _pagosReserva = (tPagos.Result.Data ?? Enumerable.Empty<ETPago>())
-                .OrderByDescending(p => p.FechaPago)
-                .ToList();
-
-            _pedidosReserva = (tPedidos.Result.Data ?? Enumerable.Empty<ETPedidosRestaurante>())
-                .Where(p => !string.Equals(p.EstadoPedido, "Cancelado", StringComparison.OrdinalIgnoreCase))
-                .OrderBy(p => p.FechaPedido)
-                .ToList();
-
-            dgvPagosReserva.DataSource = _pagosReserva.Select(p => new
+            try
             {
-                Comprobante = p.NumeroComprobante,
-                Fecha = p.FechaPago.ToString("dd/MM HH:mm"),
-                Metodo = p.MetodoPago,
-                Referencia = string.IsNullOrWhiteSpace(p.ReferenciaTransaccion) ? "—" : p.ReferenciaTransaccion,
-                Monto = p.Monto.ToString("C2"),
-                Estado = p.EstadoPago
-            }).ToList();
+                if (IsDisposed) return;
+                ActualizarPanelResumen(r);
 
-            ActualizarFacturacionDetallada(r);
+                var tPagos = _pagoCtrl.ObtenerPagosPorReservacionAsync(r.Id);
+                var tPedidos = _restCtrl.ObtenerPedidosPorReservacionAsync(r.Id);
+                await Task.WhenAll(tPagos, tPedidos);
 
-            if (enfocarPestanaSugerida)
+                if (IsDisposed || _seleccionada == null || _seleccionada.Id != r.Id) return;
+
+                _pagosReserva = (tPagos.Result.Data ?? Enumerable.Empty<ETPago>())
+                    .OrderByDescending(p => p.FechaPago)
+                    .ToList();
+
+                _pedidosReserva = (tPedidos.Result.Data ?? Enumerable.Empty<ETPedidosRestaurante>())
+                    .Where(p => !string.Equals(p.EstadoPedido, "Cancelado", StringComparison.OrdinalIgnoreCase))
+                    .OrderBy(p => p.FechaPedido)
+                    .ToList();
+
+                dgvPagosReserva.DataSource = _pagosReserva.Select(p => new
+                {
+                    Comprobante = p.NumeroComprobante,
+                    Fecha = p.FechaPago.ToString("dd/MM HH:mm"),
+                    Metodo = p.MetodoPago,
+                    Referencia = string.IsNullOrWhiteSpace(p.ReferenciaTransaccion) ? "—" : p.ReferenciaTransaccion,
+                    Monto = p.Monto.ToString("C2"),
+                    Estado = p.EstadoPago
+                }).ToList();
+
+                ActualizarFacturacionDetallada(r);
+
+                if (enfocarPestanaSugerida)
+                {
+                    var estado = (r.Estado ?? string.Empty).ToLowerInvariant();
+                    if (estado is "pendiente pago" or "pendientepago")
+                        tabOperaciones.SelectedTab = tabPagos;
+                    else if (estado == "confirmada")
+                        tabOperaciones.SelectedTab = tabCheckIn;
+                    else if (estado is "encurso" or "en curso")
+                        tabOperaciones.SelectedTab = tabCheckOut;
+                    else if (estado == "completada")
+                        tabOperaciones.SelectedTab = tabFactura;
+                }
+            }
+            catch
             {
-                var estado = (r.Estado ?? string.Empty).ToLowerInvariant();
-                if (estado is "pendiente pago" or "pendientepago")
-                    tabOperaciones.SelectedTab = tabPagos;
-                else if (estado == "confirmada")
-                    tabOperaciones.SelectedTab = tabCheckIn;
-                else if (estado is "encurso" or "en curso")
-                    tabOperaciones.SelectedTab = tabCheckOut;
-                else if (estado == "completada")
-                    tabOperaciones.SelectedTab = tabFactura;
+                // Ignorar si el formulario fue cerrado mientras cargaban los detalles secundarios
             }
         }
 
@@ -400,12 +436,12 @@ namespace Hotel.Interfaz.Formularios
             btnRegistrarPago.Enabled = puedePagar;
             btnMontoAnticipo.Enabled = puedePagar && r.TotalPagado < r.MontoAnticipoRequerido;
             btnMontoSaldo.Enabled = puedePagar;
-            if (r.SaldoPendiente >= 1)
+            if (r.SaldoPendiente > 0m)
             {
                 var sugerido = esPendiente && r.MontoAnticipoRequerido > r.TotalPagado
                     ? Math.Min(r.SaldoPendiente, r.MontoAnticipoRequerido - r.TotalPagado)
                     : r.SaldoPendiente;
-                numMonto.Value = Math.Clamp(sugerido, 1, 10000000);
+                numMonto.Value = Math.Clamp(sugerido, numMonto.Minimum, numMonto.Maximum);
             }
 
             // Habilitación inteligente de pestaña 2: Check-In
@@ -527,7 +563,7 @@ namespace Hotel.Interfaz.Formularios
                     $"Cliente: {clienteLinea}\n" +
                     $"Estancia: {r.Codigo} · {ObtenerHabitacionConTipo(r.HabitacionId)} ({r.FechaInicio:dd/MM/yyyy} - {r.FechaFin:dd/MM/yyyy})";
 
-                _lineasVistaPrevia = facturaExistente.DetalleFacturas.ToList();
+                _lineasVistaPrevia = (facturaExistente.DetalleFacturas ?? new List<ETDetalleFactura>()).ToList();
                 if (_lineasVistaPrevia.Count == 0)
                     _lineasVistaPrevia = ConstruirLineasDetalle(r);
 
@@ -536,16 +572,16 @@ namespace Hotel.Interfaz.Formularios
             }
             else
             {
-                bool cancelada = string.Equals(r.Estado, "Cancelada", StringComparison.OrdinalIgnoreCase);
+                bool completada = string.Equals(r.Estado, "Completada", StringComparison.OrdinalIgnoreCase);
                 lblFacturaHeader.Text =
-                    $"VISTA PREVIA DE FACTURA (pendiente de emisión)  ·  Estado reserva: {r.Estado}\n" +
+                    $"VISTA PREVIA DE FACTURA ({(completada ? "lista para emitir" : "disponible al completar Check-Out")})  ·  Estado reserva: {r.Estado}\n" +
                     $"Cliente: {clienteLinea}\n" +
                     $"Estancia: {r.Codigo} · {ObtenerHabitacionConTipo(r.HabitacionId)} ({r.FechaInicio:dd/MM/yyyy} - {r.FechaFin:dd/MM/yyyy})";
 
                 _lineasVistaPrevia = ConstruirLineasDetalle(r);
 
-                btnEmitirFactura.Enabled = !cancelada;
-                btnEmitirFactura.Text = "✓ Emitir Factura Detallada";
+                btnEmitirFactura.Enabled = completada;
+                btnEmitirFactura.Text = completada ? "✓ Emitir Factura Detallada" : "Emitir Factura (requiere Check-Out)";
             }
 
             dgvDetalleFactura.DataSource = _lineasVistaPrevia.Select(d => new
@@ -721,9 +757,47 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task RegistrarPagoAsync()
         {
+            if (_ocupado) return;
             if (_seleccionada == null)
             {
                 MessageBox.Show("Selecciona una reservación primero.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (string.Equals(_seleccionada.Estado, "Cancelada", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show("No se pueden registrar pagos en una reservación cancelada.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (_seleccionada.SaldoPendiente <= 0m)
+            {
+                MessageBox.Show("Esta reservación ya se encuentra completamente pagada.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            decimal monto = Math.Round(numMonto.Value, 2);
+            if (monto <= 0m || monto > _seleccionada.SaldoPendiente)
+            {
+                MessageBox.Show($"El monto ({monto:C2}) debe ser mayor a ₡0 y no puede exceder el saldo pendiente ({_seleccionada.SaldoPendiente:C2}).", "Validación de Pago", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var metodo = cboMetodoPago.SelectedItem?.ToString() ?? "Efectivo";
+            var referencia = txtReferencia.Text.Trim();
+            if (!metodo.Equals("Efectivo", StringComparison.OrdinalIgnoreCase) && string.IsNullOrWhiteSpace(referencia))
+            {
+                MessageBox.Show($"Para pagos con '{metodo}' debes indicar el número de comprobante o referencia.", "Validación de Pago", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtReferencia.Focus();
+                return;
+            }
+
+            if (MessageBox.Show(
+                $"¿Confirmar pago por {monto:C2} ({metodo}) para la reservación {_seleccionada.Codigo}?",
+                "Confirmar Pago",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question) != DialogResult.Yes)
+            {
                 return;
             }
 
@@ -731,9 +805,9 @@ namespace Hotel.Interfaz.Formularios
             {
                 ReservacionId = _seleccionada.Id,
                 UsuarioRegistroId = _sesion.Usuario?.Id > 0 ? _sesion.Usuario.Id : null,
-                Monto = numMonto.Value,
-                MetodoPago = cboMetodoPago.SelectedItem?.ToString() ?? "Efectivo",
-                ReferenciaTransaccion = txtReferencia.Text.Trim(),
+                Monto = monto,
+                MetodoPago = metodo,
+                ReferenciaTransaccion = referencia,
                 EstadoPago = "Confirmado",
                 TipoComprobante = "Recibo"
             };
@@ -742,6 +816,7 @@ namespace Hotel.Interfaz.Formularios
             {
                 MostrarCarga("Procesando pago...");
                 var resp = await _pagoCtrl.RegistrarPagoAsync(pago);
+                if (IsDisposed) return;
                 if (!resp.Success)
                 {
                     MessageBox.Show(resp.Error, "Validación de Pago", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -749,7 +824,13 @@ namespace Hotel.Interfaz.Formularios
                 }
                 MessageBox.Show($"Pago registrado ({resp.Data?.NumeroComprobante}). Saldo actualizado.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtReferencia.Clear();
+                _ocupado = false;
                 await CargarTodoAsync(enfocarPestanaSugerida: true);
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Error al registrar pago: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -759,9 +840,27 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task EjecutarCheckInAsync()
         {
+            if (_ocupado) return;
             if (_seleccionada == null)
             {
                 MessageBox.Show("Selecciona una reservación confirmada.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (_habitacionesPorId.TryGetValue(_seleccionada.HabitacionId, out var hab) &&
+                !string.Equals(hab.EstadoOperativo, "Disponible", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(hab.EstadoOperativo, "Reservada", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show($"No se puede realizar Check-In porque la habitación #{hab.Numero} se encuentra '{hab.EstadoOperativo}'.", "Habitación no lista", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (MessageBox.Show(
+                $"¿Confirmar el Check-In de la reservación {_seleccionada.Codigo}?",
+                "Confirmar Check-In",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question) != DialogResult.Yes)
+            {
                 return;
             }
 
@@ -769,6 +868,7 @@ namespace Hotel.Interfaz.Formularios
             {
                 MostrarCarga("Registrando Check-In...");
                 var resp = await _resCtrl.RegistrarCheckInAsync(_seleccionada.Id, txtLlave.Text.Trim());
+                if (IsDisposed) return;
                 if (!resp.Success)
                 {
                     MessageBox.Show(resp.Error, "No se pudo hacer Check-In", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -776,7 +876,13 @@ namespace Hotel.Interfaz.Formularios
                 }
                 MessageBox.Show($"Check-In realizado. Llave: {resp.Data?.CodigoLlaveMagnetica}.\nLa habitación pasó a estado 'Ocupada'.", "Check-In Exitoso", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtLlave.Clear();
+                _ocupado = false;
                 await CargarTodoAsync(enfocarPestanaSugerida: true);
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Error al registrar Check-In: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -786,13 +892,28 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task EjecutarCheckOutAsync()
         {
+            if (_ocupado) return;
             if (_seleccionada == null)
             {
                 MessageBox.Show("Selecciona una reservación en curso.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            decimal saldoFinalProyectado = Math.Max(0m, _seleccionada.SaldoPendiente + numAjustes.Value);
+            decimal totalProyectado = _seleccionada.CostoTotal + numAjustes.Value;
+            if (totalProyectado < 0m)
+            {
+                MessageBox.Show("El ajuste negativo excede el costo total de la reservación y produciría un monto negativo.", "Validación de Check-Out", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if ((numAjustes.Value != 0m || !chkInspeccion.Checked) && string.IsNullOrWhiteSpace(txtObsOut.Text))
+            {
+                MessageBox.Show("Debes registrar una observación cuando hay ajustes autorizados o la inspección no fue conforme.", "Validación de Check-Out", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtObsOut.Focus();
+                return;
+            }
+
+            decimal saldoFinalProyectado = Math.Max(0m, totalProyectado - _seleccionada.TotalPagado);
             if (saldoFinalProyectado > 0)
             {
                 var confirmar = MessageBox.Show(
@@ -811,6 +932,7 @@ namespace Hotel.Interfaz.Formularios
                     chkInspeccion.Checked,
                     numAjustes.Value,
                     txtObsOut.Text.Trim());
+                if (IsDisposed) return;
 
                 if (!resp.Success)
                 {
@@ -825,14 +947,25 @@ namespace Hotel.Interfaz.Formularios
                     MessageBoxIcon.Information);
 
                 numAjustes.Value = 0;
+                chkInspeccion.Checked = true;
                 txtObsOut.Clear();
 
-                // Si el filtro está en "Activas", cambiamos a "Todas" para que siga visible y se pueda facturar
+                // Si el filtro está en "Activas", cambiamos a "Todas" sin disparar FiltrarTabla doble
                 if ((cboEstadoFiltro.SelectedItem?.ToString() ?? string.Empty).StartsWith("Activas", StringComparison.OrdinalIgnoreCase))
+                {
+                    cboEstadoFiltro.SelectedIndexChanged -= cboEstadoFiltro_SelectedIndexChanged;
                     cboEstadoFiltro.SelectedIndex = 1;
+                    cboEstadoFiltro.SelectedIndexChanged += cboEstadoFiltro_SelectedIndexChanged;
+                }
 
+                _ocupado = false;
                 await CargarTodoAsync(enfocarPestanaSugerida: true);
-                tabOperaciones.SelectedTab = tabFactura;
+                if (!IsDisposed) tabOperaciones.SelectedTab = tabFactura;
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Error al registrar Check-Out: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -842,11 +975,26 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task EmitirFacturaAsync()
         {
-            if (_seleccionada == null) return;
+            if (_ocupado || _seleccionada == null) return;
+
+            if (!string.Equals(_seleccionada.Estado, "Completada", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show("Solo se puede emitir la factura definitiva una vez realizado el Check-Out de la reservación.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
             if (_facturasPorReserva.ContainsKey(_seleccionada.Id))
             {
                 MessageBox.Show("Esta reservación ya cuenta con una factura emitida.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            if (MessageBox.Show(
+                $"¿Emitir la factura definitiva para {_seleccionada.Codigo} por {_seleccionada.CostoTotal:C2}?",
+                "Confirmar Facturación",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question) != DialogResult.Yes)
+            {
                 return;
             }
 
@@ -872,6 +1020,7 @@ namespace Hotel.Interfaz.Formularios
             {
                 MostrarCarga("Emitiendo factura detallada...");
                 var resp = await _pagoCtrl.EmitirFacturaAsync(factura);
+                if (IsDisposed) return;
                 if (!resp.Success || resp.Data == null)
                 {
                     MessageBox.Show(
@@ -888,8 +1037,14 @@ namespace Hotel.Interfaz.Formularios
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
 
+                _ocupado = false;
                 await CargarTodoAsync(enfocarPestanaSugerida: false);
-                tabOperaciones.SelectedTab = tabFactura;
+                if (!IsDisposed) tabOperaciones.SelectedTab = tabFactura;
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Error al emitir factura: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -987,8 +1142,15 @@ namespace Hotel.Interfaz.Formularios
             btnCopiar.FlatAppearance.BorderSize = 0;
             btnCopiar.Click += (_, _) =>
             {
-                Clipboard.SetText(txt.Text);
-                MessageBox.Show("Comprobante copiado al portapapeles.", "Copiado", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                try
+                {
+                    Clipboard.SetText(txt.Text);
+                    MessageBox.Show("Comprobante copiado al portapapeles.", "Copiado", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"No se pudo copiar al portapapeles: {ex.Message}", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
             };
 
             var btnCerrar = new Button

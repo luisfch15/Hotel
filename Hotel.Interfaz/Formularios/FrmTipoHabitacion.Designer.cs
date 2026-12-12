@@ -192,6 +192,7 @@ namespace Hotel.Interfaz.Formularios
             // 
             txtNombre.BorderStyle = BorderStyle.FixedSingle;
             txtNombre.Location = new Point(18, 70);
+            txtNombre.MaxLength = 60;
             txtNombre.Name = "txtNombre";
             txtNombre.Size = new Size(288, 23);
             txtNombre.TabIndex = 2;
@@ -210,6 +211,7 @@ namespace Hotel.Interfaz.Formularios
             // 
             txtDescripcion.BorderStyle = BorderStyle.FixedSingle;
             txtDescripcion.Location = new Point(18, 122);
+            txtDescripcion.MaxLength = 300;
             txtDescripcion.Multiline = true;
             txtDescripcion.Name = "txtDescripcion";
             txtDescripcion.Size = new Size(288, 48);

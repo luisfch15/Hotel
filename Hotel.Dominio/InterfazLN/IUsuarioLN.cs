@@ -14,5 +14,7 @@ namespace Hotel.Dominio.InterfazLN
         Task<Result<IEnumerable<ETUsuario>>> ObtenerAsync(ETUsuario obDatos);
         Task<Result<ETUsuario>> BuscarAsync(ETUsuario obDatos);
         Task<Result<IEnumerable<ETUsuario>>> ListarAsync();
+        Task<Result<ETUsuario>> AutenticarAsync(string nombreUsuarioOEmail, string password);
+        Task<Result<bool>> CambiarPasswordAsync(int usuarioId, string passwordActual, string passwordNueva);
     }
 }

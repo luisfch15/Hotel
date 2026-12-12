@@ -11,7 +11,9 @@ namespace Hotel.Interfaz.Formularios
         private readonly PagoFacturaControlador _pagoCtrl;
         private readonly SesionActual _sesion;
         private readonly ETReservacione _reserva;
-        private readonly decimal _montoAnticipo;
+        private readonly decimal _anticipoPendiente;
+        private readonly decimal _saldoPendiente;
+        private bool _procesando;
 
         public string? NumeroComprobante { get; private set; }
 
@@ -24,23 +26,27 @@ namespace Hotel.Interfaz.Formularios
             _pagoCtrl = pagoCtrl;
             _sesion = sesion;
             _reserva = reserva;
-            _montoAnticipo = CalcularAnticipoPendiente(reserva);
+            _saldoPendiente = Math.Max(0m, Math.Round(_reserva.SaldoPendiente, 2));
+            _anticipoPendiente = CalcularAnticipoPendiente(_reserva);
 
             lblResumen.Text =
-                $"Reservación: {_reserva.Codigo}\n" +
+                $"Reservación: {_reserva.Codigo} ({_reserva.Estado})\n" +
                 $"Estadía: {_reserva.FechaInicio:dd/MM/yyyy} al {_reserva.FechaFin:dd/MM/yyyy}\n" +
-                $"Total de la reservación: {_reserva.CostoTotal:C2}\n" +
-                $"Pagado hasta hoy: {_reserva.TotalPagado:C2}\n" +
-                $"ANTICIPO A PAGAR: {_montoAnticipo:C2}";
+                $"Total: {_reserva.CostoTotal:C2}   |   Pagado: {_reserva.TotalPagado:C2}\n" +
+                $"Saldo pendiente: {_saldoPendiente:C2}" +
+                (_anticipoPendiente > 0 ? $"\nAnticipo mínimo pendiente (30%): {_anticipoPendiente:C2}" : "\nAnticipo mínimo cubierto (puedes abonar o cancelar el saldo).");
 
-            btnPagar.Text = $"Pagar {_montoAnticipo:C2}";
+            numMontoPagar.Maximum = Math.Max(0.01m, _saldoPendiente);
+            decimal sugerido = _anticipoPendiente > 0 ? _anticipoPendiente : _saldoPendiente;
+            numMontoPagar.Value = Math.Clamp(sugerido, numMontoPagar.Minimum, numMontoPagar.Maximum);
+
+            btnUsarAnticipo.Enabled = _anticipoPendiente > 0;
+            btnUsarSaldo.Enabled = _saldoPendiente > 0;
+
             cboMetodo.SelectedIndex = 0;
+            ActualizarEtiquetasMonto();
         }
 
-        /// <summary>
-        /// Monto del anticipo que aún falta cubrir (anticipo requerido - pagado),
-        /// sin exceder el saldo pendiente de la reservación.
-        /// </summary>
         public static decimal CalcularAnticipoPendiente(ETReservacione r)
         {
             var restante = r.MontoAnticipoRequerido - r.TotalPagado;
@@ -51,6 +57,11 @@ namespace Hotel.Interfaz.Formularios
 
         private void MostrarCarga(string mensaje = "Procesando...")
         {
+            _procesando = true;
+            AcceptButton = null;
+            CancelButton = null;
+            btnPagar.Enabled = false;
+            btnCancelar.Enabled = false;
             lblLoading.Text = mensaje;
             pnlLoading.Visible = true;
             pnlLoading.BringToFront();
@@ -59,25 +70,62 @@ namespace Hotel.Interfaz.Formularios
 
         private void OcultarCarga()
         {
+            _procesando = false;
+            if (IsDisposed) return;
             pnlLoading.Visible = false;
+            btnPagar.Enabled = true;
+            btnCancelar.Enabled = true;
+            AcceptButton = btnPagar;
+            CancelButton = btnCancelar;
             Cursor = Cursors.Default;
         }
 
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (_procesando && e.CloseReason == CloseReason.UserClosing)
+            {
+                e.Cancel = true;
+                return;
+            }
+            base.OnFormClosing(e);
+        }
+
         private bool EsPagoConTarjeta => cboMetodo.SelectedIndex == 0;
+
+        private void ActualizarEtiquetasMonto()
+        {
+            var monto = numMontoPagar.Value;
+            btnPagar.Text = $"Pagar {monto:C2}";
+            var metodo = cboMetodo.SelectedItem?.ToString() ?? string.Empty;
+            lblInfoTransferencia.Text =
+                $"Realiza el pago por {monto:C2} mediante {metodo} y escribe el número de comprobante que te entregó tu banco.";
+        }
+
+        private void numMontoPagar_ValueChanged(object? sender, EventArgs e) => ActualizarEtiquetasMonto();
+
+        private void btnUsarAnticipo_Click(object? sender, EventArgs e)
+        {
+            if (_anticipoPendiente > 0m)
+                numMontoPagar.Value = Math.Clamp(_anticipoPendiente, numMontoPagar.Minimum, numMontoPagar.Maximum);
+        }
+
+        private void btnUsarSaldo_Click(object? sender, EventArgs e)
+        {
+            if (_saldoPendiente > 0m)
+                numMontoPagar.Value = Math.Clamp(_saldoPendiente, numMontoPagar.Minimum, numMontoPagar.Maximum);
+        }
 
         private void cboMetodo_SelectedIndexChanged(object? sender, EventArgs e)
         {
             lblError.Text = string.Empty;
             pnlTarjeta.Visible = EsPagoConTarjeta;
             pnlTransferencia.Visible = !EsPagoConTarjeta;
-
-            var metodo = cboMetodo.SelectedItem?.ToString() ?? string.Empty;
-            lblInfoTransferencia.Text =
-                $"Realiza el pago por {_montoAnticipo:C2} mediante {metodo} y escribe el número de comprobante que te entregó tu banco.";
+            ActualizarEtiquetasMonto();
         }
 
         private void btnCancelar_Click(object? sender, EventArgs e)
         {
+            if (_procesando) return;
             DialogResult = DialogResult.Cancel;
             Close();
         }
@@ -135,11 +183,19 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task PagarAsync()
         {
+            if (_procesando) return;
             lblError.Text = string.Empty;
 
-            if (_montoAnticipo <= 0)
+            if (_saldoPendiente <= 0)
             {
-                lblError.Text = "Esta reservación no tiene anticipo pendiente.";
+                lblError.Text = "Esta reservación ya se encuentra cancelada en su totalidad.";
+                return;
+            }
+
+            var monto = Math.Round(numMontoPagar.Value, 2);
+            if (monto <= 0 || monto > _saldoPendiente)
+            {
+                lblError.Text = $"El monto debe ser mayor que ₡0 y no puede exceder el saldo pendiente ({_saldoPendiente:C2}).";
                 return;
             }
 
@@ -150,18 +206,21 @@ namespace Hotel.Interfaz.Formularios
             {
                 ReservacionId = _reserva.Id,
                 UsuarioRegistroId = _sesion.Usuario?.Id > 0 ? _sesion.Usuario.Id : null,
-                Monto = _montoAnticipo,
+                Monto = monto,
                 MetodoPago = cboMetodo.SelectedItem?.ToString() ?? "Tarjeta de Crédito/Débito",
                 ReferenciaTransaccion = referencia,
                 EstadoPago = "Confirmado",
                 TipoComprobante = "Recibo",
-                Observaciones = "Pago de anticipo realizado por el cliente."
+                Observaciones = monto >= _saldoPendiente
+                    ? "Pago total realizado por el cliente."
+                    : "Abono / anticipo realizado por el cliente."
             };
 
             try
             {
-                MostrarCarga("Procesando pago del anticipo...");
+                MostrarCarga("Procesando pago...");
                 var resp = await _pagoCtrl.RegistrarPagoAsync(pago);
+                if (IsDisposed) return;
                 if (!resp.Success)
                 {
                     lblError.Text = string.IsNullOrWhiteSpace(resp.Error)
@@ -171,14 +230,25 @@ namespace Hotel.Interfaz.Formularios
                 }
 
                 NumeroComprobante = resp.Data?.NumeroComprobante;
+                decimal nuevoPagado = _reserva.TotalPagado + monto;
+                decimal nuevoSaldo = Math.Max(0m, _reserva.CostoTotal - nuevoPagado);
+                string estadoMsg = nuevoPagado >= _reserva.MontoAnticipoRequerido
+                    ? "Tu reservación quedó Confirmada."
+                    : $"Te faltan {(_reserva.MontoAnticipoRequerido - nuevoPagado):C2} para completar el anticipo y confirmar.";
+
                 MessageBox.Show(
-                    $"¡Pago realizado con éxito!\n\nComprobante: {NumeroComprobante}\nMonto: {_montoAnticipo:C2}\n\nTu reservación {_reserva.Codigo} quedó confirmada.",
-                    "Anticipo pagado",
+                    $"¡Pago realizado con éxito!\n\nComprobante: {NumeroComprobante}\nMonto pagado: {monto:C2}\nSaldo restante: {nuevoSaldo:C2}\n\n{estadoMsg}",
+                    "Pago registrado",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
 
+                _procesando = false;
                 DialogResult = DialogResult.OK;
                 Close();
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed) lblError.Text = $"Ocurrió un error al procesar el pago: {ex.Message}";
             }
             finally
             {

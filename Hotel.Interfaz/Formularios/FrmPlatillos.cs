@@ -21,9 +21,12 @@ namespace Hotel.Interfaz.Formularios
         private Dictionary<int, ETCliente> _clientesPorId = new();
 
         private int _platilloId;
+        private ETPlatillo? _platilloSeleccionado;
+        private int _categoriaId;
         private int _pedidoSeleccionadoId;
         private int _ultimosRecibidos = -1;
         private bool _cargando;
+        private bool _ocupado;
 
         public FrmPlatillos(
             RestauranteControlador restCtrl,
@@ -45,11 +48,19 @@ namespace Hotel.Interfaz.Formularios
             {
                 tabControl.SelectedTab = tabComandas;
                 tabComandas.Text = "Comandas de Cocina";
+                // El personal de cocina consulta el catálogo pero solo Admin administra menú/categorías
+                btnGuardar.Enabled = false;
+                btnActualizar.Enabled = false;
+                btnEliminar.Enabled = false;
+                btnGuardarCat.Enabled = false;
+                btnActualizarCat.Enabled = false;
+                btnEliminarCat.Enabled = false;
             }
         }
 
         private void MostrarCarga(string mensaje = "Procesando...")
         {
+            _ocupado = true;
             lblLoading.Text = mensaje;
             pnlLoading.Visible = true;
             pnlLoading.BringToFront();
@@ -58,14 +69,23 @@ namespace Hotel.Interfaz.Formularios
 
         private void OcultarCarga()
         {
+            _ocupado = false;
+            if (IsDisposed) return;
             pnlLoading.Visible = false;
             Cursor = Cursors.Default;
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            tmrAutoRefresco.Stop();
+            base.OnFormClosing(e);
         }
 
         private async void FrmPlatillos_Load(object? sender, EventArgs e)
         {
             await CargarTodoAsync(silencioso: false);
-            tmrAutoRefresco.Enabled = chkAutoRefresco.Checked;
+            if (!IsDisposed)
+                tmrAutoRefresco.Enabled = chkAutoRefresco.Checked;
         }
 
         private async void btnRefrescar_Click(object? sender, EventArgs e) => await CargarTodoAsync(silencioso: false);
@@ -73,6 +93,10 @@ namespace Hotel.Interfaz.Formularios
         private async void btnActualizar_Click(object? sender, EventArgs e) => await GuardarPlatilloAsync(false);
         private void btnLimpiar_Click(object? sender, EventArgs e) => LimpiarPlatillo();
         private async void btnEliminar_Click(object? sender, EventArgs e) => await EliminarPlatilloAsync();
+        private async void btnGuardarCat_Click(object? sender, EventArgs e) => await GuardarCategoriaAsync(true);
+        private async void btnActualizarCat_Click(object? sender, EventArgs e) => await GuardarCategoriaAsync(false);
+        private void btnLimpiarCat_Click(object? sender, EventArgs e) => LimpiarCategoria();
+        private async void btnEliminarCat_Click(object? sender, EventArgs e) => await EliminarCategoriaAsync();
         private async void btnEnCocina_Click(object? sender, EventArgs e) => await CambiarEstadoSeleccionadoAsync("En Cocina");
         private async void btnEnCamino_Click(object? sender, EventArgs e) => await CambiarEstadoSeleccionadoAsync("En Camino");
         private async void btnEntregado_Click(object? sender, EventArgs e) => await CambiarEstadoSeleccionadoAsync("Entregado");
@@ -88,7 +112,7 @@ namespace Hotel.Interfaz.Formularios
 
         private async void tmrAutoRefresco_Tick(object? sender, EventArgs e)
         {
-            if (_cargando || !Visible) return;
+            if (IsDisposed || _ocupado || _cargando || !Visible) return;
             await RefrescarSoloComandasAsync();
         }
 
@@ -96,6 +120,12 @@ namespace Hotel.Interfaz.Formularios
         {
             if (e.RowIndex >= 0 && e.RowIndex < _platillos.Count)
                 SeleccionarPlatillo(_platillos[e.RowIndex]);
+        }
+
+        private void dgvCategorias_CellClick(object? sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0 && e.RowIndex < _categorias.Count)
+                SeleccionarCategoria(_categorias[e.RowIndex]);
         }
 
         private void dgvPedidos_SelectionChanged(object? sender, EventArgs e)
@@ -145,9 +175,9 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
-        private async Task CargarTodoAsync(bool silencioso)
+        private async Task CargarTodoAsync(bool silencioso, bool forzar = false)
         {
-            if (_cargando) return;
+            if (_cargando && !forzar) return;
             _cargando = true;
             try
             {
@@ -159,6 +189,13 @@ namespace Hotel.Interfaz.Formularios
                 var tHab = _habCtrl.ListarAsync();
                 var tCli = _cliCtrl.ListarAsync();
                 await Task.WhenAll(tCat, tPla, tPed, tRes, tHab, tCli);
+                if (IsDisposed) return;
+
+                if (!silencioso && (!tPla.Result.Success || !tPed.Result.Success || !tCat.Result.Success))
+                {
+                    var err = !tPed.Result.Success ? tPed.Result.Error : (!tPla.Result.Success ? tPla.Result.Error : tCat.Result.Error);
+                    MessageBox.Show(string.IsNullOrWhiteSpace(err) ? "No se pudieron cargar todos los datos del restaurante." : err, "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
 
                 _categorias = tCat.Result.Data?.ToList() ?? new();
                 _platillos = tPla.Result.Data?.ToList() ?? new();
@@ -183,8 +220,22 @@ namespace Hotel.Interfaz.Formularios
                     p.Activo
                 }).ToList();
 
+                dgvCategorias.DataSource = _categorias.Select(c => new
+                {
+                    c.Id,
+                    c.Nombre,
+                    Descripción = string.IsNullOrWhiteSpace(c.Descripcion) ? "—" : c.Descripcion,
+                    Platillos = _platillos.Count(p => p.CategoriaId == c.Id),
+                    Activa = c.Activo ? "Sí" : "No"
+                }).ToList();
+
                 ActualizarContadoresYAviso(notificarNuevos: false);
                 AplicarFiltroComandas();
+            }
+            catch (Exception ex)
+            {
+                if (!silencioso && !IsDisposed)
+                    MessageBox.Show($"Error al cargar el restaurante: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -202,6 +253,7 @@ namespace Hotel.Interfaz.Formularios
                 var tPed = _restCtrl.ListarPedidosAsync();
                 var tRes = _resCtrl.ListarAsync();
                 await Task.WhenAll(tPed, tRes);
+                if (IsDisposed) return;
 
                 if (tPed.Result.Success && tPed.Result.Data != null)
                 {
@@ -212,6 +264,10 @@ namespace Hotel.Interfaz.Formularios
                     ActualizarContadoresYAviso(notificarNuevos: true);
                     AplicarFiltroComandas();
                 }
+            }
+            catch
+            {
+                // Auto-refresco silencioso
             }
             finally
             {
@@ -325,7 +381,7 @@ namespace Hotel.Interfaz.Formularios
                 Destino = ObtenerDestinoCorto(p),
                 Huesped = ObtenerNombreHuesped(p),
                 HoraDeseada = p.FechaHoraDeseada.ToString("HH:mm"),
-                Items = p.DetallePedidos.Sum(d => d.Cantidad),
+                Items = (p.DetallePedidos ?? Enumerable.Empty<ETDetallePedido>()).Sum(d => d.Cantidad),
                 Estado = p.EstadoPedido,
                 Total = p.Total.ToString("C2")
             }).ToList();
@@ -368,7 +424,7 @@ namespace Hotel.Interfaz.Formularios
             var huesped = ObtenerNombreHuesped(ped);
             var reservaCodigo = _reservasPorId.TryGetValue(ped.ReservacionId, out var res) ? res.Codigo : $"#{ped.ReservacionId}";
 
-            int prepEstimada = ped.DetallePedidos
+            int prepEstimada = (ped.DetallePedidos ?? Enumerable.Empty<ETDetallePedido>())
                 .Select(d => _platillos.FirstOrDefault(pl => pl.Id == d.PlatilloId)?.TiempoPreparacionMinutos ?? 15)
                 .DefaultIfEmpty(15)
                 .Max();
@@ -390,7 +446,7 @@ namespace Hotel.Interfaz.Formularios
                 lblDetInstrucciones.Text = "Sin instrucciones generales del huésped.";
             }
 
-            dgvDetallePedido.DataSource = ped.DetallePedidos.Select(d =>
+            dgvDetallePedido.DataSource = (ped.DetallePedidos ?? Enumerable.Empty<ETDetallePedido>()).Select(d =>
             {
                 var pl = _platillos.FirstOrDefault(x => x.Id == d.PlatilloId);
                 return new
@@ -434,6 +490,7 @@ namespace Hotel.Interfaz.Formularios
         private void SeleccionarPlatillo(ETPlatillo p)
         {
             _platilloId = p.Id;
+            _platilloSeleccionado = p;
             cboCategoria.SelectedValue = p.CategoriaId;
             txtNombre.Text = p.Nombre;
             txtDescripcion.Text = p.Descripcion ?? string.Empty;
@@ -446,6 +503,7 @@ namespace Hotel.Interfaz.Formularios
         private void LimpiarPlatillo()
         {
             _platilloId = 0;
+            _platilloSeleccionado = null;
             txtNombre.Clear();
             txtDescripcion.Clear();
             numPrecio.Value = 15;
@@ -456,22 +514,28 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task GuardarPlatilloAsync(bool esNuevo)
         {
-            if (string.IsNullOrWhiteSpace(txtNombre.Text) || cboCategoria.SelectedValue == null)
+            if (_ocupado || _sesion.EsCocina) return;
+            if (string.IsNullOrWhiteSpace(txtNombre.Text) || cboCategoria.SelectedValue is not int categoriaId || categoriaId <= 0)
             {
-                MessageBox.Show("Indica nombre y categoría del platillo.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Indica nombre y categoría válida del platillo.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            if (!esNuevo && _platilloId <= 0) return;
+            if (!esNuevo && _platilloId <= 0)
+            {
+                MessageBox.Show("Selecciona un platillo de la tabla para actualizar.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
             var dto = new ETPlatillo
             {
                 Id = esNuevo ? 0 : _platilloId,
-                CategoriaId = (int)cboCategoria.SelectedValue,
+                CategoriaId = categoriaId,
                 Nombre = txtNombre.Text.Trim(),
-                Descripcion = txtDescripcion.Text.Trim(),
+                Descripcion = string.IsNullOrWhiteSpace(txtDescripcion.Text) ? null : txtDescripcion.Text.Trim(),
                 Precio = numPrecio.Value,
                 TiempoPreparacionMinutos = (int)numTiempo.Value,
                 Disponible = chkDisponible.Checked,
+                ImagenUrl = esNuevo ? null : _platilloSeleccionado?.ImagenUrl,
                 Activo = chkActivo.Checked
             };
 
@@ -479,13 +543,19 @@ namespace Hotel.Interfaz.Formularios
             {
                 MostrarCarga(esNuevo ? "Guardando platillo..." : "Actualizando platillo...");
                 var resp = esNuevo ? await _restCtrl.InsertarPlatilloAsync(dto) : await _restCtrl.ModificarPlatilloAsync(dto);
+                if (IsDisposed) return;
                 if (!resp.Success)
                 {
                     MessageBox.Show(resp.Error, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
                 LimpiarPlatillo();
-                await CargarTodoAsync(silencioso: false);
+                await CargarTodoAsync(silencioso: false, forzar: true);
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Error al guardar el platillo: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -495,20 +565,150 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task EliminarPlatilloAsync()
         {
-            if (_platilloId <= 0) return;
+            if (_ocupado || _sesion.EsCocina) return;
+            if (_platilloId <= 0)
+            {
+                MessageBox.Show("Selecciona un platillo de la tabla.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            bool usadoEnPedidos = _pedidos.Any(p => (p.DetallePedidos ?? Enumerable.Empty<ETDetallePedido>()).Any(d => d.PlatilloId == _platilloId));
+            if (usadoEnPedidos)
+            {
+                MessageBox.Show("No se puede eliminar este platillo porque ya forma parte de pedidos registrados. Puedes desactivarlo o marcarlo como no disponible.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             if (MessageBox.Show("¿Eliminar este platillo?", "Confirmar", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
             try
             {
                 MostrarCarga("Eliminando platillo...");
                 var resp = await _restCtrl.EliminarPlatilloAsync(_platilloId);
+                if (IsDisposed) return;
                 if (!resp.Success)
                 {
                     MessageBox.Show(resp.Error, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
                 LimpiarPlatillo();
-                await CargarTodoAsync(silencioso: false);
+                await CargarTodoAsync(silencioso: false, forzar: true);
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Error al eliminar el platillo: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                OcultarCarga();
+            }
+        }
+
+        private void SeleccionarCategoria(ETCategoriasPlatillo c)
+        {
+            _categoriaId = c.Id;
+            txtCatNombre.Text = c.Nombre;
+            txtCatDesc.Text = c.Descripcion ?? string.Empty;
+            chkCatActivo.Checked = c.Activo;
+        }
+
+        private void LimpiarCategoria()
+        {
+            _categoriaId = 0;
+            txtCatNombre.Clear();
+            txtCatDesc.Clear();
+            chkCatActivo.Checked = true;
+        }
+
+        private async Task GuardarCategoriaAsync(bool esNuevo)
+        {
+            if (_ocupado || _sesion.EsCocina) return;
+            var nombre = txtCatNombre.Text.Trim();
+            if (string.IsNullOrWhiteSpace(nombre))
+            {
+                MessageBox.Show("Indica el nombre de la categoría.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            if (!esNuevo && _categoriaId <= 0)
+            {
+                MessageBox.Show("Selecciona una categoría de la tabla para actualizar.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (_categorias.Any(c => (esNuevo || c.Id != _categoriaId) && string.Equals(c.Nombre, nombre, StringComparison.OrdinalIgnoreCase)))
+            {
+                MessageBox.Show($"Ya existe una categoría llamada '{nombre}'.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var dto = new ETCategoriasPlatillo
+            {
+                Id = esNuevo ? 0 : _categoriaId,
+                Nombre = nombre,
+                Descripcion = string.IsNullOrWhiteSpace(txtCatDesc.Text) ? null : txtCatDesc.Text.Trim(),
+                Activo = chkCatActivo.Checked
+            };
+
+            try
+            {
+                MostrarCarga(esNuevo ? "Guardando categoría..." : "Actualizando categoría...");
+                var resp = esNuevo ? await _restCtrl.InsertarCategoriaAsync(dto) : await _restCtrl.ModificarCategoriaAsync(dto);
+                if (IsDisposed) return;
+                if (!resp.Success)
+                {
+                    MessageBox.Show(resp.Error, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+                LimpiarCategoria();
+                await CargarTodoAsync(silencioso: false, forzar: true);
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Error al guardar la categoría: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                OcultarCarga();
+            }
+        }
+
+        private async Task EliminarCategoriaAsync()
+        {
+            if (_ocupado || _sesion.EsCocina) return;
+            if (_categoriaId <= 0)
+            {
+                MessageBox.Show("Selecciona una categoría de la tabla.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            int cantidadPlatillos = _platillos.Count(p => p.CategoriaId == _categoriaId);
+            if (cantidadPlatillos > 0)
+            {
+                MessageBox.Show($"No se puede eliminar esta categoría porque tiene {cantidadPlatillos} platillo(s) asociado(s). Puedes desactivarla desmarcando 'Activa'.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (MessageBox.Show("¿Eliminar esta categoría de platillos?", "Confirmar", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+
+            try
+            {
+                MostrarCarga("Eliminando categoría...");
+                var resp = await _restCtrl.EliminarCategoriaAsync(_categoriaId);
+                if (IsDisposed) return;
+                if (!resp.Success)
+                {
+                    MessageBox.Show(resp.Error, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+                LimpiarCategoria();
+                await CargarTodoAsync(silencioso: false, forzar: true);
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Error al eliminar la categoría: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -518,7 +718,8 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task CambiarEstadoSeleccionadoAsync(string nuevoEstado)
         {
-            if (dgvPedidos.CurrentRow == null || dgvPedidos.CurrentRow.Index >= _pedidosFiltrados.Count)
+            if (_ocupado) return;
+            if (dgvPedidos.CurrentRow == null || dgvPedidos.CurrentRow.Index < 0 || dgvPedidos.CurrentRow.Index >= _pedidosFiltrados.Count)
             {
                 MessageBox.Show("Selecciona un pedido de la tabla.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
@@ -535,12 +736,18 @@ namespace Hotel.Interfaz.Formularios
             {
                 MostrarCarga($"Actualizando comanda a '{nuevoEstado}'...");
                 var resp = await _restCtrl.CambiarEstadoPedidoAsync(ped.Id, nuevoEstado);
+                if (IsDisposed) return;
                 if (!resp.Success)
                 {
                     MessageBox.Show(resp.Error, "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
-                await CargarTodoAsync(silencioso: false);
+                await CargarTodoAsync(silencioso: false, forzar: true);
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Error al actualizar estado del pedido: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {

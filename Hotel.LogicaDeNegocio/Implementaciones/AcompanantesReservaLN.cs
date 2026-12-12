@@ -1,8 +1,8 @@
 using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Threading.Tasks;
 using Hotel.Dominio.Entidades;
 using Hotel.Dominio.EntidadesTipadas;
@@ -44,8 +44,14 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<bool> resultado = new Result<bool>();
             try
             {
-                var entidad = _mapper.Map<AcompanantesReserva>(obDatos);
-                var resp = await _unidadDeTrabajo.TAcompanantesReserva.EliminarAsync(entidad);
+                if (obDatos.Id <= 0)
+                    return Result<bool>.Fail("Debe indicar un identificador de acompañante válido.");
+
+                var existente = await _unidadDeTrabajo.TAcompanantesReserva.ObtenerEntidadAsync(a => a.Id == obDatos.Id);
+                if (existente.Data == null)
+                    return Result<bool>.Fail("El acompañante no existe.");
+
+                var resp = await _unidadDeTrabajo.TAcompanantesReserva.EliminarAsync(existente.Data);
                 if (!resp.Success) return Result<bool>.Fail(resp.Error);
                 resultado.Data = resp.Data;
             }
@@ -63,6 +69,43 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<ETAcompanantesReserva> resultado = new Result<ETAcompanantesReserva>();
             try
             {
+                if (obDatos.ReservacionId <= 0)
+                    return Result<ETAcompanantesReserva>.Fail("Debe indicar una reservación válida.");
+
+                if (string.IsNullOrWhiteSpace(obDatos.TipoDocumento) ||
+                    string.IsNullOrWhiteSpace(obDatos.NumeroDocumento) ||
+                    string.IsNullOrWhiteSpace(obDatos.Nombres) ||
+                    string.IsNullOrWhiteSpace(obDatos.Apellidos))
+                {
+                    return Result<ETAcompanantesReserva>.Fail("Tipo de documento, número de documento, nombres y apellidos son obligatorios.");
+                }
+
+                obDatos.TipoDocumento = obDatos.TipoDocumento.Trim();
+                obDatos.NumeroDocumento = obDatos.NumeroDocumento.Trim();
+                obDatos.Nombres = obDatos.Nombres.Trim();
+                obDatos.Apellidos = obDatos.Apellidos.Trim();
+
+                if (obDatos.TipoDocumento.Length > 20 || obDatos.NumeroDocumento.Length > 30 ||
+                    obDatos.Nombres.Length > 100 || obDatos.Apellidos.Length > 100)
+                {
+                    return Result<ETAcompanantesReserva>.Fail("Uno o más campos del acompañante exceden la longitud máxima permitida.");
+                }
+
+                var resResp = await _unidadDeTrabajo.TReservacione.ObtenerEntidadAsync(r => r.Id == obDatos.ReservacionId);
+                if (resResp.Data == null)
+                    return Result<ETAcompanantesReserva>.Fail("La reservación asociada no existe.");
+
+                if (string.Equals(resResp.Data.Estado, "Cancelada", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(resResp.Data.Estado, "Completada", StringComparison.OrdinalIgnoreCase))
+                {
+                    return Result<ETAcompanantesReserva>.Fail($"No se pueden agregar acompañantes a una reservación en estado '{resResp.Data.Estado}'.");
+                }
+
+                bool docDup = await _unidadDeTrabajo.TAcompanantesReserva.Consultar()
+                    .AnyAsync(a => a.ReservacionId == obDatos.ReservacionId && a.NumeroDocumento == obDatos.NumeroDocumento);
+                if (docDup)
+                    return Result<ETAcompanantesReserva>.Fail($"Ya existe un acompañante con documento '{obDatos.NumeroDocumento}' en esta reservación.");
+
                 var entidad = _mapper.Map<AcompanantesReserva>(obDatos);
                 var resp = await _unidadDeTrabajo.TAcompanantesReserva.InsertarAsync(entidad);
                 if (!resp.Success) return Result<ETAcompanantesReserva>.Fail(resp.Error);
@@ -100,6 +143,38 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<ETAcompanantesReserva> resultado = new Result<ETAcompanantesReserva>();
             try
             {
+                if (obDatos.Id <= 0)
+                    return Result<ETAcompanantesReserva>.Fail("Debe indicar un identificador de acompañante válido.");
+
+                var existente = await _unidadDeTrabajo.TAcompanantesReserva.ObtenerEntidadAsync(a => a.Id == obDatos.Id);
+                if (existente.Data == null)
+                    return Result<ETAcompanantesReserva>.Fail("El acompañante que intenta modificar no existe.");
+
+                if (string.IsNullOrWhiteSpace(obDatos.TipoDocumento) ||
+                    string.IsNullOrWhiteSpace(obDatos.NumeroDocumento) ||
+                    string.IsNullOrWhiteSpace(obDatos.Nombres) ||
+                    string.IsNullOrWhiteSpace(obDatos.Apellidos))
+                {
+                    return Result<ETAcompanantesReserva>.Fail("Tipo de documento, número de documento, nombres y apellidos son obligatorios.");
+                }
+
+                obDatos.TipoDocumento = obDatos.TipoDocumento.Trim();
+                obDatos.NumeroDocumento = obDatos.NumeroDocumento.Trim();
+                obDatos.Nombres = obDatos.Nombres.Trim();
+                obDatos.Apellidos = obDatos.Apellidos.Trim();
+
+                if (obDatos.TipoDocumento.Length > 20 || obDatos.NumeroDocumento.Length > 30 ||
+                    obDatos.Nombres.Length > 100 || obDatos.Apellidos.Length > 100)
+                {
+                    return Result<ETAcompanantesReserva>.Fail("Uno o más campos del acompañante exceden la longitud máxima permitida.");
+                }
+
+                bool docDup = await _unidadDeTrabajo.TAcompanantesReserva.Consultar()
+                    .AnyAsync(a => a.Id != obDatos.Id && a.ReservacionId == obDatos.ReservacionId && a.NumeroDocumento == obDatos.NumeroDocumento);
+                if (docDup)
+                    return Result<ETAcompanantesReserva>.Fail($"Ya existe otro acompañante con documento '{obDatos.NumeroDocumento}' en esta reservación.");
+
+                _unidadDeTrabajo.DiscardChanges();
                 var entidad = _mapper.Map<AcompanantesReserva>(obDatos);
                 var resp = await _unidadDeTrabajo.TAcompanantesReserva.ModificarAsync(entidad);
                 if (!resp.Success) return Result<ETAcompanantesReserva>.Fail(resp.Error);

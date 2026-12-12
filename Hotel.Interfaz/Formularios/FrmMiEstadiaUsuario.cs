@@ -10,6 +10,7 @@ namespace Hotel.Interfaz.Formularios
         private readonly ReservacionControlador _resCtrl;
         private readonly RestauranteControlador _restCtrl;
         private readonly SesionActual _sesion;
+        private bool _cargando;
 
         public Action<string>? NavegarA { get; set; }
 
@@ -27,6 +28,7 @@ namespace Hotel.Interfaz.Formularios
 
         private void MostrarCarga(string mensaje = "Procesando...")
         {
+            _cargando = true;
             lblLoading.Text = mensaje;
             pnlLoading.Visible = true;
             pnlLoading.BringToFront();
@@ -35,6 +37,8 @@ namespace Hotel.Interfaz.Formularios
 
         private void OcultarCarga()
         {
+            _cargando = false;
+            if (IsDisposed) return;
             pnlLoading.Visible = false;
             Cursor = Cursors.Default;
         }
@@ -46,19 +50,42 @@ namespace Hotel.Interfaz.Formularios
 
         private async Task CargarMiEstadiaAsync()
         {
+            if (_cargando) return;
             try
             {
                 MostrarCarga("Cargando tu estadía y pedidos...");
 
                 var resResp = await _resCtrl.ListarAsync();
                 var pedResp = await _restCtrl.ListarPedidosAsync();
+                if (IsDisposed) return;
+
+                if (!resResp.Success || !pedResp.Success)
+                {
+                    var msg = !resResp.Success ? resResp.Error : pedResp.Error;
+                    MessageBox.Show(
+                        string.IsNullOrWhiteSpace(msg) ? "No se pudo consultar la información de tu estadía." : msg,
+                        "Aviso",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                }
 
                 var todasReservas = resResp.Data?.ToList() ?? new();
                 var clienteId = _sesion.Cliente?.Id ?? _sesion.Usuario?.ClienteId ?? 0;
 
-                var misReservas = clienteId > 0
-                    ? todasReservas.Where(r => r.ClienteId == clienteId).OrderByDescending(r => r.FechaInicio).ToList()
-                    : todasReservas.OrderByDescending(r => r.FechaInicio).ToList();
+                // Un huésped jamás debe ver reservaciones ajenas aunque clienteId == 0
+                List<ETReservacione> misReservas;
+                if (clienteId > 0)
+                {
+                    misReservas = todasReservas.Where(r => r.ClienteId == clienteId).OrderByDescending(r => r.FechaInicio).ToList();
+                }
+                else if (_sesion.PuedeGestionarTodasReservaciones)
+                {
+                    misReservas = todasReservas.OrderByDescending(r => r.FechaInicio).ToList();
+                }
+                else
+                {
+                    misReservas = new List<ETReservacione>();
+                }
 
                 var activa = misReservas.FirstOrDefault(r => r.Estado != "Cancelada" && r.Estado != "Completada")
                     ?? misReservas.FirstOrDefault();
@@ -89,7 +116,7 @@ namespace Hotel.Interfaz.Formularios
 
                 var idsReservas = misReservas.Select(r => r.Id).ToHashSet();
                 dgvMisPedidos.DataSource = (pedResp.Data ?? Enumerable.Empty<ETPedidosRestaurante>())
-                    .Where(p => idsReservas.Count == 0 || idsReservas.Contains(p.ReservacionId))
+                    .Where(p => idsReservas.Contains(p.ReservacionId))
                     .OrderByDescending(p => p.FechaPedido)
                     .Select(p => new
                     {
@@ -100,6 +127,11 @@ namespace Hotel.Interfaz.Formularios
                         Total = p.Total.ToString("C2")
                     })
                     .ToList();
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"No se pudo cargar tu estadía: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {

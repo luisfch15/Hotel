@@ -1,4 +1,5 @@
 using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -38,13 +39,41 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        private static string? ValidarDatosCategoria(ETCategoriasPlatillo obDatos)
+        {
+            if (string.IsNullOrWhiteSpace(obDatos.Nombre))
+                return "El nombre de la categoría es obligatorio.";
+
+            obDatos.Nombre = obDatos.Nombre.Trim();
+            obDatos.Descripcion = string.IsNullOrWhiteSpace(obDatos.Descripcion) ? null : obDatos.Descripcion.Trim();
+
+            if (obDatos.Nombre.Length > 60)
+                return "El nombre de la categoría no puede exceder 60 caracteres.";
+
+            if (obDatos.Descripcion != null && obDatos.Descripcion.Length > 250)
+                return "La descripción de la categoría no puede exceder 250 caracteres.";
+
+            return null;
+        }
+
         public async Task<Result<bool>> EliminarAsync(ETCategoriasPlatillo obDatos)
         {
             Result<bool> resultado = new Result<bool>();
             try
             {
-                var entidad = _mapper.Map<CategoriasPlatillo>(obDatos);
-                var resp = await _unidadDeTrabajo.TCategoriasPlatillo.EliminarAsync(entidad);
+                if (obDatos.Id <= 0)
+                    return Result<bool>.Fail("Debe indicar un identificador de categoría válido.");
+
+                var existente = await _unidadDeTrabajo.TCategoriasPlatillo.ObtenerEntidadAsync(c => c.Id == obDatos.Id);
+                if (existente.Data == null)
+                    return Result<bool>.Fail("La categoría de platillo no existe.");
+
+                bool tienePlatillos = await _unidadDeTrabajo.TPlatillo.Consultar()
+                    .AnyAsync(p => p.CategoriaId == obDatos.Id);
+                if (tienePlatillos)
+                    return Result<bool>.Fail("No se puede eliminar esta categoría porque tiene platillos asociados. Puedes desactivarla.");
+
+                var resp = await _unidadDeTrabajo.TCategoriasPlatillo.EliminarAsync(existente.Data);
                 if (!resp.Success) return Result<bool>.Fail(resp.Error);
                 resultado.Data = resp.Data;
             }
@@ -62,6 +91,15 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<ETCategoriasPlatillo> resultado = new Result<ETCategoriasPlatillo>();
             try
             {
+                var errorVal = ValidarDatosCategoria(obDatos);
+                if (errorVal != null)
+                    return Result<ETCategoriasPlatillo>.Fail(errorVal);
+
+                bool dup = await _unidadDeTrabajo.TCategoriasPlatillo.Consultar()
+                    .AnyAsync(c => c.Nombre == obDatos.Nombre);
+                if (dup)
+                    return Result<ETCategoriasPlatillo>.Fail($"Ya existe una categoría llamada '{obDatos.Nombre}'.");
+
                 var entidad = _mapper.Map<CategoriasPlatillo>(obDatos);
                 var resp = await _unidadDeTrabajo.TCategoriasPlatillo.InsertarAsync(entidad);
                 if (!resp.Success) return Result<ETCategoriasPlatillo>.Fail(resp.Error);
@@ -99,6 +137,23 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<ETCategoriasPlatillo> resultado = new Result<ETCategoriasPlatillo>();
             try
             {
+                if (obDatos.Id <= 0)
+                    return Result<ETCategoriasPlatillo>.Fail("Debe indicar un identificador de categoría válido.");
+
+                var errorVal = ValidarDatosCategoria(obDatos);
+                if (errorVal != null)
+                    return Result<ETCategoriasPlatillo>.Fail(errorVal);
+
+                var existente = await _unidadDeTrabajo.TCategoriasPlatillo.ObtenerEntidadAsync(c => c.Id == obDatos.Id);
+                if (existente.Data == null)
+                    return Result<ETCategoriasPlatillo>.Fail("La categoría que intenta modificar no existe.");
+
+                bool dup = await _unidadDeTrabajo.TCategoriasPlatillo.Consultar()
+                    .AnyAsync(c => c.Id != obDatos.Id && c.Nombre == obDatos.Nombre);
+                if (dup)
+                    return Result<ETCategoriasPlatillo>.Fail($"Ya existe otra categoría llamada '{obDatos.Nombre}'.");
+
+                _unidadDeTrabajo.DiscardChanges();
                 var entidad = _mapper.Map<CategoriasPlatillo>(obDatos);
                 var resp = await _unidadDeTrabajo.TCategoriasPlatillo.ModificarAsync(entidad);
                 if (!resp.Success) return Result<ETCategoriasPlatillo>.Fail(resp.Error);

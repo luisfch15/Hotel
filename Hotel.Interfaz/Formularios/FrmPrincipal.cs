@@ -132,31 +132,41 @@ namespace Hotel.Interfaz.Formularios
             pnlLoading.Visible = true;
             pnlLoading.BringToFront();
 
-            if (_formActual != null)
+            try
             {
-                pnlContenido.Controls.Remove(_formActual);
-                _formActual.Close();
-                _formActual.Dispose();
-                _formActual = null;
+                if (_formActual != null)
+                {
+                    pnlContenido.Controls.Remove(_formActual);
+                    _formActual.Close();
+                    _formActual.Dispose();
+                    _formActual = null;
+                }
+
+                var form = _services.GetRequiredService<TForm>();
+                form.TopLevel = false;
+                form.FormBorderStyle = FormBorderStyle.None;
+                form.Dock = DockStyle.Fill;
+
+                if (form is FrmDashboardAdmin dash)
+                    dash.NavegarA = NavegarDesdeDashboard;
+                else if (form is FrmMiEstadiaUsuario est)
+                    est.NavegarA = NavegarDesdeDashboard;
+                else if (form is FrmMiPerfil perfil)
+                    perfil.OnPerfilActualizado = () => lblUsuario.Text = _sesion.NombreCompleto;
+
+                _formActual = form;
+                pnlContenido.Controls.Add(form);
+                form.Show();
+                form.BringToFront();
             }
-
-            var form = _services.GetRequiredService<TForm>();
-            form.TopLevel = false;
-            form.FormBorderStyle = FormBorderStyle.None;
-            form.Dock = DockStyle.Fill;
-
-            if (form is FrmDashboardAdmin dash)
-                dash.NavegarA = NavegarDesdeDashboard;
-            else if (form is FrmMiEstadiaUsuario est)
-                est.NavegarA = NavegarDesdeDashboard;
-            else if (form is FrmMiPerfil perfil)
-                perfil.OnPerfilActualizado = () => lblUsuario.Text = _sesion.NombreCompleto;
-
-            _formActual = form;
-            pnlContenido.Controls.Add(form);
-            pnlLoading.Visible = false;
-            form.Show();
-            form.BringToFront();
+            catch (Exception ex)
+            {
+                MessageBox.Show($"No se pudo abrir '{titulo}': {ex.Message}", "Error de navegación", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                pnlLoading.Visible = false;
+            }
         }
 
         private void NavegarDesdeDashboard(string destino)
@@ -214,6 +224,7 @@ namespace Hotel.Interfaz.Formularios
 
         private void toolTipSidebar_Popup(object? sender, PopupEventArgs e)
         {
+            if (e.AssociatedControl == null) return;
             var texto = toolTipSidebar.GetToolTip(e.AssociatedControl);
             if (string.IsNullOrEmpty(texto)) return;
 
@@ -267,6 +278,9 @@ namespace Hotel.Interfaz.Formularios
 
         private void btnCerrarSesion_Click(object? sender, EventArgs e)
         {
+            if (MessageBox.Show("¿Seguro que deseas cerrar tu sesión actual?", "Cerrar Sesión", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+
             SolicitoCerrarSesion = true;
             _sesion.Cerrar();
             Close();

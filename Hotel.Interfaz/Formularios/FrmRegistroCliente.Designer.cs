@@ -160,6 +160,7 @@ namespace Hotel.Interfaz.Formularios
             txtNumDoc.BorderStyle = BorderStyle.FixedSingle;
             txtNumDoc.Font = new Font("Segoe UI", 9.5F);
             txtNumDoc.Location = new Point(254, 116);
+            txtNumDoc.MaxLength = 30;
             txtNumDoc.Name = "txtNumDoc";
             txtNumDoc.Size = new Size(212, 24);
             txtNumDoc.TabIndex = 4;
@@ -176,6 +177,7 @@ namespace Hotel.Interfaz.Formularios
             txtNombres.BorderStyle = BorderStyle.FixedSingle;
             txtNombres.Font = new Font("Segoe UI", 9.5F);
             txtNombres.Location = new Point(24, 168);
+            txtNombres.MaxLength = 100;
             txtNombres.Name = "txtNombres";
             txtNombres.Size = new Size(210, 24);
             txtNombres.TabIndex = 5;
@@ -190,6 +192,7 @@ namespace Hotel.Interfaz.Formularios
             txtApellidos.BorderStyle = BorderStyle.FixedSingle;
             txtApellidos.Font = new Font("Segoe UI", 9.5F);
             txtApellidos.Location = new Point(254, 168);
+            txtApellidos.MaxLength = 100;
             txtApellidos.Name = "txtApellidos";
             txtApellidos.Size = new Size(212, 24);
             txtApellidos.TabIndex = 6;
@@ -206,6 +209,7 @@ namespace Hotel.Interfaz.Formularios
             txtNacionalidad.BorderStyle = BorderStyle.FixedSingle;
             txtNacionalidad.Font = new Font("Segoe UI", 9.5F);
             txtNacionalidad.Location = new Point(24, 220);
+            txtNacionalidad.MaxLength = 60;
             txtNacionalidad.Name = "txtNacionalidad";
             txtNacionalidad.PlaceholderText = "Ej. Costarricense";
             txtNacionalidad.Size = new Size(210, 24);
@@ -237,6 +241,7 @@ namespace Hotel.Interfaz.Formularios
             txtEmail.BorderStyle = BorderStyle.FixedSingle;
             txtEmail.Font = new Font("Segoe UI", 9.5F);
             txtEmail.Location = new Point(24, 272);
+            txtEmail.MaxLength = 150;
             txtEmail.Name = "txtEmail";
             txtEmail.PlaceholderText = "correo@ejemplo.com";
             txtEmail.Size = new Size(210, 24);
@@ -252,6 +257,7 @@ namespace Hotel.Interfaz.Formularios
             txtTelefono.BorderStyle = BorderStyle.FixedSingle;
             txtTelefono.Font = new Font("Segoe UI", 9.5F);
             txtTelefono.Location = new Point(254, 272);
+            txtTelefono.MaxLength = 30;
             txtTelefono.Name = "txtTelefono";
             txtTelefono.Size = new Size(212, 24);
             txtTelefono.TabIndex = 10;
@@ -268,6 +274,7 @@ namespace Hotel.Interfaz.Formularios
             txtDireccion.BorderStyle = BorderStyle.FixedSingle;
             txtDireccion.Font = new Font("Segoe UI", 9.5F);
             txtDireccion.Location = new Point(24, 324);
+            txtDireccion.MaxLength = 250;
             txtDireccion.Name = "txtDireccion";
             txtDireccion.Size = new Size(442, 24);
             txtDireccion.TabIndex = 11;
@@ -296,6 +303,7 @@ namespace Hotel.Interfaz.Formularios
             txtUsuario.BorderStyle = BorderStyle.FixedSingle;
             txtUsuario.Font = new Font("Segoe UI", 9.5F);
             txtUsuario.Location = new Point(24, 410);
+            txtUsuario.MaxLength = 50;
             txtUsuario.Name = "txtUsuario";
             txtUsuario.Size = new Size(140, 24);
             txtUsuario.TabIndex = 12;
@@ -310,6 +318,7 @@ namespace Hotel.Interfaz.Formularios
             txtPassword.BorderStyle = BorderStyle.FixedSingle;
             txtPassword.Font = new Font("Segoe UI", 9.5F);
             txtPassword.Location = new Point(176, 410);
+            txtPassword.MaxLength = 100;
             txtPassword.Name = "txtPassword";
             txtPassword.Size = new Size(140, 24);
             txtPassword.TabIndex = 13;
@@ -325,6 +334,7 @@ namespace Hotel.Interfaz.Formularios
             txtConfirmar.BorderStyle = BorderStyle.FixedSingle;
             txtConfirmar.Font = new Font("Segoe UI", 9.5F);
             txtConfirmar.Location = new Point(328, 410);
+            txtConfirmar.MaxLength = 100;
             txtConfirmar.Name = "txtConfirmar";
             txtConfirmar.Size = new Size(138, 24);
             txtConfirmar.TabIndex = 14;

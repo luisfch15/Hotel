@@ -43,8 +43,18 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<bool> resultado = new Result<bool>();
             try
             {
-                var entidad = _mapper.Map<DetalleFactura>(obDatos);
-                var resp = await _unidadDeTrabajo.TDetalleFactura.EliminarAsync(entidad);
+                if (obDatos.Id <= 0)
+                    return Result<bool>.Fail("Debe indicar un identificador de detalle de factura válido.");
+
+                var existente = await _unidadDeTrabajo.TDetalleFactura.ObtenerEntidadAsync(d => d.Id == obDatos.Id);
+                if (existente.Data == null)
+                    return Result<bool>.Fail("El detalle de factura no existe.");
+
+                var facResp = await _unidadDeTrabajo.TFactura.ObtenerEntidadAsync(f => f.Id == existente.Data.FacturaId);
+                if (facResp.Data != null && string.Equals(facResp.Data.EstadoFactura, "Pagada", StringComparison.OrdinalIgnoreCase))
+                    return Result<bool>.Fail("No se pueden eliminar líneas de una factura ya pagada.");
+
+                var resp = await _unidadDeTrabajo.TDetalleFactura.EliminarAsync(existente.Data);
                 if (!resp.Success) return Result<bool>.Fail(resp.Error);
                 resultado.Data = resp.Data;
             }
@@ -62,6 +72,29 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<ETDetalleFactura> resultado = new Result<ETDetalleFactura>();
             try
             {
+                if (obDatos.FacturaId <= 0)
+                    return Result<ETDetalleFactura>.Fail("Debe indicar una factura válida.");
+
+                if (string.IsNullOrWhiteSpace(obDatos.CategoriaServicio) || string.IsNullOrWhiteSpace(obDatos.Descripcion))
+                    return Result<ETDetalleFactura>.Fail("Debe indicar categoría y descripción del servicio.");
+
+                obDatos.CategoriaServicio = obDatos.CategoriaServicio.Trim();
+                obDatos.Descripcion = obDatos.Descripcion.Trim();
+
+                if (obDatos.CategoriaServicio.Length > 40 || obDatos.Descripcion.Length > 250)
+                    return Result<ETDetalleFactura>.Fail("La categoría (máx. 40) o descripción (máx. 250) exceden el tamaño permitido.");
+
+                if (obDatos.Cantidad <= 0 || obDatos.PrecioUnitario < 0)
+                    return Result<ETDetalleFactura>.Fail("La cantidad debe ser mayor a cero y el precio no puede ser negativo.");
+
+                var facResp = await _unidadDeTrabajo.TFactura.ObtenerEntidadAsync(f => f.Id == obDatos.FacturaId);
+                if (facResp.Data == null)
+                    return Result<ETDetalleFactura>.Fail("La factura asociada no existe.");
+
+                if (string.Equals(facResp.Data.EstadoFactura, "Pagada", StringComparison.OrdinalIgnoreCase))
+                    return Result<ETDetalleFactura>.Fail("No se pueden agregar líneas a una factura ya pagada.");
+
+                obDatos.Subtotal = obDatos.Cantidad * obDatos.PrecioUnitario;
                 var entidad = _mapper.Map<DetalleFactura>(obDatos);
                 var resp = await _unidadDeTrabajo.TDetalleFactura.InsertarAsync(entidad);
                 if (!resp.Success) return Result<ETDetalleFactura>.Fail(resp.Error);
@@ -99,6 +132,28 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             Result<ETDetalleFactura> resultado = new Result<ETDetalleFactura>();
             try
             {
+                if (obDatos.Id <= 0)
+                    return Result<ETDetalleFactura>.Fail("Debe indicar un identificador de detalle de factura válido.");
+
+                var existente = await _unidadDeTrabajo.TDetalleFactura.ObtenerEntidadAsync(d => d.Id == obDatos.Id);
+                if (existente.Data == null)
+                    return Result<ETDetalleFactura>.Fail("El detalle de factura que intenta modificar no existe.");
+
+                var facResp = await _unidadDeTrabajo.TFactura.ObtenerEntidadAsync(f => f.Id == existente.Data.FacturaId);
+                if (facResp.Data != null && string.Equals(facResp.Data.EstadoFactura, "Pagada", StringComparison.OrdinalIgnoreCase))
+                    return Result<ETDetalleFactura>.Fail("No se pueden modificar líneas de una factura ya pagada.");
+
+                if (string.IsNullOrWhiteSpace(obDatos.CategoriaServicio) || string.IsNullOrWhiteSpace(obDatos.Descripcion))
+                    return Result<ETDetalleFactura>.Fail("Debe indicar categoría y descripción del servicio.");
+
+                if (obDatos.Cantidad <= 0 || obDatos.PrecioUnitario < 0)
+                    return Result<ETDetalleFactura>.Fail("La cantidad debe ser mayor a cero y el precio no puede ser negativo.");
+
+                obDatos.CategoriaServicio = obDatos.CategoriaServicio.Trim();
+                obDatos.Descripcion = obDatos.Descripcion.Trim();
+                obDatos.Subtotal = obDatos.Cantidad * obDatos.PrecioUnitario;
+
+                _unidadDeTrabajo.DiscardChanges();
                 var entidad = _mapper.Map<DetalleFactura>(obDatos);
                 var resp = await _unidadDeTrabajo.TDetalleFactura.ModificarAsync(entidad);
                 if (!resp.Success) return Result<ETDetalleFactura>.Fail(resp.Error);

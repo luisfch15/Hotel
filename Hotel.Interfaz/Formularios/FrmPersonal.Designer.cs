@@ -366,7 +366,7 @@ namespace Hotel.Interfaz.Formularios
             // 
             txtUsuario.BorderStyle = BorderStyle.FixedSingle;
             txtUsuario.Location = new Point(16, 282);
-            txtUsuario.MaxLength = 60;
+            txtUsuario.MaxLength = 50;
             txtUsuario.Name = "txtUsuario";
             txtUsuario.Size = new Size(326, 24);
             txtUsuario.TabIndex = 12;
@@ -590,7 +590,7 @@ namespace Hotel.Interfaz.Formularios
             // 
             txtRolNombre.BorderStyle = BorderStyle.FixedSingle;
             txtRolNombre.Location = new Point(16, 68);
-            txtRolNombre.MaxLength = 60;
+            txtRolNombre.MaxLength = 50;
             txtRolNombre.Name = "txtRolNombre";
             txtRolNombre.PlaceholderText = "Ej. Recepcionista, Cocinero, Limpieza";
             txtRolNombre.Size = new Size(326, 24);

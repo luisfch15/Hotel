@@ -20,6 +20,10 @@ namespace Hotel.Interfaz.Formularios
             lblTitulo = new Label();
             lblSubtitulo = new Label();
             lblResumen = new Label();
+            lblMonto = new Label();
+            numMontoPagar = new NumericUpDown();
+            btnUsarAnticipo = new Button();
+            btnUsarSaldo = new Button();
             lblMetodo = new Label();
             cboMetodo = new ComboBox();
             pnlTarjeta = new Panel();
@@ -41,6 +45,7 @@ namespace Hotel.Interfaz.Formularios
             pnlLoading = new Panel();
             pbLoading = new ProgressBar();
             lblLoading = new Label();
+            ((System.ComponentModel.ISupportInitialize)numMontoPagar).BeginInit();
             pnlTarjeta.SuspendLayout();
             pnlTransferencia.SuspendLayout();
             pnlLoading.SuspendLayout();
@@ -50,43 +55,98 @@ namespace Hotel.Interfaz.Formularios
             // 
             lblTitulo.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
             lblTitulo.ForeColor = Color.FromArgb(15, 23, 42);
-            lblTitulo.Location = new Point(20, 16);
+            lblTitulo.Location = new Point(20, 14);
             lblTitulo.Name = "lblTitulo";
-            lblTitulo.Size = new Size(420, 28);
+            lblTitulo.Size = new Size(440, 26);
             lblTitulo.TabIndex = 0;
-            lblTitulo.Text = "Pagar Anticipo";
+            lblTitulo.Text = "Pagar o Abonar Reservación";
             // 
             // lblSubtitulo
             // 
             lblSubtitulo.Font = new Font("Segoe UI", 9F);
             lblSubtitulo.ForeColor = Color.FromArgb(100, 116, 139);
-            lblSubtitulo.Location = new Point(20, 46);
+            lblSubtitulo.Location = new Point(20, 42);
             lblSubtitulo.Name = "lblSubtitulo";
-            lblSubtitulo.Size = new Size(420, 20);
+            lblSubtitulo.Size = new Size(440, 20);
             lblSubtitulo.TabIndex = 1;
-            lblSubtitulo.Text = "Confirma tu reservación pagando el anticipo requerido.";
+            lblSubtitulo.Text = "Elige si deseas pagar el anticipo mínimo, un abono o el saldo total.";
             // 
             // lblResumen
             // 
             lblResumen.BackColor = Color.FromArgb(248, 250, 252);
             lblResumen.BorderStyle = BorderStyle.FixedSingle;
-            lblResumen.Font = new Font("Segoe UI", 9.5F);
+            lblResumen.Font = new Font("Segoe UI", 9F);
             lblResumen.ForeColor = Color.FromArgb(15, 23, 42);
-            lblResumen.Location = new Point(20, 74);
+            lblResumen.Location = new Point(20, 68);
             lblResumen.Name = "lblResumen";
             lblResumen.Padding = new Padding(10);
-            lblResumen.Size = new Size(420, 112);
+            lblResumen.Size = new Size(440, 108);
             lblResumen.TabIndex = 2;
             lblResumen.Text = "Resumen de la reservación";
+            // 
+            // lblMonto
+            // 
+            lblMonto.AutoSize = true;
+            lblMonto.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblMonto.Location = new Point(20, 186);
+            lblMonto.Name = "lblMonto";
+            lblMonto.Size = new Size(124, 15);
+            lblMonto.TabIndex = 3;
+            lblMonto.Text = "Monto a pagar (₡)";
+            // 
+            // numMontoPagar
+            // 
+            numMontoPagar.DecimalPlaces = 2;
+            numMontoPagar.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            numMontoPagar.Location = new Point(20, 206);
+            numMontoPagar.Maximum = new decimal(new int[] { 10000000, 0, 0, 0 });
+            numMontoPagar.Minimum = new decimal(new int[] { 1, 0, 0, 131072 });
+            numMontoPagar.Name = "numMontoPagar";
+            numMontoPagar.Size = new Size(162, 24);
+            numMontoPagar.TabIndex = 4;
+            numMontoPagar.Value = new decimal(new int[] { 1000, 0, 0, 0 });
+            numMontoPagar.ValueChanged += numMontoPagar_ValueChanged;
+            // 
+            // btnUsarAnticipo
+            // 
+            btnUsarAnticipo.BackColor = Color.FromArgb(248, 250, 252);
+            btnUsarAnticipo.Cursor = Cursors.Hand;
+            btnUsarAnticipo.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnUsarAnticipo.FlatStyle = FlatStyle.Flat;
+            btnUsarAnticipo.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnUsarAnticipo.ForeColor = Color.FromArgb(30, 41, 59);
+            btnUsarAnticipo.Location = new Point(190, 204);
+            btnUsarAnticipo.Name = "btnUsarAnticipo";
+            btnUsarAnticipo.Size = new Size(130, 28);
+            btnUsarAnticipo.TabIndex = 5;
+            btnUsarAnticipo.Text = "Anticipo 30%";
+            btnUsarAnticipo.UseVisualStyleBackColor = false;
+            btnUsarAnticipo.Click += btnUsarAnticipo_Click;
+            // 
+            // btnUsarSaldo
+            // 
+            btnUsarSaldo.BackColor = Color.FromArgb(239, 246, 255);
+            btnUsarSaldo.Cursor = Cursors.Hand;
+            btnUsarSaldo.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnUsarSaldo.FlatStyle = FlatStyle.Flat;
+            btnUsarSaldo.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnUsarSaldo.ForeColor = Color.FromArgb(29, 78, 216);
+            btnUsarSaldo.Location = new Point(328, 204);
+            btnUsarSaldo.Name = "btnUsarSaldo";
+            btnUsarSaldo.Size = new Size(132, 28);
+            btnUsarSaldo.TabIndex = 6;
+            btnUsarSaldo.Text = "Saldo Total";
+            btnUsarSaldo.UseVisualStyleBackColor = false;
+            btnUsarSaldo.Click += btnUsarSaldo_Click;
             // 
             // lblMetodo
             // 
             lblMetodo.AutoSize = true;
             lblMetodo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            lblMetodo.Location = new Point(20, 198);
+            lblMetodo.Location = new Point(20, 242);
             lblMetodo.Name = "lblMetodo";
             lblMetodo.Size = new Size(103, 15);
-            lblMetodo.TabIndex = 3;
+            lblMetodo.TabIndex = 7;
             lblMetodo.Text = "Método de pago";
             // 
             // cboMetodo
@@ -94,10 +154,10 @@ namespace Hotel.Interfaz.Formularios
             cboMetodo.DropDownStyle = ComboBoxStyle.DropDownList;
             cboMetodo.Font = new Font("Segoe UI", 9.5F);
             cboMetodo.Items.AddRange(new object[] { "Tarjeta de Crédito/Débito", "Transferencia Bancaria", "SINPE Móvil" });
-            cboMetodo.Location = new Point(20, 218);
+            cboMetodo.Location = new Point(20, 262);
             cboMetodo.Name = "cboMetodo";
-            cboMetodo.Size = new Size(420, 25);
-            cboMetodo.TabIndex = 4;
+            cboMetodo.Size = new Size(440, 25);
+            cboMetodo.TabIndex = 8;
             cboMetodo.SelectedIndexChanged += cboMetodo_SelectedIndexChanged;
             // 
             // pnlTarjeta
@@ -110,10 +170,10 @@ namespace Hotel.Interfaz.Formularios
             pnlTarjeta.Controls.Add(lblNumTarjeta);
             pnlTarjeta.Controls.Add(txtTitular);
             pnlTarjeta.Controls.Add(lblTitular);
-            pnlTarjeta.Location = new Point(20, 254);
+            pnlTarjeta.Location = new Point(20, 298);
             pnlTarjeta.Name = "pnlTarjeta";
-            pnlTarjeta.Size = new Size(420, 154);
-            pnlTarjeta.TabIndex = 5;
+            pnlTarjeta.Size = new Size(440, 154);
+            pnlTarjeta.TabIndex = 9;
             // 
             // lblTitular
             // 
@@ -132,7 +192,7 @@ namespace Hotel.Interfaz.Formularios
             txtTitular.Location = new Point(0, 20);
             txtTitular.MaxLength = 60;
             txtTitular.Name = "txtTitular";
-            txtTitular.Size = new Size(420, 24);
+            txtTitular.Size = new Size(440, 24);
             txtTitular.TabIndex = 1;
             // 
             // lblNumTarjeta
@@ -152,7 +212,7 @@ namespace Hotel.Interfaz.Formularios
             txtNumTarjeta.Location = new Point(0, 72);
             txtNumTarjeta.MaxLength = 23;
             txtNumTarjeta.Name = "txtNumTarjeta";
-            txtNumTarjeta.Size = new Size(420, 24);
+            txtNumTarjeta.Size = new Size(440, 24);
             txtNumTarjeta.TabIndex = 3;
             // 
             // lblVence
@@ -201,10 +261,10 @@ namespace Hotel.Interfaz.Formularios
             pnlTransferencia.Controls.Add(lblInfoTransferencia);
             pnlTransferencia.Controls.Add(txtComprobante);
             pnlTransferencia.Controls.Add(lblComprobante);
-            pnlTransferencia.Location = new Point(20, 254);
+            pnlTransferencia.Location = new Point(20, 298);
             pnlTransferencia.Name = "pnlTransferencia";
-            pnlTransferencia.Size = new Size(420, 154);
-            pnlTransferencia.TabIndex = 6;
+            pnlTransferencia.Size = new Size(440, 154);
+            pnlTransferencia.TabIndex = 10;
             pnlTransferencia.Visible = false;
             // 
             // lblComprobante
@@ -224,7 +284,7 @@ namespace Hotel.Interfaz.Formularios
             txtComprobante.Location = new Point(0, 20);
             txtComprobante.MaxLength = 60;
             txtComprobante.Name = "txtComprobante";
-            txtComprobante.Size = new Size(420, 24);
+            txtComprobante.Size = new Size(440, 24);
             txtComprobante.TabIndex = 1;
             // 
             // lblInfoTransferencia
@@ -233,7 +293,7 @@ namespace Hotel.Interfaz.Formularios
             lblInfoTransferencia.ForeColor = Color.FromArgb(100, 116, 139);
             lblInfoTransferencia.Location = new Point(0, 56);
             lblInfoTransferencia.Name = "lblInfoTransferencia";
-            lblInfoTransferencia.Size = new Size(420, 60);
+            lblInfoTransferencia.Size = new Size(440, 60);
             lblInfoTransferencia.TabIndex = 2;
             lblInfoTransferencia.Text = "Realiza el pago por el monto indicado y escribe el número de comprobante que te entregó tu banco.";
             // 
@@ -241,10 +301,10 @@ namespace Hotel.Interfaz.Formularios
             // 
             lblError.Font = new Font("Segoe UI", 9F);
             lblError.ForeColor = Color.FromArgb(220, 38, 38);
-            lblError.Location = new Point(20, 414);
+            lblError.Location = new Point(20, 458);
             lblError.Name = "lblError";
-            lblError.Size = new Size(420, 36);
-            lblError.TabIndex = 7;
+            lblError.Size = new Size(440, 34);
+            lblError.TabIndex = 11;
             // 
             // btnCancelar
             // 
@@ -253,10 +313,10 @@ namespace Hotel.Interfaz.Formularios
             btnCancelar.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
             btnCancelar.FlatStyle = FlatStyle.Flat;
             btnCancelar.Font = new Font("Segoe UI", 9.5F);
-            btnCancelar.Location = new Point(20, 456);
+            btnCancelar.Location = new Point(20, 498);
             btnCancelar.Name = "btnCancelar";
             btnCancelar.Size = new Size(200, 40);
-            btnCancelar.TabIndex = 9;
+            btnCancelar.TabIndex = 13;
             btnCancelar.Text = "Cancelar";
             btnCancelar.UseVisualStyleBackColor = false;
             btnCancelar.Click += btnCancelar_Click;
@@ -269,11 +329,11 @@ namespace Hotel.Interfaz.Formularios
             btnPagar.FlatStyle = FlatStyle.Flat;
             btnPagar.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnPagar.ForeColor = Color.White;
-            btnPagar.Location = new Point(240, 456);
+            btnPagar.Location = new Point(236, 498);
             btnPagar.Name = "btnPagar";
-            btnPagar.Size = new Size(200, 40);
-            btnPagar.TabIndex = 8;
-            btnPagar.Text = "Pagar Anticipo";
+            btnPagar.Size = new Size(224, 40);
+            btnPagar.TabIndex = 12;
+            btnPagar.Text = "Confirmar Pago";
             btnPagar.UseVisualStyleBackColor = false;
             btnPagar.Click += btnPagar_Click;
             // 
@@ -285,8 +345,8 @@ namespace Hotel.Interfaz.Formularios
             pnlLoading.Dock = DockStyle.Fill;
             pnlLoading.Location = new Point(0, 0);
             pnlLoading.Name = "pnlLoading";
-            pnlLoading.Size = new Size(460, 516);
-            pnlLoading.TabIndex = 10;
+            pnlLoading.Size = new Size(480, 558);
+            pnlLoading.TabIndex = 14;
             pnlLoading.Visible = false;
             // 
             // lblLoading
@@ -294,7 +354,7 @@ namespace Hotel.Interfaz.Formularios
             lblLoading.Anchor = AnchorStyles.None;
             lblLoading.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             lblLoading.ForeColor = Color.FromArgb(15, 23, 42);
-            lblLoading.Location = new Point(30, 222);
+            lblLoading.Location = new Point(40, 242);
             lblLoading.Name = "lblLoading";
             lblLoading.Size = new Size(400, 26);
             lblLoading.TabIndex = 0;
@@ -304,7 +364,7 @@ namespace Hotel.Interfaz.Formularios
             // pbLoading
             // 
             pbLoading.Anchor = AnchorStyles.None;
-            pbLoading.Location = new Point(30, 258);
+            pbLoading.Location = new Point(40, 278);
             pbLoading.MarqueeAnimationSpeed = 30;
             pbLoading.Name = "pbLoading";
             pbLoading.Size = new Size(400, 24);
@@ -318,10 +378,14 @@ namespace Hotel.Interfaz.Formularios
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;
             CancelButton = btnCancelar;
-            ClientSize = new Size(460, 516);
+            ClientSize = new Size(480, 558);
             Controls.Add(lblTitulo);
             Controls.Add(lblSubtitulo);
             Controls.Add(lblResumen);
+            Controls.Add(lblMonto);
+            Controls.Add(numMontoPagar);
+            Controls.Add(btnUsarAnticipo);
+            Controls.Add(btnUsarSaldo);
             Controls.Add(lblMetodo);
             Controls.Add(cboMetodo);
             Controls.Add(pnlTarjeta);
@@ -336,7 +400,8 @@ namespace Hotel.Interfaz.Formularios
             Name = "FrmPagoAnticipo";
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
-            Text = "Pagar Anticipo";
+            Text = "Pagar o Abonar Reservación";
+            ((System.ComponentModel.ISupportInitialize)numMontoPagar).EndInit();
             pnlTarjeta.ResumeLayout(false);
             pnlTarjeta.PerformLayout();
             pnlTransferencia.ResumeLayout(false);
@@ -351,6 +416,10 @@ namespace Hotel.Interfaz.Formularios
         private Label lblTitulo = null!;
         private Label lblSubtitulo = null!;
         private Label lblResumen = null!;
+        private Label lblMonto = null!;
+        private NumericUpDown numMontoPagar = null!;
+        private Button btnUsarAnticipo = null!;
+        private Button btnUsarSaldo = null!;
         private Label lblMetodo = null!;
         private ComboBox cboMetodo = null!;
         private Panel pnlTarjeta = null!;

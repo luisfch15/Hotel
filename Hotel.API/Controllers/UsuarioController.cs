@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Hotel.Dominio.DTO;
 using Hotel.Dominio.EntidadesTipadas;
 using Hotel.Dominio.InterfazLN;
 using Hotel.Utilitario;
@@ -74,6 +75,26 @@ namespace Hotel.API.Controllers
         {
             var obDatos = new ETUsuario { Id = id };
             var resultado = await _usuarioLN.EliminarAsync(obDatos);
+            return resultado.Success ? Ok(resultado) : BadRequest(resultado);
+        }
+
+        [HttpPost("Autenticar")]
+        public async Task<ActionResult<Result<ETUsuario>>> Autenticar([FromBody] LoginRequestDTO solicitud)
+        {
+            if (solicitud == null)
+                return BadRequest(Result<ETUsuario>.Fail("Solicitud de inicio de sesión inválida."));
+
+            var resultado = await _usuarioLN.AutenticarAsync(solicitud.NombreUsuario, solicitud.Password);
+            return resultado.Success ? Ok(resultado) : BadRequest(resultado);
+        }
+
+        [HttpPost("CambiarPassword")]
+        public async Task<ActionResult<Result<bool>>> CambiarPassword([FromBody] CambioPasswordDTO solicitud)
+        {
+            if (solicitud == null)
+                return BadRequest(Result<bool>.Fail("Solicitud de cambio de contraseña inválida."));
+
+            var resultado = await _usuarioLN.CambiarPasswordAsync(solicitud.UsuarioId, solicitud.PasswordActual, solicitud.PasswordNueva);
             return resultado.Success ? Ok(resultado) : BadRequest(resultado);
         }
     }
