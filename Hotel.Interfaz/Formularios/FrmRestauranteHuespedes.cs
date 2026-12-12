@@ -243,11 +243,11 @@ namespace Hotel.Interfaz.Formularios
                 var res = _misReservas.FirstOrDefault(r => r.Id == resId);
                 if (res != null)
                 {
-                    chkRoomService.Text = $"Room Service ({ObtenerHabitacionTexto(res.HabitacionId)}, +$5)";
+                    chkRoomService.Text = $"Room Service ({ObtenerHabitacionTexto(res.HabitacionId)}, +₡2,500)";
                     return;
                 }
             }
-            chkRoomService.Text = "Room Service (enviar a habitación, +$5)";
+            chkRoomService.Text = "Room Service (enviar a habitación, +₡2,500)";
         }
 
         private void RenderizarMenu()
@@ -487,9 +487,9 @@ namespace Hotel.Interfaz.Formularios
             }
 
             var sub = _carrito.Sum(x => x.Cantidad * x.Platillo.Precio);
-            var recargo = (chkRoomService.Checked && _carrito.Count > 0) ? 5.00m : 0m;
+            var recargo = (chkRoomService.Checked && _carrito.Count > 0) ? 2500.00m : 0m;
             lblTotalCarrito.Text = recargo > 0
-                ? $"Total: {(sub + recargo):C2} (+$5 Room Service)"
+                ? $"Total: {(sub + recargo):C2} (+₡2,500 Room Service)"
                 : $"Total: {sub:C2}";
         }
 
@@ -512,7 +512,7 @@ namespace Hotel.Interfaz.Formularios
                 fechaHoraDeseada = fechaHoraDeseada.AddDays(1);
 
             var subtotal = _carrito.Sum(x => x.Cantidad * x.Platillo.Precio);
-            var recargo = chkRoomService.Checked ? 5.00m : 0m;
+            var recargo = chkRoomService.Checked ? 2500.00m : 0m;
             int maxPrep = _carrito.Max(x => x.Platillo.TiempoPreparacionMinutos);
 
             var pedido = new ETPedidosRestaurante
@@ -630,7 +630,7 @@ namespace Hotel.Interfaz.Formularios
                 lblSegInfo.Text = "Aún no tienes pedidos seleccionados.";
                 lblSegInstrucciones.Text = "Instrucciones: —";
                 dgvDetalleMiPedido.DataSource = null;
-                lblSegTotal.Text = "Total: $0.00";
+                lblSegTotal.Text = "Total: ₡0.00";
                 btnCancelarMiPedido.Enabled = false;
                 ActualizarBarraProgreso(null);
                 return;

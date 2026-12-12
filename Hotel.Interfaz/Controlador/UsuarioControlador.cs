@@ -16,6 +16,12 @@ namespace Hotel.Interfaz.Controlador
         public Task<Result<IEnumerable<ETRole>>> ListarRolesAsync()
             => GetAsync<IEnumerable<ETRole>>("Role/Listar");
 
+        public Task<Result<ETRole>> InsertarRolAsync(ETRole rol)
+            => PostAsync<ETRole>("Role/Insertar", rol);
+
+        public Task<Result<ETRole>> ModificarRolAsync(ETRole rol)
+            => PutAsync<ETRole>("Role/Modificar", rol);
+
         public Task<Result<ETUsuario>> BuscarUsuarioAsync(int id)
             => GetAsync<ETUsuario>($"Usuario/Buscar/{id}");
 
@@ -24,6 +30,9 @@ namespace Hotel.Interfaz.Controlador
 
         public Task<Result<ETUsuario>> ModificarUsuarioAsync(ETUsuario usuario)
             => PutAsync<ETUsuario>("Usuario/Modificar", usuario);
+
+        public Task<Result<bool>> EliminarUsuarioAsync(int id)
+            => DeleteAsync<bool>($"Usuario/Eliminar/{id}");
 
         public async Task<Result<(ETUsuario Usuario, ETRole Rol, ETCliente? Cliente)>> AutenticarAsync(
             string nombreUsuario,

@@ -30,6 +30,7 @@ namespace Hotel.Interfaz.Formularios
             btnNavRestauranteAdmin = new Button();
             btnNavRestauranteUsuario = new Button();
             btnNavReportes = new Button();
+            btnNavPersonal = new Button();
             btnNavMiPerfil = new Button();
             pnlLogo = new Panel();
             lblMarca = new Label();
@@ -120,6 +121,7 @@ namespace Hotel.Interfaz.Formularios
             pnlNavBotones.Controls.Add(btnNavRestauranteAdmin);
             pnlNavBotones.Controls.Add(btnNavRestauranteUsuario);
             pnlNavBotones.Controls.Add(btnNavReportes);
+            pnlNavBotones.Controls.Add(btnNavPersonal);
             pnlNavBotones.Controls.Add(btnNavMiPerfil);
             pnlNavBotones.Dock = DockStyle.Fill;
             pnlNavBotones.FlowDirection = FlowDirection.TopDown;
@@ -319,6 +321,25 @@ namespace Hotel.Interfaz.Formularios
             btnNavReportes.TextAlign = ContentAlignment.MiddleLeft;
             btnNavReportes.UseVisualStyleBackColor = false;
             btnNavReportes.Click += btnNavReportes_Click;
+            // 
+            // btnNavPersonal
+            // 
+            btnNavPersonal.BackColor = Color.FromArgb(15, 23, 42);
+            btnNavPersonal.Cursor = Cursors.Hand;
+            btnNavPersonal.FlatAppearance.BorderSize = 0;
+            btnNavPersonal.FlatAppearance.MouseOverBackColor = Color.FromArgb(30, 41, 59);
+            btnNavPersonal.FlatStyle = FlatStyle.Flat;
+            btnNavPersonal.Font = new Font("Segoe UI", 9.5F);
+            btnNavPersonal.ForeColor = Color.FromArgb(203, 213, 225);
+            btnNavPersonal.Location = new Point(8, 472);
+            btnNavPersonal.Margin = new Padding(0, 2, 0, 2);
+            btnNavPersonal.Name = "btnNavPersonal";
+            btnNavPersonal.Size = new Size(220, 42);
+            btnNavPersonal.TabIndex = 10;
+            btnNavPersonal.Text = "  ★   Personal y Roles";
+            btnNavPersonal.TextAlign = ContentAlignment.MiddleLeft;
+            btnNavPersonal.UseVisualStyleBackColor = false;
+            btnNavPersonal.Click += btnNavPersonal_Click;
             // 
             // btnNavMiPerfil
             // 
@@ -529,6 +550,7 @@ namespace Hotel.Interfaz.Formularios
         private Button btnNavRestauranteAdmin = null!;
         private Button btnNavRestauranteUsuario = null!;
         private Button btnNavReportes = null!;
+        private Button btnNavPersonal = null!;
         private Button btnNavMiPerfil = null!;
         private Panel pnlFooterSidebar = null!;
         private Button btnCerrarSesion = null!;

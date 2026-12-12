@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Hotel.AccesoDatos.Contexto;
 using Hotel.AccesoDatos.Implementaciones;
@@ -5,6 +6,11 @@ using Hotel.Dominio.DTO;
 using Hotel.Dominio.InterfazAD;
 using Hotel.Dominio.InterfazLN;
 using Hotel.LogicaDeNegocio.Implementaciones;
+
+var culturaCR = new CultureInfo("es-CR");
+culturaCR.NumberFormat.CurrencySymbol = "₡";
+CultureInfo.DefaultThreadCurrentCulture = culturaCR;
+CultureInfo.DefaultThreadCurrentUICulture = culturaCR;
 
 var builder = WebApplication.CreateBuilder(args);
 

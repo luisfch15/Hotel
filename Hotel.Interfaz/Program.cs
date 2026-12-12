@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -14,6 +15,11 @@ namespace Hotel.Interfaz
         [STAThread]
         static void Main()
         {
+            var culturaCR = new CultureInfo("es-CR");
+            culturaCR.NumberFormat.CurrencySymbol = "₡";
+            CultureInfo.DefaultThreadCurrentCulture = culturaCR;
+            CultureInfo.DefaultThreadCurrentUICulture = culturaCR;
+
             ApplicationConfiguration.Initialize();
 
             var host = CreateHostBuilder().Build();
@@ -62,6 +68,7 @@ namespace Hotel.Interfaz
                 services.AddTransient<FrmDashboardAdmin>();
                 services.AddTransient<FrmMiEstadiaUsuario>();
                 services.AddTransient<FrmMiPerfil>();
+                services.AddTransient<FrmPersonal>();
                 services.AddTransient<FrmHabitaciones>();
                 services.AddTransient<FrmTipoHabitacion>();
                 services.AddTransient<FrmClientes>();

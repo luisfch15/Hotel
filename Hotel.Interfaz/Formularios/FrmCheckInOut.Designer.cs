@@ -398,13 +398,13 @@ namespace Hotel.Interfaz.Formularios
             lblMonto.Name = "lblMonto";
             lblMonto.Size = new Size(64, 15);
             lblMonto.TabIndex = 0;
-            lblMonto.Text = "Monto ($)";
+            lblMonto.Text = "Monto (₡)";
             // 
             // numMonto
             // 
             numMonto.DecimalPlaces = 2;
             numMonto.Location = new Point(0, 22);
-            numMonto.Maximum = new decimal(new int[] { 1000000, 0, 0, 0 });
+            numMonto.Maximum = new decimal(new int[] { 10000000, 0, 0, 0 });
             numMonto.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             numMonto.Name = "numMonto";
             numMonto.Size = new Size(140, 24);
@@ -685,14 +685,14 @@ namespace Hotel.Interfaz.Formularios
             lblAjustes.Name = "lblAjustes";
             lblAjustes.Size = new Size(218, 15);
             lblAjustes.TabIndex = 3;
-            lblAjustes.Text = "Ajustes / cargos extra autorizados ($)";
+            lblAjustes.Text = "Ajustes / cargos extra autorizados (₡)";
             // 
             // numAjustes
             // 
             numAjustes.DecimalPlaces = 2;
             numAjustes.Location = new Point(0, 168);
-            numAjustes.Maximum = new decimal(new int[] { 50000, 0, 0, 0 });
-            numAjustes.Minimum = new decimal(new int[] { 10000, 0, 0, -2147483648 });
+            numAjustes.Maximum = new decimal(new int[] { 10000000, 0, 0, 0 });
+            numAjustes.Minimum = new decimal(new int[] { 10000000, 0, 0, -2147483648 });
             numAjustes.Name = "numAjustes";
             numAjustes.Size = new Size(170, 24);
             numAjustes.TabIndex = 4;
@@ -784,7 +784,7 @@ namespace Hotel.Interfaz.Formularios
             lblFacturaTotales.Name = "lblFacturaTotales";
             lblFacturaTotales.Size = new Size(456, 56);
             lblFacturaTotales.TabIndex = 0;
-            lblFacturaTotales.Text = "Total: $0.00";
+            lblFacturaTotales.Text = "Total: ₡0.00";
             // 
             // btnEmitirFactura
             // 

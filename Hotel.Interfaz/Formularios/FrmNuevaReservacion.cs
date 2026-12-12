@@ -170,7 +170,7 @@ namespace Hotel.Interfaz.Formularios
             var tipo = _tipos.FirstOrDefault(t => t.Id == _habSeleccionada.TipoHabitacionId);
             var tarifa = tipo?.PrecioBasePorNoche ?? 0m;
             var subtotal = noches * tarifa;
-            var iva = Math.Round(subtotal * 0.16m, 2);
+            var iva = Math.Round(subtotal * 0.13m, 2);
             var total = subtotal + iva;
             var anticipo = Math.Round(total * 0.30m, 2);
 
@@ -178,7 +178,7 @@ namespace Hotel.Interfaz.Formularios
                 $"Habitación: #{_habSeleccionada.Numero} ({tipo?.Nombre})\n" +
                 $"Estadía: {noches} noche(s) · {tarifa:C2}/noche\n" +
                 $"Subtotal hospedaje: {subtotal:C2}\n" +
-                $"IVA (16%): {iva:C2}\n" +
+                $"IVA (13%): {iva:C2}\n" +
                 $"TOTAL PROYECTADO: {total:C2}\n" +
                 $"Anticipo mínimo (30%): {anticipo:C2}";
         }
@@ -206,6 +206,7 @@ namespace Hotel.Interfaz.Formularios
                 CantidadAdultos = (int)numAdultos.Value,
                 CantidadNinos = (int)numNinos.Value,
                 CantidadHuespedes = (int)(numAdultos.Value + numNinos.Value),
+                PorcentajeIva = 13.00m,
                 Estado = "Pendiente Pago",
                 Observaciones = txtObservaciones.Text.Trim()
             };

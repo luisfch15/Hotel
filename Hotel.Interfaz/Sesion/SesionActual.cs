@@ -78,6 +78,7 @@ namespace Hotel.Interfaz.Sesion
         public bool PuedeHacerCheckInOut => EsAdministrador || EsRecepcion;
         public bool PuedeVerCocina => EsAdministrador || EsCocina;
         public bool PuedeVerReportes => EsAdministrador;
+        public bool PuedeGestionarPersonal => EsAdministrador;
         public bool PuedeVerMiEstadia => EsCliente;
         public bool PuedePedirRestaurante => EsCliente;
 

@@ -80,7 +80,7 @@ namespace Hotel.Interfaz.Formularios
                 anticipoFaltante = _seleccionada.SaldoPendiente;
 
             if (anticipoFaltante >= 1)
-                numMonto.Value = Math.Clamp(anticipoFaltante, 1, 1000000);
+                numMonto.Value = Math.Clamp(anticipoFaltante, 1, 10000000);
             else
                 MessageBox.Show("El anticipo mínimo (30%) ya se encuentra cubierto.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
@@ -89,7 +89,7 @@ namespace Hotel.Interfaz.Formularios
         {
             if (_seleccionada == null) return;
             if (_seleccionada.SaldoPendiente >= 1)
-                numMonto.Value = Math.Clamp(_seleccionada.SaldoPendiente, 1, 1000000);
+                numMonto.Value = Math.Clamp(_seleccionada.SaldoPendiente, 1, 10000000);
             else
                 MessageBox.Show("Esta reservación ya no tiene saldo pendiente.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
@@ -281,7 +281,7 @@ namespace Hotel.Interfaz.Formularios
             dgvPagosReserva.DataSource = null;
             dgvDetalleFactura.DataSource = null;
             lblFacturaHeader.Text = "Selecciona una reservación para ver o emitir la factura detallada.";
-            lblFacturaTotales.Text = "Total: $0.00";
+            lblFacturaTotales.Text = "Total: ₡0.00";
             btnRegistrarPago.Enabled = false;
             btnMontoAnticipo.Enabled = false;
             btnMontoSaldo.Enabled = false;
@@ -405,7 +405,7 @@ namespace Hotel.Interfaz.Formularios
                 var sugerido = esPendiente && r.MontoAnticipoRequerido > r.TotalPagado
                     ? Math.Min(r.SaldoPendiente, r.MontoAnticipoRequerido - r.TotalPagado)
                     : r.SaldoPendiente;
-                numMonto.Value = Math.Clamp(sugerido, 1, 1000000);
+                numMonto.Value = Math.Clamp(sugerido, 1, 10000000);
             }
 
             // Habilitación inteligente de pestaña 2: Check-In
@@ -454,7 +454,7 @@ namespace Hotel.Interfaz.Formularios
                 {
                     lblEstadoOut.BackColor = Color.FromArgb(240, 253, 244);
                     lblEstadoOut.ForeColor = Color.FromArgb(22, 101, 52);
-                    lblEstadoOut.Text = $"Cuenta al día (Saldo $0.00).\nAl confirmar el Check-Out, la habitación {ObtenerHabitacionCorta(r.HabitacionId)} pasará a 'En Limpieza'.";
+                    lblEstadoOut.Text = $"Cuenta al día (Saldo ₡0.00).\nAl confirmar el Check-Out, la habitación {ObtenerHabitacionCorta(r.HabitacionId)} pasará a 'En Limpieza'.";
                 }
             }
             else if (esCompletada)
@@ -861,7 +861,7 @@ namespace Hotel.Interfaz.Formularios
                 SubtotalRestaurante = _seleccionada.TotalConsumosRestaurante,
                 SubtotalConsumosAdicionales = _seleccionada.TotalConsumosMinibarOtros + _seleccionada.AjustesAutorizados,
                 DescuentoTotal = _seleccionada.DescuentoCliente,
-                PorcentajeIva = _seleccionada.PorcentajeIva > 0 ? _seleccionada.PorcentajeIva : 16m,
+                PorcentajeIva = _seleccionada.PorcentajeIva > 0 ? _seleccionada.PorcentajeIva : 13m,
                 MontoIva = _seleccionada.MontoIva,
                 TotalFactura = _seleccionada.CostoTotal,
                 EstadoFactura = estadoFac,

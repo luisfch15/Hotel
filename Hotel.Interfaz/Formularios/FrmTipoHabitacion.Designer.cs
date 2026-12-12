@@ -262,13 +262,13 @@ namespace Hotel.Interfaz.Formularios
             lblPrecio.Name = "lblPrecio";
             lblPrecio.Size = new Size(155, 15);
             lblPrecio.TabIndex = 9;
-            lblPrecio.Text = "Precio base por noche ($)";
+            lblPrecio.Text = "Precio base por noche (₡)";
             // 
             // numPrecio
             // 
             numPrecio.DecimalPlaces = 2;
             numPrecio.Location = new Point(18, 304);
-            numPrecio.Maximum = new decimal(new int[] { 100000, 0, 0, 0 });
+            numPrecio.Maximum = new decimal(new int[] { 10000000, 0, 0, 0 });
             numPrecio.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             numPrecio.Name = "numPrecio";
             numPrecio.Size = new Size(288, 23);
@@ -283,13 +283,13 @@ namespace Hotel.Interfaz.Formularios
             lblRecargo.Name = "lblRecargo";
             lblRecargo.Size = new Size(175, 15);
             lblRecargo.TabIndex = 11;
-            lblRecargo.Text = "Recargo por persona extra ($)";
+            lblRecargo.Text = "Recargo por persona extra (₡)";
             // 
             // numRecargo
             // 
             numRecargo.DecimalPlaces = 2;
             numRecargo.Location = new Point(18, 356);
-            numRecargo.Maximum = new decimal(new int[] { 50000, 0, 0, 0 });
+            numRecargo.Maximum = new decimal(new int[] { 10000000, 0, 0, 0 });
             numRecargo.Name = "numRecargo";
             numRecargo.Size = new Size(288, 23);
             numRecargo.TabIndex = 12;

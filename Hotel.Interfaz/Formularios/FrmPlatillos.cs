@@ -359,7 +359,7 @@ namespace Hotel.Interfaz.Formularios
                 lblDetInstrucciones.ForeColor = Color.FromArgb(71, 85, 105);
                 lblDetInstrucciones.Text = "Instrucciones especiales: —";
                 dgvDetallePedido.DataSource = null;
-                lblDetTotal.Text = "Total: $0.00";
+                lblDetTotal.Text = "Total: ₡0.00";
                 ActualizarBotonesEstado(null);
                 return;
             }
@@ -437,7 +437,7 @@ namespace Hotel.Interfaz.Formularios
             cboCategoria.SelectedValue = p.CategoriaId;
             txtNombre.Text = p.Nombre;
             txtDescripcion.Text = p.Descripcion ?? string.Empty;
-            numPrecio.Value = Math.Clamp(p.Precio, 1, 50000);
+            numPrecio.Value = Math.Clamp(p.Precio, 1, 10000000);
             numTiempo.Value = Math.Clamp(p.TiempoPreparacionMinutos, 1, 240);
             chkDisponible.Checked = p.Disponible;
             chkActivo.Checked = p.Activo;

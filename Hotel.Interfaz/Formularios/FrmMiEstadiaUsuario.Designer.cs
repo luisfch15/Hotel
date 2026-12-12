@@ -102,7 +102,7 @@ namespace Hotel.Interfaz.Formularios
             lblSaldo.Name = "lblSaldo";
             lblSaldo.Size = new Size(185, 20);
             lblSaldo.TabIndex = 3;
-            lblSaldo.Text = "Saldo pendiente: $0.00";
+            lblSaldo.Text = "Saldo pendiente: ₡0.00";
             // 
             // pnlAcciones
             // 

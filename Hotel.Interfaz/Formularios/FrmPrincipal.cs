@@ -81,6 +81,7 @@ namespace Hotel.Interfaz.Formularios
                 ? "  ♨   Comandas y Cocina"
                 : "  ♨   Restaurante y Comandas";
             btnNavReportes.Visible = _sesion.PuedeVerReportes;
+            btnNavPersonal.Visible = _sesion.PuedeGestionarPersonal;
 
             btnNavMiEstadia.Visible = _sesion.PuedeVerMiEstadia;
             btnNavRestauranteUsuario.Visible = _sesion.PuedePedirRestaurante;
@@ -281,6 +282,7 @@ namespace Hotel.Interfaz.Formularios
         private void btnNavRestauranteAdmin_Click(object? sender, EventArgs e) { ActivarBoton(btnNavRestauranteAdmin); AbrirSeccion<FrmPlatillos>(_sesion.EsCocina ? "Panel de Cocina y Comandas" : "Menú y Comandas del Restaurante"); }
         private void btnNavRestauranteUsuario_Click(object? sender, EventArgs e) { ActivarBoton(btnNavRestauranteUsuario); AbrirSeccion<FrmRestauranteHuespedes>("Restaurante y Room Service"); }
         private void btnNavReportes_Click(object? sender, EventArgs e) { ActivarBoton(btnNavReportes); AbrirSeccion<FrmReportesOcupacion>("Reportes"); }
+        private void btnNavPersonal_Click(object? sender, EventArgs e) { ActivarBoton(btnNavPersonal); AbrirSeccion<FrmPersonal>("Personal y Roles"); }
         private void btnNavMiPerfil_Click(object? sender, EventArgs e) { ActivarBoton(btnNavMiPerfil); AbrirSeccion<FrmMiPerfil>("Mi Perfil"); }
     }
 }

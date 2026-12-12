@@ -210,7 +210,7 @@ namespace Hotel.Interfaz.Formularios
             lblIngresos.Name = "lblIngresos";
             lblIngresos.Size = new Size(80, 37);
             lblIngresos.TabIndex = 1;
-            lblIngresos.Text = "$0.00";
+            lblIngresos.Text = "₡0.00";
             // 
             // pnlAcciones
             // 

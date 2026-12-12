@@ -167,7 +167,7 @@ public partial class TiendaContext : DbContext
                 .HasColumnName("MontoIVA");
             entity.Property(e => e.NumeroFactura).HasMaxLength(40);
             entity.Property(e => e.PorcentajeIva)
-                .HasDefaultValue(16.00m, "DF_Facturas_PorcIVA")
+                .HasDefaultValue(13.00m, "DF_Facturas_PorcIVA")
                 .HasColumnType("decimal(5, 2)")
                 .HasColumnName("PorcentajeIVA");
             entity.Property(e => e.SubtotalConsumosAdicionales).HasColumnType("decimal(18, 2)");
@@ -322,7 +322,7 @@ public partial class TiendaContext : DbContext
                 .HasDefaultValue(30.00m, "DF_Reservaciones_PorcAnticipo")
                 .HasColumnType("decimal(5, 2)");
             entity.Property(e => e.PorcentajeIva)
-                .HasDefaultValue(16.00m, "DF_Reservaciones_PorcIVA")
+                .HasDefaultValue(13.00m, "DF_Reservaciones_PorcIVA")
                 .HasColumnType("decimal(5, 2)")
                 .HasColumnName("PorcentajeIVA");
             entity.Property(e => e.RecargoFinDeSemana).HasColumnType("decimal(18, 2)");

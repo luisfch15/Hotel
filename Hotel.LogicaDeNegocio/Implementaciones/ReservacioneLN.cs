@@ -142,7 +142,7 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
                 }
 
                 if (obDatos.PorcentajeIva <= 0)
-                    obDatos.PorcentajeIva = 16.00m;
+                    obDatos.PorcentajeIva = 13.00m;
 
                 obDatos.MontoIva = Math.Round(obDatos.SubtotalHospedaje * (obDatos.PorcentajeIva / 100m), 2);
                 obDatos.CostoTotal = obDatos.SubtotalHospedaje + obDatos.MontoIva + obDatos.TotalConsumosRestaurante + obDatos.TotalConsumosMinibarOtros + obDatos.AjustesAutorizados;

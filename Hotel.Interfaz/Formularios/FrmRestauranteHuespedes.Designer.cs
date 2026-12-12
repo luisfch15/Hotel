@@ -396,7 +396,7 @@ namespace Hotel.Interfaz.Formularios
             chkRoomService.Name = "chkRoomService";
             chkRoomService.Size = new Size(274, 19);
             chkRoomService.TabIndex = 0;
-            chkRoomService.Text = "Room Service (enviar a habitación, +$5)";
+            chkRoomService.Text = "Room Service (enviar a habitación, +₡2,500)";
             chkRoomService.CheckedChanged += chkRoomService_CheckedChanged;
             // 
             // lblMesa
@@ -500,7 +500,7 @@ namespace Hotel.Interfaz.Formularios
             lblTotalCarrito.Name = "lblTotalCarrito";
             lblTotalCarrito.Size = new Size(105, 21);
             lblTotalCarrito.TabIndex = 10;
-            lblTotalCarrito.Text = "Total: $0.00";
+            lblTotalCarrito.Text = "Total: ₡0.00";
             // 
             // btnVaciar
             // 
@@ -823,7 +823,7 @@ namespace Hotel.Interfaz.Formularios
             lblSegTotal.Padding = new Padding(8, 0, 8, 0);
             lblSegTotal.Size = new Size(396, 28);
             lblSegTotal.TabIndex = 2;
-            lblSegTotal.Text = "Total: $0.00";
+            lblSegTotal.Text = "Total: ₡0.00";
             lblSegTotal.TextAlign = ContentAlignment.MiddleRight;
             // 
             // dgvDetalleMiPedido

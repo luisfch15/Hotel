@@ -264,13 +264,13 @@ namespace Hotel.Interfaz.Formularios
             lblPrecio.Name = "lblPrecio";
             lblPrecio.Size = new Size(64, 15);
             lblPrecio.TabIndex = 7;
-            lblPrecio.Text = "Precio ($)";
+            lblPrecio.Text = "Precio (₡)";
             // 
             // numPrecio
             // 
             numPrecio.DecimalPlaces = 2;
             numPrecio.Location = new Point(16, 256);
-            numPrecio.Maximum = new decimal(new int[] { 50000, 0, 0, 0 });
+            numPrecio.Maximum = new decimal(new int[] { 10000000, 0, 0, 0 });
             numPrecio.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             numPrecio.Name = "numPrecio";
             numPrecio.Size = new Size(138, 24);
@@ -737,7 +737,7 @@ namespace Hotel.Interfaz.Formularios
             lblDetTotal.Padding = new Padding(8, 0, 8, 0);
             lblDetTotal.Size = new Size(384, 28);
             lblDetTotal.TabIndex = 2;
-            lblDetTotal.Text = "Total: $0.00";
+            lblDetTotal.Text = "Total: ₡0.00";
             lblDetTotal.TextAlign = ContentAlignment.MiddleRight;
             // 
             // dgvDetallePedido

@@ -74,7 +74,7 @@ namespace Hotel.Interfaz.Formularios
                 {
                     lblEstadoReserva.Text = "Aún no tienes reservaciones activas";
                     lblDetalleEstadia.Text = "Usa '+ Reservar Habitación' para buscar disponibilidad en tiempo real.";
-                    lblSaldo.Text = "Saldo pendiente: $0.00";
+                    lblSaldo.Text = "Saldo pendiente: ₡0.00";
                 }
 
                 dgvMisReservas.DataSource = misReservas.Select(r => new

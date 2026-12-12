@@ -78,8 +78,8 @@ namespace Hotel.Interfaz.Formularios
             txtDescripcion.Text = t.Descripcion ?? string.Empty;
             numAdultos.Value = Math.Clamp(t.CapacidadAdultos, 1, 10);
             numNinos.Value = Math.Clamp(t.CapacidadNinos, 0, 10);
-            numPrecio.Value = Math.Clamp(t.PrecioBasePorNoche, 1, 100000);
-            numRecargo.Value = Math.Clamp(t.RecargoPersonaExtra, 0, 50000);
+            numPrecio.Value = Math.Clamp(t.PrecioBasePorNoche, 1, 10000000);
+            numRecargo.Value = Math.Clamp(t.RecargoPersonaExtra, 0, 10000000);
             chkActivo.Checked = t.Activo;
         }
 
