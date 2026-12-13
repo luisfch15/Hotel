@@ -426,7 +426,7 @@ IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_Pagos_Estad
     ALTER TABLE [dbo].[Pagos] WITH CHECK ADD CONSTRAINT [CK_Pagos_Estado] CHECK ([EstadoPago]='Anulado' OR [EstadoPago]='Confirmado');
 GO
 IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_Pagos_Metodo' AND parent_object_id = OBJECT_ID(N'[dbo].[Pagos]'))
-    ALTER TABLE [dbo].[Pagos] WITH CHECK ADD CONSTRAINT [CK_Pagos_Metodo] CHECK ([MetodoPago]='Transferencia Bancaria' OR [MetodoPago]='Tarjeta de Crédito/Débito' OR [MetodoPago]='Tarjeta de Débito' OR [MetodoPago]='Tarjeta de Crédito' OR [MetodoPago]='Efectivo');
+    ALTER TABLE [dbo].[Pagos] WITH CHECK ADD CONSTRAINT [CK_Pagos_Metodo] CHECK ([MetodoPago]='SINPE Movil' OR [MetodoPago]='SINPE Móvil' OR [MetodoPago]='Transferencia Bancaria' OR [MetodoPago]='Tarjeta de Crédito/Débito' OR [MetodoPago]='Tarjeta de Débito' OR [MetodoPago]='Tarjeta de Crédito' OR [MetodoPago]='Efectivo');
 GO
 IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_Pagos_Monto' AND parent_object_id = OBJECT_ID(N'[dbo].[Pagos]'))
     ALTER TABLE [dbo].[Pagos] WITH CHECK ADD CONSTRAINT [CK_Pagos_Monto] CHECK ([Monto]>(0));
