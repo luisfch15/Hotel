@@ -205,9 +205,11 @@ namespace Hotel.Interfaz.Formularios
                 return;
             }
 
-            // Filtro estricto: solo habitaciones activas cuyo estado operativo actual sea exactamente 'Disponible'
+            // Permite habitaciones activas en estado 'Disponible' o 'Reservada' sin traslape en las fechas elegidas
             _disponiblesBase = (resp.Data ?? Enumerable.Empty<ETHabitacione>())
-                .Where(h => h.Activo && string.Equals(h.EstadoOperativo, "Disponible", StringComparison.OrdinalIgnoreCase))
+                .Where(h => h.Activo &&
+                    (string.Equals(h.EstadoOperativo, "Disponible", StringComparison.OrdinalIgnoreCase) ||
+                     string.Equals(h.EstadoOperativo, "Reservada", StringComparison.OrdinalIgnoreCase)))
                 .ToList();
 
             AplicarFiltrosAmenidades();
@@ -286,7 +288,7 @@ namespace Hotel.Interfaz.Formularios
                 {
                     Text = h.EstadoOperativo,
                     Font = new Font("Segoe UI", 7.5F, FontStyle.Bold),
-                    ForeColor = TemaMinimalista.Exito,
+                    ForeColor = TemaMinimalista.ColorEstadoHabitacion(h.EstadoOperativo),
                     Location = new Point(146, 12),
                     Size = new Size(74, 15),
                     TextAlign = ContentAlignment.TopRight

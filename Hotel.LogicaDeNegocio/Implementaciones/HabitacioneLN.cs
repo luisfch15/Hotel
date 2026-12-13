@@ -250,12 +250,12 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
                     cantidadHuespedes = 1;
 
                 // Ejecutado directamente en SQL Server mediante IQueryable con regla [fechaEntrada, fechaSalida)
-                // Solo habitaciones activas cuyo estado operativo actual sea estrictamente 'Disponible'
+                // Permite habitaciones activas en estado 'Disponible' o 'Reservada' (el traslape de fechas se filtra abajo)
                 var query = _unidadDeTrabajo.THabitacione
                     .Consultar(new List<string> { "TipoHabitacion", "Reservaciones" })
                     .Where(h =>
                         h.Activo &&
-                        h.EstadoOperativo == "Disponible" &&
+                        (h.EstadoOperativo == "Disponible" || h.EstadoOperativo == "Reservada") &&
                         (!tipoHabitacionId.HasValue || tipoHabitacionId == 0 || h.TipoHabitacionId == tipoHabitacionId.Value) &&
                         (h.TipoHabitacion.CapacidadAdultos + h.TipoHabitacion.CapacidadNinos) >= cantidadHuespedes &&
                         !h.Reservaciones.Any(r =>

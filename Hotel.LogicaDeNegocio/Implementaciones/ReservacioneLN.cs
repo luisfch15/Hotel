@@ -138,7 +138,8 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
                 }
 
                 var habitacion = habResp.Data;
-                if (!string.Equals(habitacion.EstadoOperativo, "Disponible", StringComparison.OrdinalIgnoreCase))
+                if (!string.Equals(habitacion.EstadoOperativo, "Disponible", StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(habitacion.EstadoOperativo, "Reservada", StringComparison.OrdinalIgnoreCase))
                 {
                     _unidadDeTrabajo.RollBack();
                     return Result<ETReservacione>.Fail($"La habitación {habitacion.Numero} no se puede reservar porque su estado actual es '{habitacion.EstadoOperativo}'.");
@@ -236,6 +237,17 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
                 {
                     _unidadDeTrabajo.RollBack();
                     return Result<ETReservacione>.Fail(resp.Error);
+                }
+
+                if (string.Equals(habitacion.EstadoOperativo, "Disponible", StringComparison.OrdinalIgnoreCase))
+                {
+                    habitacion.EstadoOperativo = "Reservada";
+                    var modHab = await _unidadDeTrabajo.THabitacione.ModificarAsync(habitacion);
+                    if (!modHab.Success)
+                    {
+                        _unidadDeTrabajo.RollBack();
+                        return Result<ETReservacione>.Fail(modHab.Error);
+                    }
                 }
 
                 _unidadDeTrabajo.CompletarTran();
@@ -394,12 +406,22 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
                     var habResp = await _unidadDeTrabajo.THabitacione.ObtenerEntidadAsync(h => h.Id == obDatos.HabitacionId);
                     if (habResp.Data != null && string.Equals(habResp.Data.EstadoOperativo, "Reservada", StringComparison.OrdinalIgnoreCase))
                     {
-                        habResp.Data.EstadoOperativo = "Disponible";
-                        var modHab = await _unidadDeTrabajo.THabitacione.ModificarAsync(habResp.Data);
-                        if (!modHab.Success)
+                        bool tieneOtrasActivas = await _unidadDeTrabajo.TReservacione.Consultar()
+                            .AnyAsync(r =>
+                                r.Id != obDatos.Id &&
+                                r.HabitacionId == obDatos.HabitacionId &&
+                                r.Estado != "Cancelada" &&
+                                r.Estado != "Completada");
+
+                        if (!tieneOtrasActivas)
                         {
-                            _unidadDeTrabajo.RollBack();
-                            return Result<ETReservacione>.Fail(modHab.Error);
+                            habResp.Data.EstadoOperativo = "Disponible";
+                            var modHab = await _unidadDeTrabajo.THabitacione.ModificarAsync(habResp.Data);
+                            if (!modHab.Success)
+                            {
+                                _unidadDeTrabajo.RollBack();
+                                return Result<ETReservacione>.Fail(modHab.Error);
+                            }
                         }
                     }
                 }
