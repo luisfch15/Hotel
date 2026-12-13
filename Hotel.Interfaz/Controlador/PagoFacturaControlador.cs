@@ -5,6 +5,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.Interfaz.Controlador
 {
+    /// <summary>
+    /// Controlador HTTP para pagos, ingresos por periodo y emisión/consulta de facturas.
+    /// </summary>
     public class PagoFacturaControlador : ApiClientBase
     {
         public PagoFacturaControlador(IConfiguration configuration) : base(configuration) { }

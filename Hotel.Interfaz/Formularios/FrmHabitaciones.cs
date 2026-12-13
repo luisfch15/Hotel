@@ -5,6 +5,10 @@ using Hotel.Interfaz.Sesion;
 
 namespace Hotel.Interfaz.Formularios
 {
+    /// <summary>
+    /// Mapa visual y gestión del inventario de habitaciones y su estado operativo.
+    /// Utilizada por Administrador, Recepción y Limpieza (con permisos limitados a estado y observaciones).
+    /// </summary>
     public partial class FrmHabitaciones : Form
     {
         private readonly HabitacionControlador _habCtrl;
@@ -71,6 +75,7 @@ namespace Hotel.Interfaz.Formularios
         private void btnLimpiar_Click(object? sender, EventArgs e) => Limpiar();
         private async void btnEliminar_Click(object? sender, EventArgs e) => await EliminarAsync();
 
+        // Carga en paralelo los tipos de habitación y el inventario para poblar el mapa visual
         private async Task CargarDatosAsync()
         {
             if (_ocupado) return;
@@ -136,6 +141,7 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        // Reconstruye dinámicamente las tarjetas del mapa aplicando el filtro de estado operativo
         private void RenderizarMapa()
         {
             flowMapa.SuspendLayout();
@@ -222,6 +228,9 @@ namespace Hotel.Interfaz.Formularios
             txtObservaciones.Clear();
         }
 
+        /// <summary>
+        /// Valida número único y tipo asignado para registrar o actualizar la habitación seleccionada.
+        /// </summary>
         private async Task GuardarAsync(bool esNuevo)
         {
             if (_ocupado) return;
@@ -288,6 +297,7 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        // Impide eliminar habitaciones ocupadas o reservadas antes de confirmar el borrado
         private async Task EliminarAsync()
         {
             if (_ocupado || _sesion.EsLimpieza) return;

@@ -5,6 +5,10 @@ using Hotel.Interfaz.Sesion;
 
 namespace Hotel.Interfaz.Formularios
 {
+    /// <summary>
+    /// Gestión de reservaciones: consulta de disponibilidad, cotización, alta, pago de anticipo y cancelación.
+    /// Utilizada por Administrador y Recepción (todas las reservas) y por Cliente (solo sus propias reservas).
+    /// </summary>
     public partial class FrmNuevaReservacion : Form
     {
         private readonly HabitacionControlador _habCtrl;
@@ -101,6 +105,7 @@ namespace Hotel.Interfaz.Formularios
                 InvalidarDisponibilidadPorCambio();
         }
 
+        // Invalida la lista de disponibles cuando cambian fechas, huéspedes o tipo para evitar cotizar datos obsoletos
         private void InvalidarDisponibilidadPorCambio()
         {
             _habSeleccionada = null;
@@ -111,6 +116,9 @@ namespace Hotel.Interfaz.Formularios
             ActualizarCotizacion();
         }
 
+        /// <summary>
+        /// Carga catálogos iniciales, restringe el selector de cliente según el rol y ejecuta la primera búsqueda.
+        /// </summary>
         private async Task CargarInicialAsync()
         {
             if (_ocupado) return;
@@ -193,6 +201,7 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        // Consulta en la API las habitaciones libres para el rango de fechas, capacidad y tipo seleccionados
         private async Task BuscarDisponiblesInternoAsync()
         {
             int huespedes = (int)(numAdultos.Value + numNinos.Value);
@@ -373,6 +382,9 @@ namespace Hotel.Interfaz.Formularios
             flowDisponibles.ResumeLayout();
         }
 
+        /// <summary>
+        /// Calcula la proyección de noches, subtotal, IVA (13%), total estimado y anticipo mínimo (30%).
+        /// </summary>
         private void ActualizarCotizacion()
         {
             if (_habSeleccionada == null)
@@ -406,6 +418,9 @@ namespace Hotel.Interfaz.Formularios
                 $"Anticipo mínimo (30%): {anticipo:C2}";
         }
 
+        /// <summary>
+        /// Crea la reservación en estado 'Pendiente Pago' y, si es huésped, ofrece abrir el modal de anticipo.
+        /// </summary>
         private async Task ConfirmarReservacionAsync()
         {
             if (_ocupado) return;
@@ -649,6 +664,7 @@ namespace Hotel.Interfaz.Formularios
                 $"{r.Codigo} · {numHab} · Estado: {r.Estado} · Total: {r.CostoTotal:C2} · Pagado: {r.TotalPagado:C2} · Saldo: {r.SaldoPendiente:C2}";
         }
 
+        // Cancela una reservación que aún no está en curso ni completada, llevando su saldo pendiente a cero
         private async Task CancelarSeleccionadaAsync()
         {
             if (_ocupado) return;
@@ -744,6 +760,7 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        // Abre el diálogo de pago de anticipo/abono para la reservación seleccionada por el huésped
         private async Task PagarAnticipoSeleccionadaAsync()
         {
             if (_ocupado) return;

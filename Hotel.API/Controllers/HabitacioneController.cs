@@ -9,6 +9,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.API.Controllers
 {
+    /// <summary>
+    /// Controlador REST para el catálogo de habitaciones y consultas de disponibilidad por fechas.
+    /// </summary>
     [ApiController]
     [Route("api/[controller]")]
     public class HabitacioneController : ControllerBase
@@ -78,6 +81,7 @@ namespace Hotel.API.Controllers
             return resultado.Success ? Ok(resultado) : BadRequest(resultado);
         }
 
+        /// <summary>Consulta habitaciones activas disponibles en un rango de fechas sin traslapes.</summary>
         [HttpGet("Disponibles")]
         public async Task<ActionResult<Result<IEnumerable<ETHabitacione>>>> Disponibles(
             [FromQuery] DateTime fechaEntrada,

@@ -14,6 +14,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.LogicaDeNegocio.Implementaciones
 {
+    /// <summary>
+    /// Gestiona el registro de pagos sobre reservaciones, la actualización de saldos y el reporte de ingresos por período.
+    /// </summary>
     public class PagoLN : BaseLN<PagoLN>, IPagoLN
     {
         public PagoLN(
@@ -41,6 +44,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Impide la eliminación física de pagos que ya se encuentran en estado Confirmado.
+        /// </summary>
         public async Task<Result<bool>> EliminarAsync(ETPago obDatos)
         {
             Result<bool> resultado = new Result<bool>();
@@ -69,6 +75,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Registra un pago en transacción validando el saldo pendiente, actualiza el balance, confirma la reservación si cubre el anticipo y marca la factura como pagada al liquidarse.
+        /// </summary>
         public async Task<Result<ETPago>> InsertarAsync(ETPago obDatos)
         {
             Result<ETPago> resultado = new Result<ETPago>();
@@ -234,6 +243,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Modifica un pago no confirmado validando el monto, el método de pago y la unicidad del comprobante.
+        /// </summary>
         public async Task<Result<ETPago>> ModificarAsync(ETPago obDatos)
         {
             Result<ETPago> resultado = new Result<ETPago>();
@@ -302,6 +314,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Calcula el resumen de ingresos de pagos confirmados agrupados por año, mes y método de pago en un rango opcional de fechas.
+        /// </summary>
         public async Task<Result<IEnumerable<IngresoPeriodoDTO>>> IngresosPorPeriodoAsync(DateTime? fechaInicio = null, DateTime? fechaFin = null)
         {
             Result<IEnumerable<IngresoPeriodoDTO>> resultado = new Result<IEnumerable<IngresoPeriodoDTO>>();

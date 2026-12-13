@@ -11,6 +11,9 @@ namespace Hotel.Interfaz.Sesion
         Limpieza
     }
 
+    /// <summary>
+    /// Mantiene en memoria el usuario autenticado, su rol y los permisos de acceso a cada módulo del sistema.
+    /// </summary>
     public class SesionActual
     {
         public ETUsuario? Usuario { get; private set; }
@@ -19,6 +22,7 @@ namespace Hotel.Interfaz.Sesion
 
         public bool EstaAutenticado => Usuario != null && Rol != null;
 
+        /// <summary>Determina el perfil operativo del usuario a partir del nombre y tipo de interfaz de su rol.</summary>
         public TipoPerfil Perfil
         {
             get

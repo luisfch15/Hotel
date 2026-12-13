@@ -6,6 +6,10 @@ using Hotel.Interfaz.Controlador;
 
 namespace Hotel.Interfaz.Formularios
 {
+    /// <summary>
+    /// Modal de autorregistro que crea el perfil del huésped y su cuenta de usuario vinculada.
+    /// Utilizado por clientes nuevos desde la pantalla de inicio de sesión.
+    /// </summary>
     public partial class FrmRegistroCliente : Form
     {
         private readonly UsuarioControlador _usuarioCtrl;
@@ -80,6 +84,7 @@ namespace Hotel.Interfaz.Formularios
             await RegistrarAsync();
         }
 
+        // Determina si un rol corresponde a personal interno para excluirlo del autorregistro público
         private static bool EsRolAdmin(ETRole r)
         {
             var tipo = (r.TipoInterfaz ?? string.Empty).Trim();
@@ -98,6 +103,9 @@ namespace Hotel.Interfaz.Formularios
                 || nombre.Contains("Manten", StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Valida los datos del formulario, comprueba unicidad y registra el cliente junto con su usuario.
+        /// </summary>
         private async Task RegistrarAsync()
         {
             if (_ocupado) return;
@@ -166,6 +174,7 @@ namespace Hotel.Interfaz.Formularios
             {
                 MostrarCarga("Validando disponibilidad...");
 
+                // Resolución del rol de cliente activo y validación de duplicados antes de insertar
                 var rolesResp = await _usuarioCtrl.ListarRolesAsync();
                 if (!rolesResp.Success || rolesResp.Data == null)
                 {

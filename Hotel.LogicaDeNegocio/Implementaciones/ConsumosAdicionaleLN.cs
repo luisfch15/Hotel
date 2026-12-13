@@ -11,6 +11,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.LogicaDeNegocio.Implementaciones
 {
+    /// <summary>
+    /// Gestiona los consumos adicionales (minibar y otros cargos) sincronizando de forma transaccional los totales de la reservación.
+    /// </summary>
     public class ConsumosAdicionaleLN : BaseLN<ConsumosAdicionaleLN>, IConsumosAdicionaleLN
     {
         public ConsumosAdicionaleLN(
@@ -38,6 +41,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Elimina un consumo adicional en transacción y revierte su monto en los totales y saldo pendiente de la reservación.
+        /// </summary>
         public async Task<Result<bool>> EliminarAsync(ETConsumosAdicionale obDatos)
         {
             Result<bool> resultado = new Result<bool>();
@@ -99,6 +105,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Registra un consumo adicional en transacción sobre una reservación activa, calcula el subtotal y actualiza el costo y saldo pendiente.
+        /// </summary>
         public async Task<Result<ETConsumosAdicionale>> InsertarAsync(ETConsumosAdicionale obDatos)
         {
             Result<ETConsumosAdicionale> resultado = new Result<ETConsumosAdicionale>();
@@ -196,6 +205,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Modifica un consumo adicional en transacción y ajusta el costo total y saldo pendiente de la reservación según la diferencia de subtotal.
+        /// </summary>
         public async Task<Result<ETConsumosAdicionale>> ModificarAsync(ETConsumosAdicionale obDatos)
         {
             Result<ETConsumosAdicionale> resultado = new Result<ETConsumosAdicionale>();

@@ -4,6 +4,10 @@ using Hotel.Interfaz.Sesion;
 
 namespace Hotel.Interfaz.Formularios
 {
+    /// <summary>
+    /// Pantalla de inicio de sesión para autenticar cuentas y abrir el registro de nuevos huéspedes.
+    /// Acceso público para todos los roles antes de ingresar al sistema.
+    /// </summary>
     public partial class FrmLogin : Form
     {
         private readonly UsuarioControlador _usuarioCtrl;
@@ -48,6 +52,7 @@ namespace Hotel.Interfaz.Formularios
             Cursor = Cursors.Default;
         }
 
+        // Impide cerrar la ventana mientras una solicitud de autenticación está en curso
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             if (_ocupado && e.CloseReason == CloseReason.UserClosing)
@@ -81,6 +86,9 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        /// <summary>
+        /// Valida las credenciales contra la API e inicializa la sesión activa si el acceso es exitoso.
+        /// </summary>
         private async Task IniciarSesionAsync()
         {
             if (_ocupado) return;

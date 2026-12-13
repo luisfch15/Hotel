@@ -6,6 +6,10 @@ using Hotel.Interfaz.Controlador;
 
 namespace Hotel.Interfaz.Formularios
 {
+    /// <summary>
+    /// Módulo de reportes de ocupación, ingresos, platillos más solicitados, reservaciones y pedidos con exportación.
+    /// Utilizado exclusivamente por el rol Administrador.
+    /// </summary>
     public partial class FrmReportesOcupacion : Form
     {
         private readonly ReservacionControlador _resCtrl;
@@ -71,6 +75,9 @@ namespace Hotel.Interfaz.Formularios
         private void FiltroReservas_Changed(object? sender, EventArgs e) => RefrescarReporteReservas();
         private void FiltroPedidos_Changed(object? sender, EventArgs e) => RefrescarReportePedidos();
 
+        /// <summary>
+        /// Consulta en paralelo los endpoints de analítica y listados operativos para poblar todas las pestañas.
+        /// </summary>
         private async Task GenerarReportesAsync()
         {
             if (_ocupado) return;
@@ -147,6 +154,7 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        // Aplica los filtros locales de rango de fechas y estado sobre el reporte de reservaciones
         private void RefrescarReporteReservas()
         {
             if (dtpDesdeRes.Value.Date > dtpHastaRes.Value.Date)
@@ -179,6 +187,7 @@ namespace Hotel.Interfaz.Formularios
             }).ToList();
         }
 
+        // Aplica los filtros locales de rango de fechas y estado sobre el reporte de pedidos de restaurante
         private void RefrescarReportePedidos()
         {
             if (dtpDesdePed.Value.Date > dtpHastaPed.Value.Date)
@@ -210,6 +219,9 @@ namespace Hotel.Interfaz.Formularios
             }).ToList();
         }
 
+        /// <summary>
+        /// Exporta la tabla de la pestaña activa a Excel (.xlsx con totales y formato) o CSV compatible.
+        /// </summary>
         private void ExportarTablaActualCsv()
         {
             string filtroAnio = numAnio.Value > 0 ? numAnio.Value.ToString() : "Todos";

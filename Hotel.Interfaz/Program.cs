@@ -15,6 +15,7 @@ namespace Hotel.Interfaz
         [STAThread]
         static void Main()
         {
+            // Formato monetario en colones costarricenses (₡) para toda la aplicación WinForms
             var culturaCR = new CultureInfo("es-CR");
             culturaCR.NumberFormat.CurrencySymbol = "₡";
             CultureInfo.DefaultThreadCurrentCulture = culturaCR;
@@ -24,6 +25,7 @@ namespace Hotel.Interfaz
 
             var host = CreateHostBuilder().Build();
 
+            // Ciclo principal: permite cerrar sesión y volver al login sin cerrar el proceso
             while (true)
             {
                 using var login = host.Services.GetRequiredService<FrmLogin>();

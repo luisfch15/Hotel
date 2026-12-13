@@ -4,6 +4,10 @@ using Hotel.Interfaz.Sesion;
 
 namespace Hotel.Interfaz.Formularios
 {
+    /// <summary>
+    /// Gestión del menú del restaurante (platillos y categorías) y monitoreo de la cola de comandas en tiempo real.
+    /// Utilizada por Administrador (control total) y Cocina (consulta y avance de estados de comandas).
+    /// </summary>
     public partial class FrmPlatillos : Form
     {
         private readonly RestauranteControlador _restCtrl;
@@ -175,6 +179,9 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        /// <summary>
+        /// Carga catálogo gastronómico, comandas y referencias de reservas/habitaciones para la vista operativa.
+        /// </summary>
         private async Task CargarTodoAsync(bool silencioso, bool forzar = false)
         {
             if (_cargando && !forzar) return;
@@ -244,6 +251,7 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        // Actualización periódica en segundo plano de las comandas para detectar nuevos pedidos sin recargar el catálogo
         private async Task RefrescarSoloComandasAsync()
         {
             if (_cargando) return;
@@ -275,6 +283,7 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        // Ordena la cola priorizando pedidos activos (Recibido, En Cocina, En Camino) por hora deseada de entrega
         private static List<ETPedidosRestaurante> OrdenarColaCocina(IEnumerable<ETPedidosRestaurante> pedidos)
         {
             static int Prioridad(string? estado) => (estado ?? string.Empty).ToLowerInvariant() switch
@@ -466,6 +475,7 @@ namespace Hotel.Interfaz.Formularios
             ActualizarBotonesEstado(ped.EstadoPedido);
         }
 
+        // Habilita únicamente las transiciones de estado válidas según el flujo de cocina
         private void ActualizarBotonesEstado(string? estado)
         {
             if (string.IsNullOrWhiteSpace(estado))
@@ -512,6 +522,7 @@ namespace Hotel.Interfaz.Formularios
             chkActivo.Checked = true;
         }
 
+        // Valida y guarda un platillo en el menú (restringido al rol Administrador)
         private async Task GuardarPlatilloAsync(bool esNuevo)
         {
             if (_ocupado || _sesion.EsCocina) return;
@@ -563,6 +574,7 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        // Impide eliminar platillos referenciados en pedidos existentes para conservar integridad histórica
         private async Task EliminarPlatilloAsync()
         {
             if (_ocupado || _sesion.EsCocina) return;
@@ -716,6 +728,7 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        // Avanza o cancela el estado de la comanda seleccionada y refresca la cola de cocina
         private async Task CambiarEstadoSeleccionadoAsync(string nuevoEstado)
         {
             if (_ocupado) return;

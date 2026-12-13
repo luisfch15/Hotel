@@ -3,6 +3,10 @@ using Hotel.Interfaz.Controlador;
 
 namespace Hotel.Interfaz.Formularios
 {
+    /// <summary>
+    /// Catálogo para administrar tipos de habitación, capacidades, tarifas base por noche y recargos.
+    /// Utilizado exclusivamente por el rol Administrador.
+    /// </summary>
     public partial class FrmTipoHabitacion : Form
     {
         private readonly HabitacionControlador _habCtrl;
@@ -52,6 +56,7 @@ namespace Hotel.Interfaz.Formularios
                 Seleccionar(_tipos[e.RowIndex]);
         }
 
+        // Consulta el catálogo de tipos de habitación y lo enlaza a la tabla
         private async Task CargarAsync()
         {
             if (_ocupado) return;
@@ -112,6 +117,9 @@ namespace Hotel.Interfaz.Formularios
             chkActivo.Checked = true;
         }
 
+        /// <summary>
+        /// Valida nombre único y tarifas para insertar o actualizar un tipo de habitación.
+        /// </summary>
         private async Task GuardarAsync(bool esNuevo)
         {
             if (_ocupado) return;
@@ -172,6 +180,7 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        // Solicita confirmación y elimina el tipo de habitación seleccionado
         private async Task EliminarAsync()
         {
             if (_ocupado) return;

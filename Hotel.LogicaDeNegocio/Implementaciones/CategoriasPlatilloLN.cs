@@ -12,6 +12,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.LogicaDeNegocio.Implementaciones
 {
+    /// <summary>
+    /// Gestiona la lógica de negocio de las categorías de platillos del restaurante.
+    /// </summary>
     public class CategoriasPlatilloLN : BaseLN<CategoriasPlatilloLN>, ICategoriasPlatilloLN
     {
         public CategoriasPlatilloLN(
@@ -56,6 +59,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return null;
         }
 
+        /// <summary>
+        /// Elimina una categoría siempre que no tenga platillos asociados.
+        /// </summary>
         public async Task<Result<bool>> EliminarAsync(ETCategoriasPlatillo obDatos)
         {
             Result<bool> resultado = new Result<bool>();
@@ -86,6 +92,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Crea una nueva categoría validando sus datos y la unicidad del nombre.
+        /// </summary>
         public async Task<Result<ETCategoriasPlatillo>> InsertarAsync(ETCategoriasPlatillo obDatos)
         {
             Result<ETCategoriasPlatillo> resultado = new Result<ETCategoriasPlatillo>();
@@ -132,6 +141,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Actualiza una categoría verificando su existencia y que el nombre no se repita en otro registro.
+        /// </summary>
         public async Task<Result<ETCategoriasPlatillo>> ModificarAsync(ETCategoriasPlatillo obDatos)
         {
             Result<ETCategoriasPlatillo> resultado = new Result<ETCategoriasPlatillo>();

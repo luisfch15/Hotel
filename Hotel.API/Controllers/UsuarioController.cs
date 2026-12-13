@@ -9,6 +9,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.API.Controllers
 {
+    /// <summary>
+    /// Controlador REST para administración de usuarios, autenticación y cambio seguro de contraseña.
+    /// </summary>
     [ApiController]
     [Route("api/[controller]")]
     public class UsuarioController : ControllerBase
@@ -78,6 +81,7 @@ namespace Hotel.API.Controllers
             return resultado.Success ? Ok(resultado) : BadRequest(resultado);
         }
 
+        /// <summary>Valida credenciales en el servidor y devuelve el usuario autenticado sin exponer el hash.</summary>
         [HttpPost("Autenticar")]
         public async Task<ActionResult<Result<ETUsuario>>> Autenticar([FromBody] LoginRequestDTO solicitud)
         {
@@ -88,6 +92,7 @@ namespace Hotel.API.Controllers
             return resultado.Success ? Ok(resultado) : BadRequest(resultado);
         }
 
+        /// <summary>Verifica la contraseña actual y actualiza el hash SHA-256 del usuario.</summary>
         [HttpPost("CambiarPassword")]
         public async Task<ActionResult<Result<bool>>> CambiarPassword([FromBody] CambioPasswordDTO solicitud)
         {

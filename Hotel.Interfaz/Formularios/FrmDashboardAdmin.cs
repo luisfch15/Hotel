@@ -3,6 +3,10 @@ using Hotel.Interfaz.Sesion;
 
 namespace Hotel.Interfaz.Formularios
 {
+    /// <summary>
+    /// Panel resumen con indicadores de habitaciones, ingresos confirmados, accesos rápidos y reservas recientes.
+    /// Utilizado por los roles Administrador y Recepción.
+    /// </summary>
     public partial class FrmDashboardAdmin : Form
     {
         private readonly HabitacionControlador _habCtrl;
@@ -25,6 +29,7 @@ namespace Hotel.Interfaz.Formularios
             _pagoCtrl = pagoCtrl;
             _sesion = sesion;
 
+            // Oculta accesos directos a módulos que el rol actual no tiene permitidos
             btnNuevaReserva.Visible = _sesion.PuedeVerReservaciones;
             btnCheckInOut.Visible = _sesion.PuedeHacerCheckInOut;
             btnMapaHab.Visible = _sesion.PuedeVerHabitaciones;
@@ -63,6 +68,9 @@ namespace Hotel.Interfaz.Formularios
         private void btnMapaHab_Click(object? sender, EventArgs e) => NavegarA?.Invoke("Habitaciones");
         private void btnReportes_Click(object? sender, EventArgs e) => NavegarA?.Invoke("Reportes");
 
+        /// <summary>
+        /// Consulta en paralelo habitaciones, reservaciones y pagos confirmados para calcular los KPIs del panel.
+        /// </summary>
         private async Task CargarDashboardAsync()
         {
             if (_ocupado) return;

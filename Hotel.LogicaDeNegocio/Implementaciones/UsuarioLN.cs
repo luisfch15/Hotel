@@ -16,6 +16,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.LogicaDeNegocio.Implementaciones
 {
+    /// <summary>
+    /// Gestiona cuentas de usuario, autenticación, cifrado de contraseñas con SHA-256 y protección del último administrador activo.
+    /// </summary>
     public class UsuarioLN : BaseLN<UsuarioLN>, IUsuarioLN
     {
         public UsuarioLN(
@@ -25,6 +28,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
         {
         }
 
+        /// <summary>
+        /// Limpia el hash de contraseña antes de devolver el DTO fuera de la capa de negocio.
+        /// </summary>
         private static ETUsuario? Sanitizar(ETUsuario? dto)
         {
             if (dto != null) dto.PasswordHash = string.Empty;
@@ -47,6 +53,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
         private static string GenerarHashSha256(string texto)
             => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(texto)));
 
+        /// <summary>
+        /// Valida la contraseña ingresada contra el hash SHA-256 (Hex o Base64) almacenado, o texto plano heredado.
+        /// </summary>
         private static bool VerificarPasswordServidor(string ingresada, string? almacenada)
         {
             if (string.IsNullOrEmpty(ingresada) || string.IsNullOrEmpty(almacenada))
@@ -121,6 +130,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return null;
         }
 
+        /// <summary>
+        /// Determina si el usuario indicado es el único administrador activo restante en el sistema.
+        /// </summary>
         private async Task<bool> EsUltimoAdminActivoAsync(int usuarioId)
         {
             var rolesAdminIds = await _unidadDeTrabajo.TRole.Consultar()
@@ -136,6 +148,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return otrosAdminsActivos == 0;
         }
 
+        /// <summary>
+        /// Autentica un usuario activo con rol vigente por nombre de usuario o correo, verifica su contraseña y actualiza el último acceso.
+        /// </summary>
         public async Task<Result<ETUsuario>> AutenticarAsync(string nombreUsuarioOEmail, string password)
         {
             Result<ETUsuario> resultado = new Result<ETUsuario>();
@@ -176,6 +191,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Verifica la contraseña actual del usuario y actualiza su credencial almacenándola como hash SHA-256.
+        /// </summary>
         public async Task<Result<bool>> CambiarPasswordAsync(int usuarioId, string passwordActual, string passwordNueva)
         {
             Result<bool> resultado = new Result<bool>();
@@ -230,6 +248,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Elimina una cuenta impidiendo borrar al último administrador activo o usuarios con historial operativo.
+        /// </summary>
         public async Task<Result<bool>> EliminarAsync(ETUsuario obDatos)
         {
             Result<bool> resultado = new Result<bool>();
@@ -273,6 +294,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Registra un usuario validando rol activo, unicidad de usuario/correo/cliente, aplica hash SHA-256 a la contraseña y sanitiza la respuesta.
+        /// </summary>
         public async Task<Result<ETUsuario>> InsertarAsync(ETUsuario obDatos)
         {
             Result<ETUsuario> resultado = new Result<ETUsuario>();
@@ -343,6 +367,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Modifica un usuario protegiendo al último administrador activo frente a desactivación o cambio de rol y re-hasheando la contraseña solo si cambia.
+        /// </summary>
         public async Task<Result<ETUsuario>> ModificarAsync(ETUsuario obDatos)
         {
             Result<ETUsuario> resultado = new Result<ETUsuario>();

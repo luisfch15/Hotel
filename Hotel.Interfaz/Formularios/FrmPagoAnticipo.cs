@@ -6,6 +6,10 @@ using Hotel.Interfaz.Sesion;
 
 namespace Hotel.Interfaz.Formularios
 {
+    /// <summary>
+    /// Diálogo modal para que el huésped realice pagos de anticipo o abonos a una reservación pendiente.
+    /// Utilizado por el rol Cliente (Huésped) desde el módulo de reservaciones.
+    /// </summary>
     public partial class FrmPagoAnticipo : Form
     {
         private readonly PagoFacturaControlador _pagoCtrl;
@@ -47,6 +51,7 @@ namespace Hotel.Interfaz.Formularios
             ActualizarEtiquetasMonto();
         }
 
+        // Calcula el monto restante para cubrir el anticipo mínimo requerido (30%) sin exceder el saldo pendiente
         public static decimal CalcularAnticipoPendiente(ETReservacione r)
         {
             var restante = r.MontoAnticipoRequerido - r.TotalPagado;
@@ -135,6 +140,9 @@ namespace Hotel.Interfaz.Formularios
             await PagarAsync();
         }
 
+        /// <summary>
+        /// Valida los datos de tarjeta o comprobante bancario y devuelve una referencia segura para almacenar.
+        /// </summary>
         private string? ValidarYObtenerReferencia()
         {
             if (EsPagoConTarjeta)
@@ -181,6 +189,9 @@ namespace Hotel.Interfaz.Formularios
             return comprobante;
         }
 
+        /// <summary>
+        /// Valida el monto a abonar, registra el pago confirmado en la API e informa si la reserva quedó confirmada.
+        /// </summary>
         private async Task PagarAsync()
         {
             if (_procesando) return;

@@ -12,6 +12,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.LogicaDeNegocio.Implementaciones
 {
+    /// <summary>
+    /// Gestiona las temporadas tarifarias, sus factores multiplicadores y la prevención de traslapes entre temporadas activas.
+    /// </summary>
     public class TemporadaLN : BaseLN<TemporadaLN>, ITemporadaLN
     {
         public TemporadaLN(
@@ -68,6 +71,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return null;
         }
 
+        /// <summary>
+        /// Elimina una temporada únicamente si no tiene reservaciones asociadas.
+        /// </summary>
         public async Task<Result<bool>> EliminarAsync(ETTemporada obDatos)
         {
             Result<bool> resultado = new Result<bool>();
@@ -98,6 +104,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Registra una temporada validando rango de fechas, factor multiplicador y ausencia de traslape con otras temporadas activas.
+        /// </summary>
         public async Task<Result<ETTemporada>> InsertarAsync(ETTemporada obDatos)
         {
             Result<ETTemporada> resultado = new Result<ETTemporada>();
@@ -147,6 +156,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Actualiza una temporada validando sus parámetros y evitando traslapes de fechas con otras temporadas activas.
+        /// </summary>
         public async Task<Result<ETTemporada>> ModificarAsync(ETTemporada obDatos)
         {
             Result<ETTemporada> resultado = new Result<ETTemporada>();

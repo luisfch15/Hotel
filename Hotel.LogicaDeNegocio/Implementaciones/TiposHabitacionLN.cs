@@ -12,6 +12,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.LogicaDeNegocio.Implementaciones
 {
+    /// <summary>
+    /// Gestiona los tipos de habitación, sus tarifas base por noche, recargos y capacidades de alojamiento.
+    /// </summary>
     public class TiposHabitacionLN : BaseLN<TiposHabitacionLN>, ITiposHabitacionLN
     {
         public TiposHabitacionLN(
@@ -68,6 +71,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return null;
         }
 
+        /// <summary>
+        /// Elimina un tipo de habitación siempre que no existan habitaciones asociadas a él.
+        /// </summary>
         public async Task<Result<bool>> EliminarAsync(ETTiposHabitacion obDatos)
         {
             Result<bool> resultado = new Result<bool>();
@@ -98,6 +104,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Crea un tipo de habitación validando tarifas, capacidades y unicidad del nombre.
+        /// </summary>
         public async Task<Result<ETTiposHabitacion>> InsertarAsync(ETTiposHabitacion obDatos)
         {
             Result<ETTiposHabitacion> resultado = new Result<ETTiposHabitacion>();
@@ -144,6 +153,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Modifica un tipo de habitación verificando validez de tarifas, capacidades y que el nombre no se duplique.
+        /// </summary>
         public async Task<Result<ETTiposHabitacion>> ModificarAsync(ETTiposHabitacion obDatos)
         {
             Result<ETTiposHabitacion> resultado = new Result<ETTiposHabitacion>();

@@ -12,6 +12,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.LogicaDeNegocio.Implementaciones
 {
+    /// <summary>
+    /// Gestiona la lógica de negocio de los acompañantes asociados a una reservación.
+    /// </summary>
     public class AcompanantesReservaLN : BaseLN<AcompanantesReservaLN>, IAcompanantesReservaLN
     {
         public AcompanantesReservaLN(
@@ -64,6 +67,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Registra un acompañante validando campos obligatorios, estado vigente de la reservación y documento único por reservación.
+        /// </summary>
         public async Task<Result<ETAcompanantesReserva>> InsertarAsync(ETAcompanantesReserva obDatos)
         {
             Result<ETAcompanantesReserva> resultado = new Result<ETAcompanantesReserva>();
@@ -138,6 +144,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Modifica los datos de un acompañante verificando que el número de documento no se duplique en la misma reservación.
+        /// </summary>
         public async Task<Result<ETAcompanantesReserva>> ModificarAsync(ETAcompanantesReserva obDatos)
         {
             Result<ETAcompanantesReserva> resultado = new Result<ETAcompanantesReserva>();

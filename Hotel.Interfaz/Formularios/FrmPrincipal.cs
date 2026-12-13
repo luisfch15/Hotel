@@ -4,6 +4,10 @@ using Hotel.Interfaz.Sesion;
 
 namespace Hotel.Interfaz.Formularios
 {
+    /// <summary>
+    /// Ventana principal con menú lateral colapsable y contenedor de vistas hijas.
+    /// Utilizada por todos los roles autenticados (Administrador, Recepción, Cocina, Limpieza y Cliente).
+    /// </summary>
     public partial class FrmPrincipal : Form
     {
         private readonly IServiceProvider _services;
@@ -22,6 +26,9 @@ namespace Hotel.Interfaz.Formularios
             ConfigurarSegunRol();
         }
 
+        /// <summary>
+        /// Ajusta título, insignia, opciones visibles del menú y pantalla inicial según el perfil en sesión.
+        /// </summary>
         private void ConfigurarSegunRol()
         {
             var perfil = _sesion.Perfil;
@@ -125,6 +132,9 @@ namespace Hotel.Interfaz.Formularios
             _btnActivo.Font = TemaMinimalista.FuenteNegrita;
         }
 
+        /// <summary>
+        /// Reemplaza el formulario embebido actual resolviendo la nueva sección mediante inyección de dependencias.
+        /// </summary>
         public void AbrirSeccion<TForm>(string titulo) where TForm : Form
         {
             lblTituloSeccion.Text = titulo;
@@ -169,6 +179,7 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        // Atajos de navegación disparados desde tarjetas o botones del dashboard y Mi Estadía
         private void NavegarDesdeDashboard(string destino)
         {
             switch (destino)
@@ -247,6 +258,7 @@ namespace Hotel.Interfaz.Formularios
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
         }
 
+        // Alterna entre barra lateral expandida y compacta mostrando tooltips cuando queda solo en iconos
         private void btnToggleMenu_Click(object? sender, EventArgs e)
         {
             _sidebarExpandido = !_sidebarExpandido;

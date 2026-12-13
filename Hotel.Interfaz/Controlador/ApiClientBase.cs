@@ -5,6 +5,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.Interfaz.Controlador
 {
+    /// <summary>
+    /// Cliente HTTP base para todos los controladores de la interfaz; gestiona URL base, llamadas REST y deserialización de Result&lt;T&gt;.
+    /// </summary>
     public abstract class ApiClientBase
     {
         protected readonly HttpClient _httpClient;
@@ -22,6 +25,7 @@ namespace Hotel.Interfaz.Controlador
 
             _urlBase = urlBase;
 
+            // Permite certificados de desarrollo únicamente para llamadas locales (loopback)
             var handler = new HttpClientHandler
             {
                 ServerCertificateCustomValidationCallback = (req, cert, chain, errors) =>

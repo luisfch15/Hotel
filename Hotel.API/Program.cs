@@ -7,6 +7,7 @@ using Hotel.Dominio.InterfazAD;
 using Hotel.Dominio.InterfazLN;
 using Hotel.LogicaDeNegocio.Implementaciones;
 
+// Configuración regional global en colones costarricenses (₡)
 var culturaCR = new CultureInfo("es-CR");
 culturaCR.NumberFormat.CurrencySymbol = "₡";
 CultureInfo.DefaultThreadCurrentCulture = culturaCR;
@@ -14,7 +15,7 @@ CultureInfo.DefaultThreadCurrentUICulture = culturaCR;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Controladores REST sin validación implícita estricta para propiedades de navegación opcionales
 builder.Services.AddControllers(options =>
     options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);
 

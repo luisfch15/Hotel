@@ -13,6 +13,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.LogicaDeNegocio.Implementaciones
 {
+    /// <summary>
+    /// Gestiona la emisión, consulta y control contable de las facturas definitivas asociadas a reservaciones.
+    /// </summary>
     public class FacturaLN : BaseLN<FacturaLN>, IFacturaLN
     {
         public FacturaLN(
@@ -42,6 +45,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Impide la eliminación física de facturas pagadas o que ya contienen líneas de detalle emitidas.
+        /// </summary>
         public async Task<Result<bool>> EliminarAsync(ETFactura obDatos)
         {
             Result<bool> resultado = new Result<bool>();
@@ -75,6 +81,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Emite en transacción la factura definitiva de una reservación completada, asigna consecutivo único y actualiza el total facturado del cliente.
+        /// </summary>
         public async Task<Result<ETFactura>> InsertarAsync(ETFactura obDatos)
         {
             Result<ETFactura> resultado = new Result<ETFactura>();
@@ -232,6 +241,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Modifica una factura no pagada validando montos, estado permitido y unicidad del número de factura.
+        /// </summary>
         public async Task<Result<ETFactura>> ModificarAsync(ETFactura obDatos)
         {
             Result<ETFactura> resultado = new Result<ETFactura>();

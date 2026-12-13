@@ -13,6 +13,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.LogicaDeNegocio.Implementaciones
 {
+    /// <summary>
+    /// Gestiona la lógica de negocio de los clientes del hotel, sus validaciones de identidad y restricciones de integridad.
+    /// </summary>
     public class ClienteLN : BaseLN<ClienteLN>, IClienteLN
     {
         public ClienteLN(
@@ -40,6 +43,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Normaliza y valida los datos obligatorios, tipo de documento, formato de correo, descuento y fecha de nacimiento del cliente.
+        /// </summary>
         private static string? ValidarDatosCliente(ETCliente obDatos)
         {
             if (string.IsNullOrWhiteSpace(obDatos.NumeroDocumento) ||
@@ -93,6 +99,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return null;
         }
 
+        /// <summary>
+        /// Elimina un cliente únicamente si no tiene reservaciones, facturas ni cuenta de usuario vinculada.
+        /// </summary>
         public async Task<Result<bool>> EliminarAsync(ETCliente obDatos)
         {
             Result<bool> resultado = new Result<bool>();
@@ -125,6 +134,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Registra un cliente nuevo validando sus datos y evitando duplicados por documento o correo electrónico.
+        /// </summary>
         public async Task<Result<ETCliente>> InsertarAsync(ETCliente obDatos)
         {
             Result<ETCliente> resultado = new Result<ETCliente>();
@@ -175,6 +187,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Actualiza un cliente existente preservando su fecha de registro y validando unicidad de documento y correo.
+        /// </summary>
         public async Task<Result<ETCliente>> ModificarAsync(ETCliente obDatos)
         {
             Result<ETCliente> resultado = new Result<ETCliente>();

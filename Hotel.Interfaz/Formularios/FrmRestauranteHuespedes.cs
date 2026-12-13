@@ -5,6 +5,10 @@ using Hotel.Interfaz.Sesion;
 
 namespace Hotel.Interfaz.Formularios
 {
+    /// <summary>
+    /// Menú gastronómico para huéspedes con carrito de pedidos (Salón o Room Service) y seguimiento en tiempo real.
+    /// Utilizada por el rol Cliente (Huésped).
+    /// </summary>
     public partial class FrmRestauranteHuespedes : Form
     {
         private sealed class ItemCarrito
@@ -118,6 +122,9 @@ namespace Hotel.Interfaz.Formularios
             await CargarMisPedidosAsync(silencioso: true);
         }
 
+        /// <summary>
+        /// Carga platillos disponibles, reservaciones habilitadas para pedir y el historial de pedidos del huésped.
+        /// </summary>
         private async Task CargarMenuAsync()
         {
             if (_ocupado) return;
@@ -302,6 +309,7 @@ namespace Hotel.Interfaz.Formularios
             chkRoomService.Text = "Room Service (enviar a habitación, +₡2,500)";
         }
 
+        // Renderiza las tarjetas del menú filtradas por categoría con acción directa para añadir al carrito
         private void RenderizarMenu()
         {
             flowMenu.SuspendLayout();
@@ -512,6 +520,7 @@ namespace Hotel.Interfaz.Formularios
             return dlg.ShowDialog(this) == DialogResult.OK ? txt.Text : null;
         }
 
+        // Actualiza la tabla del carrito, tiempo máximo estimado de preparación y total con recargo de Room Service
         private void ActualizarCarritoUI(int seleccionarIndice = -1)
         {
             dgvCarrito.DataSource = _carrito.Select(x => new
@@ -546,6 +555,9 @@ namespace Hotel.Interfaz.Formularios
                 : $"Total: {sub:C2}";
         }
 
+        /// <summary>
+        /// Valida carrito, reservación activa y hora deseada, registra el pedido hacia cocina y abre el seguimiento.
+        /// </summary>
         private async Task EnviarPedidoAsync()
         {
             if (_ocupado) return;
@@ -704,6 +716,7 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        // Muestra el detalle, barra de progreso y opción de cancelación (solo mientras el pedido está Recibido/Pendiente)
         private void MostrarSeguimiento(ETPedidosRestaurante? ped, Dictionary<int, ETReservacione> resPorId)
         {
             if (ped == null)
@@ -794,6 +807,7 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        // Solicita la cancelación del pedido seleccionado antes de que entre en preparación en cocina
         private async Task CancelarMiPedidoAsync()
         {
             if (_ocupado) return;

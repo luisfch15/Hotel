@@ -9,6 +9,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.API.Controllers
 {
+    /// <summary>
+    /// Controlador REST para reservaciones, operaciones de Check-In/Check-Out, saldo pendiente y resumen de ocupación.
+    /// </summary>
     [ApiController]
     [Route("api/[controller]")]
     public class ReservacioneController : ControllerBase
@@ -78,6 +81,7 @@ namespace Hotel.API.Controllers
             return resultado.Success ? Ok(resultado) : BadRequest(resultado);
         }
 
+        /// <summary>Registra el ingreso del huésped y marca la habitación como Ocupada.</summary>
         [HttpPost("CheckIn/{id:int}")]
         public async Task<ActionResult<Result<ETReservacione>>> CheckIn(int id, [FromQuery] string? codigoLlaveMagnetica = null)
         {
@@ -85,6 +89,7 @@ namespace Hotel.API.Controllers
             return resultado.Success ? Ok(resultado) : BadRequest(resultado);
         }
 
+        /// <summary>Cierra la estadía aplicando ajustes autorizados y pasa la habitación a En Limpieza.</summary>
         [HttpPost("CheckOut/{id:int}")]
         public async Task<ActionResult<Result<ETReservacione>>> CheckOut(
             int id,

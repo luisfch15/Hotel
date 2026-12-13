@@ -6,6 +6,9 @@ using System.Text;
 
 namespace Hotel.AccesoDatos
 {
+    /// <summary>
+    /// Extensiones para mapear dinámicamente un DbDataReader hacia una lista tipada mediante reflexión.
+    /// </summary>
     public static class DataReaderExtensions
     {
         public static IList<T> MapToList<T>(this DbDataReader dr)

@@ -5,6 +5,10 @@ using Hotel.Interfaz.Sesion;
 
 namespace Hotel.Interfaz.Formularios
 {
+    /// <summary>
+    /// Módulo operativo para gestionar pagos, Check-In, Check-Out y emisión de facturas detalladas.
+    /// Utilizado por los roles Administrador y Recepción.
+    /// </summary>
     public partial class FrmCheckInOut : Form
     {
         private readonly ReservacionControlador _resCtrl;
@@ -110,6 +114,9 @@ namespace Hotel.Interfaz.Formularios
                 MessageBox.Show("Esta reservación ya no tiene saldo pendiente.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
+        /// <summary>
+        /// Carga en paralelo reservaciones, catálogos auxiliares e historial de facturas para operar la vista.
+        /// </summary>
         private async Task CargarTodoAsync(bool enfocarPestanaSugerida = false)
         {
             if (_ocupado) return;
@@ -186,6 +193,7 @@ namespace Hotel.Interfaz.Formularios
             return $"Hab. #{habitacionId}";
         }
 
+        // Filtra reservaciones por estado operativo y búsqueda libre preservando la selección vigente
         private void FiltrarTabla(bool enfocarPestanaSugerida = false)
         {
             var filtroEstado = cboEstadoFiltro.SelectedItem?.ToString() ?? "Activas (Operación)";
@@ -319,6 +327,9 @@ namespace Hotel.Interfaz.Formularios
             btnVerComprobante.Enabled = false;
         }
 
+        /// <summary>
+        /// Carga pagos y pedidos de la reservación seleccionada y enfoca la pestaña correspondiente a su estado.
+        /// </summary>
         private async Task CargarDetallesSeleccionadaAsync(ETReservacione r, bool enfocarPestanaSugerida)
         {
             try
@@ -609,6 +620,9 @@ namespace Hotel.Interfaz.Formularios
             btnVerComprobante.Enabled = !string.Equals(r.Estado, "Cancelada", StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Construye el desglose de líneas de factura (hospedaje, recargos, descuentos, restaurante y ajustes).
+        /// </summary>
         private List<ETDetalleFactura> ConstruirLineasDetalle(ETReservacione r)
         {
             var lineas = new List<ETDetalleFactura>();
@@ -755,6 +769,9 @@ namespace Hotel.Interfaz.Formularios
             return lineas;
         }
 
+        /// <summary>
+        /// Valida monto y referencia de pago, registra el abono en la API y recarga el saldo de la reservación.
+        /// </summary>
         private async Task RegistrarPagoAsync()
         {
             if (_ocupado) return;
@@ -838,6 +855,9 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        /// <summary>
+        /// Verifica que la habitación esté lista y registra el ingreso del huésped con su llave magnética.
+        /// </summary>
         private async Task EjecutarCheckInAsync()
         {
             if (_ocupado) return;
@@ -890,6 +910,9 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        /// <summary>
+        /// Valida ajustes e inspección, advierte si existe saldo pendiente y finaliza la estadía pasando a limpieza.
+        /// </summary>
         private async Task EjecutarCheckOutAsync()
         {
             if (_ocupado) return;
@@ -973,6 +996,9 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        /// <summary>
+        /// Emite la factura definitiva de una reservación completada evitando duplicados por reservación.
+        /// </summary>
         private async Task EmitirFacturaAsync()
         {
             if (_ocupado || _seleccionada == null) return;
@@ -1052,6 +1078,7 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        // Genera una vista imprimible/copiable en texto plano con el detalle de la factura y pagos aplicados
         private void MostrarComprobanteDetallado()
         {
             if (_seleccionada == null) return;

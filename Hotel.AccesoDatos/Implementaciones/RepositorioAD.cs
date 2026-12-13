@@ -8,6 +8,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.AccesoDatos.Implementaciones
 {
+    /// <summary>
+    /// Repositorio genérico de Entity Framework Core para operaciones CRUD y consultas sobre cualquier entidad.
+    /// </summary>
     public class RepositorioAD<TEntity> : IRepositorioAD<TEntity> where TEntity : class
     {
         #region Atributos y Variables

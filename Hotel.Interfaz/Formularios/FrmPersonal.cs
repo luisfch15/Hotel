@@ -5,6 +5,10 @@ using Hotel.Interfaz.Sesion;
 
 namespace Hotel.Interfaz.Formularios
 {
+    /// <summary>
+    /// Administración de cuentas de personal del hotel y definición de puestos/roles de acceso.
+    /// Utilizada exclusivamente por el rol Administrador.
+    /// </summary>
     public partial class FrmPersonal : Form
     {
         private readonly UsuarioControlador _usuarioCtrl;
@@ -79,6 +83,7 @@ namespace Hotel.Interfaz.Formularios
                 && !nombre.Contains("Cocin", StringComparison.OrdinalIgnoreCase);
         }
 
+        // Carga roles y usuarios en paralelo para poblar las pestañas de personal y puestos
         private async Task CargarTodoAsync()
         {
             if (_ocupado) return;
@@ -144,6 +149,7 @@ namespace Hotel.Interfaz.Formularios
             return _roles.FirstOrDefault(r => r.Id == rolId)?.Nombre ?? $"Rol #{rolId}";
         }
 
+        // Filtra el listado por puesto, texto de búsqueda y opción de incluir o excluir cuentas de huéspedes
         private void FiltrarUsuarios()
         {
             int rolFiltroId = cboFiltroRol.SelectedValue is int id ? id : 0;
@@ -257,6 +263,9 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        /// <summary>
+        /// Valida formato, duplicidad y reglas de seguridad sobre la sesión propia antes de crear o editar una cuenta.
+        /// </summary>
         private async Task GuardarUsuarioAsync(bool esNuevo)
         {
             if (_ocupado) return;
@@ -407,6 +416,7 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        // Elimina la cuenta seleccionada impidiendo el borrado del usuario autenticado actualmente
         private async Task EliminarUsuarioAsync()
         {
             if (_ocupado) return;
@@ -488,6 +498,9 @@ namespace Hotel.Interfaz.Formularios
             lblFormRolTit.Text = "Nuevo Puesto / Rol";
         }
 
+        /// <summary>
+        /// Valida nombre único y protege el rol activo en sesión al crear o actualizar un puesto de trabajo.
+        /// </summary>
         private async Task GuardarRolAsync(bool esNuevo)
         {
             if (_ocupado) return;

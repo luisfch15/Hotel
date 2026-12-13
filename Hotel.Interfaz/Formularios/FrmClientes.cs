@@ -4,6 +4,10 @@ using Hotel.Interfaz.Controlador;
 
 namespace Hotel.Interfaz.Formularios
 {
+    /// <summary>
+    /// Pantalla de registro, búsqueda y mantenimiento de clientes y condiciones de cliente frecuente.
+    /// Utilizada por los roles Administrador y Recepción.
+    /// </summary>
     public partial class FrmClientes : Form
     {
         private readonly ClienteControlador _clienteCtrl;
@@ -58,6 +62,7 @@ namespace Hotel.Interfaz.Formularios
                 CargarEnFormulario(_clientes[e.RowIndex]);
         }
 
+        // Carga el listado completo de clientes desde la API y actualiza la tabla
         private async Task CargarClientesAsync()
         {
             if (_ocupado) return;
@@ -85,6 +90,7 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        // Filtra clientes por documento, nombre, apellidos o correo electrónico
         private async Task BuscarAsync()
         {
             if (_ocupado) return;
@@ -177,6 +183,9 @@ namespace Hotel.Interfaz.Formularios
             numDescuento.Value = 0;
         }
 
+        /// <summary>
+        /// Valida obligatoriedad, formatos y duplicidad de documento/correo antes de crear o actualizar un cliente.
+        /// </summary>
         private async Task GuardarAsync(bool esNuevo)
         {
             if (_ocupado) return;
@@ -287,6 +296,7 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        // Elimina el cliente seleccionado previa confirmación del usuario
         private async Task EliminarAsync()
         {
             if (_ocupado) return;

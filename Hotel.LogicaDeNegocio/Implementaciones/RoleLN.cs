@@ -12,6 +12,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.LogicaDeNegocio.Implementaciones
 {
+    /// <summary>
+    /// Gestiona los roles y perfiles de interfaz del sistema, protegiendo la integridad del rol Administrador.
+    /// </summary>
     public class RoleLN : BaseLN<RoleLN>, IRoleLN
     {
         public RoleLN(
@@ -70,6 +73,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
         private static bool EsRolAdministrador(Role rol)
             => (rol.Nombre ?? string.Empty).Contains("Admin", StringComparison.OrdinalIgnoreCase);
 
+        /// <summary>
+        /// Elimina un rol siempre que no sea el de Administrador ni tenga usuarios asignados.
+        /// </summary>
         public async Task<Result<bool>> EliminarAsync(ETRole obDatos)
         {
             Result<bool> resultado = new Result<bool>();
@@ -102,6 +108,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Registra un rol validando su tipo de interfaz permitido y la unicidad de su nombre.
+        /// </summary>
         public async Task<Result<ETRole>> InsertarAsync(ETRole obDatos)
         {
             Result<ETRole> resultado = new Result<ETRole>();
@@ -147,6 +156,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Actualiza un rol validando nombre único e impidiendo desactivar el rol Administrador.
+        /// </summary>
         public async Task<Result<ETRole>> ModificarAsync(ETRole obDatos)
         {
             Result<ETRole> resultado = new Result<ETRole>();

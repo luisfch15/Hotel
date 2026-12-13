@@ -8,6 +8,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.API.Controllers
 {
+    /// <summary>
+    /// Controlador REST para pedidos del restaurante (Salón y Room Service) y seguimiento de cocina.
+    /// </summary>
     [ApiController]
     [Route("api/[controller]")]
     public class PedidosRestauranteController : ControllerBase
@@ -77,6 +80,7 @@ namespace Hotel.API.Controllers
             return resultado.Success ? Ok(resultado) : BadRequest(resultado);
         }
 
+        /// <summary>Actualiza el estado operativo del pedido y revierte el folio si se cancela.</summary>
         [HttpPut("CambiarEstado/{id:int}")]
         public async Task<ActionResult<Result<ETPedidosRestaurante>>> CambiarEstado(int id, [FromQuery] string nuevoEstado)
         {

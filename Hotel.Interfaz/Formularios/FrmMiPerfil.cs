@@ -5,6 +5,10 @@ using Hotel.Interfaz.Sesion;
 
 namespace Hotel.Interfaz.Formularios
 {
+    /// <summary>
+    /// Pantalla de autogestión para editar datos personales y credenciales de acceso de la cuenta activa.
+    /// Disponible para todos los roles autenticados del sistema.
+    /// </summary>
     public partial class FrmMiPerfil : Form
     {
         private readonly UsuarioControlador _usuarioCtrl;
@@ -66,6 +70,7 @@ namespace Hotel.Interfaz.Formularios
             txtPassConfirmar.UseSystemPasswordChar = ocultar;
         }
 
+        // Recupera los datos vigentes del usuario en sesión y, si aplica, su ficha de cliente asociada
         private async Task CargarPerfilAsync()
         {
             if (_ocupado) return;
@@ -168,6 +173,9 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        /// <summary>
+        /// Valida y guarda los datos personales sincronizando las entidades Cliente y Usuario con reversión ante fallo.
+        /// </summary>
         private async Task GuardarInformacionAsync()
         {
             if (_ocupado || _usuarioActual == null) return;
@@ -304,6 +312,9 @@ namespace Hotel.Interfaz.Formularios
             }
         }
 
+        /// <summary>
+        /// Verifica la contraseña actual en servidor y aplica cambios de contraseña y/o nombre de usuario.
+        /// </summary>
         private async Task GuardarAccesoAsync()
         {
             if (_ocupado || _usuarioActual == null) return;

@@ -11,6 +11,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.LogicaDeNegocio.Implementaciones
 {
+    /// <summary>
+    /// Gestiona las líneas de platillos de los pedidos de restaurante aplicando precios vigentes y restricciones por estado del pedido.
+    /// </summary>
     public class DetallePedidoLN : BaseLN<DetallePedidoLN>, IDetallePedidoLN
     {
         public DetallePedidoLN(
@@ -38,6 +41,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Elimina una línea de pedido únicamente si el pedido no ha sido entregado ni cancelado.
+        /// </summary>
         public async Task<Result<bool>> EliminarAsync(ETDetallePedido obDatos)
         {
             Result<bool> resultado = new Result<bool>();
@@ -71,6 +77,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Agrega un platillo disponible a un pedido editable, tomando el precio vigente del catálogo para calcular el subtotal.
+        /// </summary>
         public async Task<Result<ETDetallePedido>> InsertarAsync(ETDetallePedido obDatos)
         {
             Result<ETDetallePedido> resultado = new Result<ETDetallePedido>();
@@ -136,6 +145,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Modifica una línea y recalcula su subtotal siempre que el pedido no esté entregado ni cancelado.
+        /// </summary>
         public async Task<Result<ETDetallePedido>> ModificarAsync(ETDetallePedido obDatos)
         {
             Result<ETDetallePedido> resultado = new Result<ETDetallePedido>();

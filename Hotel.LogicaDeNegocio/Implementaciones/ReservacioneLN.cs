@@ -14,6 +14,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.LogicaDeNegocio.Implementaciones
 {
+    /// <summary>
+    /// Orquesta el ciclo de vida de las reservaciones: disponibilidad, cálculo de tarifas e IVA, Check-In, Check-Out y métricas de ocupación.
+    /// </summary>
     public class ReservacioneLN : BaseLN<ReservacioneLN>, IReservacioneLN
     {
         public ReservacioneLN(
@@ -43,6 +46,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Elimina una reservación únicamente si no está en curso ni completada y carece de registros asociados (pagos, pedidos, factura, consumos o acompañantes).
+        /// </summary>
         public async Task<Result<bool>> EliminarAsync(ETReservacione obDatos)
         {
             Result<bool> resultado = new Result<bool>();
@@ -84,6 +90,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Crea una reservación en transacción validando cliente, capacidad y ausencia de traslapes, calcula hospedaje, IVA y anticipo, y marca la habitación como Reservada.
+        /// </summary>
         public async Task<Result<ETReservacione>> InsertarAsync(ETReservacione obDatos)
         {
             Result<ETReservacione> resultado = new Result<ETReservacione>();
@@ -281,6 +290,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Modifica o cancela una reservación en transacción, revalidando capacidad y traslapes ante cambios de habitación o fechas y sincronizando estados operativos.
+        /// </summary>
         public async Task<Result<ETReservacione>> ModificarAsync(ETReservacione obDatos)
         {
             Result<ETReservacione> resultado = new Result<ETReservacione>();
@@ -527,6 +539,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Registra el Check-In en transacción sobre una reservación confirmada, asigna la llave magnética y cambia la habitación a estado Ocupada.
+        /// </summary>
         public async Task<Result<ETReservacione>> RegistrarCheckInAsync(int reservacionId, string? codigoLlaveMagnetica = null)
         {
             Result<ETReservacione> resultado = new Result<ETReservacione>();
@@ -599,6 +614,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Registra el Check-Out en transacción sobre una estadía en curso, aplica ajustes autorizados, recalcula el saldo final y envía la habitación a limpieza.
+        /// </summary>
         public async Task<Result<ETReservacione>> RegistrarCheckOutAsync(
             int reservacionId,
             bool inspeccionOk = true,
@@ -678,6 +696,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Genera el resumen mensual de reservaciones, noches hospedadas e ingreso estimado excluyendo reservaciones canceladas.
+        /// </summary>
         public async Task<Result<IEnumerable<ResumenOcupacionMesDTO>>> ResumenOcupacionPorMesAsync(int? anio = null)
         {
             Result<IEnumerable<ResumenOcupacionMesDTO>> resultado = new Result<IEnumerable<ResumenOcupacionMesDTO>>();
@@ -714,6 +735,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Consulta el saldo pendiente actual de una reservación específica.
+        /// </summary>
         public async Task<Result<decimal>> ConsultarSaldoPendienteAsync(int reservacionId)
         {
             Result<decimal> resultado = new Result<decimal>();

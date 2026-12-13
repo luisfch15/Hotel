@@ -13,6 +13,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.LogicaDeNegocio.Implementaciones
 {
+    /// <summary>
+    /// Gestiona los pedidos de restaurante y Room Service, su cargo al folio de la reservación y el flujo de estados de cocina.
+    /// </summary>
     public class PedidosRestauranteLN : BaseLN<PedidosRestauranteLN>, IPedidosRestauranteLN
     {
         public PedidosRestauranteLN(
@@ -42,6 +45,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Permite eliminar físicamente solo pedidos en estado inicial sin platillos ni cargo aplicado al folio.
+        /// </summary>
         public async Task<Result<bool>> EliminarAsync(ETPedidosRestaurante obDatos)
         {
             Result<bool> resultado = new Result<bool>();
@@ -78,6 +84,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Crea un pedido en transacción usando los precios vigentes del catálogo, genera su código único y suma el total al folio de la reservación si corresponde.
+        /// </summary>
         public async Task<Result<ETPedidosRestaurante>> InsertarAsync(ETPedidosRestaurante obDatos)
         {
             Result<ETPedidosRestaurante> resultado = new Result<ETPedidosRestaurante>();
@@ -242,6 +251,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Actualiza un pedido editable (no entregado ni cancelado) validando montos y unicidad del código.
+        /// </summary>
         public async Task<Result<ETPedidosRestaurante>> ModificarAsync(ETPedidosRestaurante obDatos)
         {
             Result<ETPedidosRestaurante> resultado = new Result<ETPedidosRestaurante>();
@@ -314,6 +326,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Transiciona el estado del pedido en transacción impidiendo retrocesos o cancelaciones tardías, y revierte el cargo al folio al cancelar.
+        /// </summary>
         public async Task<Result<ETPedidosRestaurante>> CambiarEstadoPedidoAsync(int pedidoId, string nuevoEstado)
         {
             Result<ETPedidosRestaurante> resultado = new Result<ETPedidosRestaurante>();

@@ -11,6 +11,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.LogicaDeNegocio.Implementaciones
 {
+    /// <summary>
+    /// Gestiona las líneas de detalle de las facturas respetando la inmutabilidad de las facturas pagadas.
+    /// </summary>
     public class DetalleFacturaLN : BaseLN<DetalleFacturaLN>, IDetalleFacturaLN
     {
         public DetalleFacturaLN(
@@ -38,6 +41,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Elimina una línea de detalle siempre que la factura asociada no esté en estado Pagada.
+        /// </summary>
         public async Task<Result<bool>> EliminarAsync(ETDetalleFactura obDatos)
         {
             Result<bool> resultado = new Result<bool>();
@@ -67,6 +73,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Inserta una línea de detalle calculando su subtotal, previa validación de que la factura exista y no esté pagada.
+        /// </summary>
         public async Task<Result<ETDetalleFactura>> InsertarAsync(ETDetalleFactura obDatos)
         {
             Result<ETDetalleFactura> resultado = new Result<ETDetalleFactura>();
@@ -127,6 +136,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Actualiza una línea de detalle y recalcula su subtotal siempre que la factura asociada no esté pagada.
+        /// </summary>
         public async Task<Result<ETDetalleFactura>> ModificarAsync(ETDetalleFactura obDatos)
         {
             Result<ETDetalleFactura> resultado = new Result<ETDetalleFactura>();

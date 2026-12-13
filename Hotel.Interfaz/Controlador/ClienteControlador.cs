@@ -4,6 +4,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.Interfaz.Controlador
 {
+    /// <summary>
+    /// Controlador HTTP para operaciones CRUD sobre clientes/huéspedes.
+    /// </summary>
     public class ClienteControlador : ApiClientBase
     {
         public ClienteControlador(IConfiguration configuration) : base(configuration) { }

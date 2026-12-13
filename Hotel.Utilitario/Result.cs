@@ -4,6 +4,9 @@ using System.Text;
 
 namespace Hotel.Utilitario
 {
+    /// <summary>
+    /// Envoltorio estándar de respuesta entre capas para devolver datos o un mensaje de error controlado.
+    /// </summary>
     public class Result<T>
     {
         public bool Success { get; set; }

@@ -6,6 +6,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.Interfaz.Controlador
 {
+    /// <summary>
+    /// Controlador HTTP para reservaciones, Check-In/Check-Out, temporadas y reportes de ocupación.
+    /// </summary>
     public class ReservacionControlador : ApiClientBase
     {
         public ReservacionControlador(IConfiguration configuration) : base(configuration) { }

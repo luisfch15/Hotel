@@ -13,6 +13,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.LogicaDeNegocio.Implementaciones
 {
+    /// <summary>
+    /// Gestiona el catálogo de habitaciones, sus estados operativos y las consultas de disponibilidad y ordenamiento.
+    /// </summary>
     public class HabitacioneLN : BaseLN<HabitacioneLN>, IHabitacioneLN
     {
         public HabitacioneLN(
@@ -75,6 +78,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return null;
         }
 
+        /// <summary>
+        /// Elimina una habitación solo si no está ocupada o reservada y carece de historial de reservaciones.
+        /// </summary>
         public async Task<Result<bool>> EliminarAsync(ETHabitacione obDatos)
         {
             Result<bool> resultado = new Result<bool>();
@@ -110,6 +116,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Registra una habitación validando sus datos, la vigencia del tipo de habitación y la unicidad de su número.
+        /// </summary>
         public async Task<Result<ETHabitacione>> InsertarAsync(ETHabitacione obDatos)
         {
             Result<ETHabitacione> resultado = new Result<ETHabitacione>();
@@ -159,6 +168,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Modifica una habitación impidiendo desactivarla o cambiar su estado operativo mientras tenga una estadía en curso.
+        /// </summary>
         public async Task<Result<ETHabitacione>> ModificarAsync(ETHabitacione obDatos)
         {
             Result<ETHabitacione> resultado = new Result<ETHabitacione>();
@@ -231,6 +243,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Consulta habitaciones activas con capacidad suficiente y sin traslape de reservaciones vigentes en el rango solicitado.
+        /// </summary>
         public async Task<Result<IEnumerable<ETHabitacione>>> ConsultarDisponiblesAsync(
             DateTime fechaEntrada,
             DateTime fechaSalida,
@@ -276,6 +291,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Lista las habitaciones activas ordenadas por tarifa base ascendente y capacidad total descendente.
+        /// </summary>
         public async Task<Result<IEnumerable<ETHabitacione>>> OrdenarPorTarifaYCapacidadAsync()
         {
             Result<IEnumerable<ETHabitacione>> resultado = new Result<IEnumerable<ETHabitacione>>();

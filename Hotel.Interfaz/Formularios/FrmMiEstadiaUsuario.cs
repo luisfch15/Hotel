@@ -5,6 +5,10 @@ using Hotel.Interfaz.Sesion;
 
 namespace Hotel.Interfaz.Formularios
 {
+    /// <summary>
+    /// Pantalla principal del portal del huésped con resumen de su estadía activa, reservas y pedidos.
+    /// Utilizada por el rol Cliente (Huésped).
+    /// </summary>
     public partial class FrmMiEstadiaUsuario : Form
     {
         private readonly ReservacionControlador _resCtrl;
@@ -48,6 +52,9 @@ namespace Hotel.Interfaz.Formularios
         private void btnReservar_Click(object? sender, EventArgs e) => NavegarA?.Invoke("Reservaciones");
         private void btnPedirRestaurante_Click(object? sender, EventArgs e) => NavegarA?.Invoke("RestauranteUsuario");
 
+        /// <summary>
+        /// Carga las reservaciones del huésped autenticado, destaca la estadía activa y lista sus pedidos asociados.
+        /// </summary>
         private async Task CargarMiEstadiaAsync()
         {
             if (_cargando) return;

@@ -14,6 +14,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.LogicaDeNegocio.Implementaciones
 {
+    /// <summary>
+    /// Gestiona el catálogo de platillos del restaurante y las métricas de platillos más solicitados.
+    /// </summary>
     public class PlatilloLN : BaseLN<PlatilloLN>, IPlatilloLN
     {
         public PlatilloLN(
@@ -71,6 +74,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return null;
         }
 
+        /// <summary>
+        /// Elimina un platillo siempre que no forme parte de pedidos ya registrados.
+        /// </summary>
         public async Task<Result<bool>> EliminarAsync(ETPlatillo obDatos)
         {
             Result<bool> resultado = new Result<bool>();
@@ -101,6 +107,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Inserta un platillo validando sus datos y que pertenezca a una categoría activa.
+        /// </summary>
         public async Task<Result<ETPlatillo>> InsertarAsync(ETPlatillo obDatos)
         {
             Result<ETPlatillo> resultado = new Result<ETPlatillo>();
@@ -146,6 +155,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Modifica un platillo validando sus campos y la existencia de la categoría asignada.
+        /// </summary>
         public async Task<Result<ETPlatillo>> ModificarAsync(ETPlatillo obDatos)
         {
             Result<ETPlatillo> resultado = new Result<ETPlatillo>();
@@ -204,6 +216,9 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             return resultado;
         }
 
+        /// <summary>
+        /// Obtiene el ranking de platillos más solicitados y el monto generado, excluyendo pedidos cancelados.
+        /// </summary>
         public async Task<Result<IEnumerable<PlatilloMasSolicitadoDTO>>> PlatillosMasSolicitadosAsync(int top = 5)
         {
             Result<IEnumerable<PlatilloMasSolicitadoDTO>> resultado = new Result<IEnumerable<PlatilloMasSolicitadoDTO>>();

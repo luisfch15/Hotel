@@ -3,6 +3,9 @@ using System.Windows.Forms;
 
 namespace Hotel.Interfaz.Componentes
 {
+    /// <summary>
+    /// Paleta de colores, fuentes y utilidades visuales compartidas para mantener una línea estética uniforme en WinForms.
+    /// </summary>
     public static class TemaMinimalista
     {
         // Paleta minimalista sobria

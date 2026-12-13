@@ -10,6 +10,9 @@ using Hotel.Dominio.InterfazAD;
 
 namespace Hotel.AccesoDatos.Implementaciones
 {
+    /// <summary>
+    /// Implementación del patrón Unidad de Trabajo (Unit of Work): centraliza los repositorios y las transacciones sobre el mismo DbContext.
+    /// </summary>
     public class UnidadTrabajoEF : IUnidadTrabajoEF
     {
         private TiendaContext _Contexto { get; set; }

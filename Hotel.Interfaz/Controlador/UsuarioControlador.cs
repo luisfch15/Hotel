@@ -7,6 +7,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.Interfaz.Controlador
 {
+    /// <summary>
+    /// Controlador HTTP para cuentas de usuario, roles, autenticación y cambio de contraseña.
+    /// </summary>
     public class UsuarioControlador : ApiClientBase
     {
         public UsuarioControlador(IConfiguration configuration) : base(configuration) { }
@@ -43,6 +46,7 @@ namespace Hotel.Interfaz.Controlador
                 PasswordNueva = passwordNueva
             });
 
+        /// <summary>Autentica al usuario contra la API y carga su rol y perfil de cliente asociado si aplica.</summary>
         public async Task<Result<(ETUsuario Usuario, ETRole Rol, ETCliente? Cliente)>> AutenticarAsync(
             string nombreUsuario,
             string password,

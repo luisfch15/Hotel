@@ -5,6 +5,9 @@ using Hotel.Utilitario;
 
 namespace Hotel.Interfaz.Controlador
 {
+    /// <summary>
+    /// Controlador HTTP para categorías, menú de platillos y pedidos de restaurante/cocina.
+    /// </summary>
     public class RestauranteControlador : ApiClientBase
     {
         public RestauranteControlador(IConfiguration configuration) : base(configuration) { }
