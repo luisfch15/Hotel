@@ -311,6 +311,7 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
                 }
 
                 var actual = actualResp.Data;
+                int habitacionAnteriorId = actual.HabitacionId;
                 bool esCancelacion = string.Equals(obDatos.Estado, "Cancelada", StringComparison.OrdinalIgnoreCase);
 
                 if (esCancelacion)
@@ -353,6 +354,14 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
                         {
                             _unidadDeTrabajo.RollBack();
                             return Result<ETReservacione>.Fail("La habitación seleccionada no existe o está inactiva.");
+                        }
+
+                        if (habitacionAnteriorId != obDatos.HabitacionId &&
+                            !string.Equals(habCheck.Data.EstadoOperativo, "Disponible", StringComparison.OrdinalIgnoreCase) &&
+                            !string.Equals(habCheck.Data.EstadoOperativo, "Reservada", StringComparison.OrdinalIgnoreCase))
+                        {
+                            _unidadDeTrabajo.RollBack();
+                            return Result<ETReservacione>.Fail($"No se puede reasignar a la habitación {habCheck.Data.Numero} porque su estado actual es '{habCheck.Data.EstadoOperativo}'.");
                         }
 
                         obDatos.CantidadHuespedes = obDatos.CantidadAdultos + obDatos.CantidadNinos;
@@ -421,6 +430,58 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
                             {
                                 _unidadDeTrabajo.RollBack();
                                 return Result<ETReservacione>.Fail(modHab.Error);
+                            }
+                        }
+                    }
+                }
+                else if (habitacionAnteriorId != obDatos.HabitacionId)
+                {
+                    bool esEnCurso = string.Equals(obDatos.Estado, "EnCurso", StringComparison.OrdinalIgnoreCase);
+
+                    // Actualizar estado de la nueva habitación
+                    var habNuevaResp = await _unidadDeTrabajo.THabitacione.ObtenerEntidadAsync(h => h.Id == obDatos.HabitacionId);
+                    if (habNuevaResp.Data != null)
+                    {
+                        string? nuevoEstadoHab = null;
+                        if (esEnCurso && !string.Equals(habNuevaResp.Data.EstadoOperativo, "Ocupada", StringComparison.OrdinalIgnoreCase))
+                            nuevoEstadoHab = "Ocupada";
+                        else if (!esEnCurso && string.Equals(habNuevaResp.Data.EstadoOperativo, "Disponible", StringComparison.OrdinalIgnoreCase))
+                            nuevoEstadoHab = "Reservada";
+
+                        if (nuevoEstadoHab != null)
+                        {
+                            habNuevaResp.Data.EstadoOperativo = nuevoEstadoHab;
+                            var modNueva = await _unidadDeTrabajo.THabitacione.ModificarAsync(habNuevaResp.Data);
+                            if (!modNueva.Success)
+                            {
+                                _unidadDeTrabajo.RollBack();
+                                return Result<ETReservacione>.Fail(modNueva.Error);
+                            }
+                        }
+                    }
+
+                    // Liberar la habitación anterior si ya no tiene otras reservaciones activas
+                    var habAntResp = await _unidadDeTrabajo.THabitacione.ObtenerEntidadAsync(h => h.Id == habitacionAnteriorId);
+                    if (habAntResp.Data != null &&
+                        (string.Equals(habAntResp.Data.EstadoOperativo, "Reservada", StringComparison.OrdinalIgnoreCase) ||
+                         (esEnCurso && string.Equals(habAntResp.Data.EstadoOperativo, "Ocupada", StringComparison.OrdinalIgnoreCase))))
+                    {
+                        bool tieneOtrasEnAnt = await _unidadDeTrabajo.TReservacione.Consultar()
+                            .AnyAsync(r =>
+                                r.Id != obDatos.Id &&
+                                r.HabitacionId == habitacionAnteriorId &&
+                                r.Estado != "Cancelada" &&
+                                r.Estado != "Completada");
+
+                        string estadoAntDestino = tieneOtrasEnAnt ? "Reservada" : "Disponible";
+                        if (!string.Equals(habAntResp.Data.EstadoOperativo, estadoAntDestino, StringComparison.OrdinalIgnoreCase))
+                        {
+                            habAntResp.Data.EstadoOperativo = estadoAntDestino;
+                            var modAnt = await _unidadDeTrabajo.THabitacione.ModificarAsync(habAntResp.Data);
+                            if (!modAnt.Success)
+                            {
+                                _unidadDeTrabajo.RollBack();
+                                return Result<ETReservacione>.Fail(modAnt.Error);
                             }
                         }
                     }

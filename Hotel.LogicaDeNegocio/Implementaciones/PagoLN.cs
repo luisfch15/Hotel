@@ -129,7 +129,7 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
                 if (string.IsNullOrWhiteSpace(obDatos.EstadoPago))
                     obDatos.EstadoPago = "Confirmado";
 
-                var estadosValidos = new[] { "Confirmado", "Pendiente", "Anulado" };
+                var estadosValidos = new[] { "Confirmado", "Anulado" };
                 if (!estadosValidos.Contains(obDatos.EstadoPago))
                 {
                     _unidadDeTrabajo.RollBack();
@@ -184,6 +184,22 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
                     {
                         _unidadDeTrabajo.RollBack();
                         return Result<ETPago>.Fail(modReserva.Error);
+                    }
+
+                    // Si el saldo quedó liquidado y ya existía una factura en estado 'Emitida', pasarla a 'Pagada'
+                    if (reserva.SaldoPendiente == 0m)
+                    {
+                        var facResp = await _unidadDeTrabajo.TFactura.ObtenerEntidadAsync(f => f.ReservacionId == reserva.Id);
+                        if (facResp.Data != null && string.Equals(facResp.Data.EstadoFactura, "Emitida", StringComparison.OrdinalIgnoreCase))
+                        {
+                            facResp.Data.EstadoFactura = "Pagada";
+                            var modFac = await _unidadDeTrabajo.TFactura.ModificarAsync(facResp.Data);
+                            if (!modFac.Success)
+                            {
+                                _unidadDeTrabajo.RollBack();
+                                return Result<ETPago>.Fail(modFac.Error);
+                            }
+                        }
                     }
                 }
 

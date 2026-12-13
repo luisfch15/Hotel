@@ -64,6 +64,10 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             if (obDatos.TipoDocumento.Length > 20 || obDatos.NumeroDocumento.Length > 30)
                 return "El tipo o número de documento excede el límite permitido (máx. 20 / 30 caracteres).";
 
+            var tiposDocValidos = new[] { "Cédula", "Cedula", "Pasaporte", "DNI", "DIMEX", "Licencia" };
+            if (!Array.Exists(tiposDocValidos, t => string.Equals(t, obDatos.TipoDocumento, StringComparison.OrdinalIgnoreCase)))
+                return $"El tipo de documento '{obDatos.TipoDocumento}' no es válido. Valores permitidos: Cédula, Pasaporte, DNI, DIMEX o Licencia.";
+
             if (obDatos.Nombres.Length > 100 || obDatos.Apellidos.Length > 100)
                 return "Nombres y apellidos no pueden exceder 100 caracteres.";
 

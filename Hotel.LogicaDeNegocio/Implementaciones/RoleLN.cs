@@ -57,6 +57,10 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
             if (obDatos.TipoInterfaz.Length > 30)
                 return "El tipo de interfaz no puede exceder 30 caracteres.";
 
+            var tiposInterfazValidos = new[] { "Administrativa", "Recepción", "Recepcion", "Cocina", "Limpieza", "Cliente" };
+            if (!Array.Exists(tiposInterfazValidos, t => string.Equals(t, obDatos.TipoInterfaz, StringComparison.OrdinalIgnoreCase)))
+                return $"El tipo de interfaz '{obDatos.TipoInterfaz}' no es válido. Valores permitidos: Administrativa, Recepción, Cocina, Limpieza o Cliente.";
+
             if (obDatos.Descripcion != null && obDatos.Descripcion.Length > 250)
                 return "La descripción no puede exceder 250 caracteres.";
 

@@ -150,7 +150,16 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
                     obDatos.FechaEmision = DateTime.Now;
 
                 if (string.IsNullOrWhiteSpace(obDatos.EstadoFactura))
-                    obDatos.EstadoFactura = reservaResp.Data.SaldoPendiente > 0 ? "Pendiente" : "Pagada";
+                    obDatos.EstadoFactura = reservaResp.Data.SaldoPendiente > 0 ? "Emitida" : "Pagada";
+                else
+                    obDatos.EstadoFactura = obDatos.EstadoFactura.Trim();
+
+                var estadosFacturaValidos = new[] { "Emitida", "Pagada", "Anulada" };
+                if (!estadosFacturaValidos.Contains(obDatos.EstadoFactura))
+                {
+                    _unidadDeTrabajo.RollBack();
+                    return Result<ETFactura>.Fail($"El estado de factura '{obDatos.EstadoFactura}' no es válido. Valores permitidos: Emitida, Pagada o Anulada.");
+                }
 
                 if (obDatos.DetalleFacturas != null)
                 {
@@ -240,6 +249,14 @@ namespace Hotel.LogicaDeNegocio.Implementaciones
 
                 if (obDatos.TotalFactura < 0 || obDatos.SubtotalHospedaje < 0 || obDatos.SubtotalRestaurante < 0 || obDatos.MontoIva < 0)
                     return Result<ETFactura>.Fail("Los montos de la factura no pueden ser negativos.");
+
+                if (!string.IsNullOrWhiteSpace(obDatos.EstadoFactura))
+                {
+                    obDatos.EstadoFactura = obDatos.EstadoFactura.Trim();
+                    var estadosValidosMod = new[] { "Emitida", "Pagada", "Anulada" };
+                    if (!estadosValidosMod.Contains(obDatos.EstadoFactura))
+                        return Result<ETFactura>.Fail($"El estado de factura '{obDatos.EstadoFactura}' no es válido. Valores permitidos: Emitida, Pagada o Anulada.");
+                }
 
                 if (!string.IsNullOrWhiteSpace(obDatos.NumeroFactura))
                 {

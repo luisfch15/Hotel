@@ -414,7 +414,8 @@ namespace Hotel.Interfaz.Formularios
                 MessageBox.Show("Selecciona una habitación disponible.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            if (!string.Equals(_habSeleccionada.EstadoOperativo, "Disponible", StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(_habSeleccionada.EstadoOperativo, "Disponible", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(_habSeleccionada.EstadoOperativo, "Reservada", StringComparison.OrdinalIgnoreCase))
             {
                 MessageBox.Show($"La habitación #{_habSeleccionada.Numero} no está disponible (estado: '{_habSeleccionada.EstadoOperativo}').", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;

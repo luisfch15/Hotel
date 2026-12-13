@@ -402,7 +402,7 @@ IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_Clientes_De
     ALTER TABLE [dbo].[Clientes] WITH CHECK ADD CONSTRAINT [CK_Clientes_Descuento] CHECK ([PorcentajeDescuento]>=(0) AND [PorcentajeDescuento]<=(100));
 GO
 IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_Clientes_TipoDocumento' AND parent_object_id = OBJECT_ID(N'[dbo].[Clientes]'))
-    ALTER TABLE [dbo].[Clientes] WITH CHECK ADD CONSTRAINT [CK_Clientes_TipoDocumento] CHECK ([TipoDocumento]='Cédula' OR [TipoDocumento]='Cedula' OR [TipoDocumento]='Pasaporte' OR [TipoDocumento]='DNI');
+    ALTER TABLE [dbo].[Clientes] WITH CHECK ADD CONSTRAINT [CK_Clientes_TipoDocumento] CHECK ([TipoDocumento]=N'Licencia' OR [TipoDocumento]=N'DIMEX' OR [TipoDocumento]=N'DNI' OR [TipoDocumento]=N'Pasaporte' OR [TipoDocumento]=N'Cedula' OR [TipoDocumento]=N'Cédula');
 GO
 IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_ConsumosAdicionales_Cantidad' AND parent_object_id = OBJECT_ID(N'[dbo].[ConsumosAdicionales]'))
     ALTER TABLE [dbo].[ConsumosAdicionales] WITH CHECK ADD CONSTRAINT [CK_ConsumosAdicionales_Cantidad] CHECK ([Cantidad]>(0));
@@ -456,7 +456,7 @@ IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_Reservacion
     ALTER TABLE [dbo].[Reservaciones] WITH CHECK ADD CONSTRAINT [CK_Reservaciones_Noches] CHECK ([NochesHospedaje]>(0));
 GO
 IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_Roles_TipoInterfaz' AND parent_object_id = OBJECT_ID(N'[dbo].[Roles]'))
-    ALTER TABLE [dbo].[Roles] WITH CHECK ADD CONSTRAINT [CK_Roles_TipoInterfaz] CHECK ([TipoInterfaz]='Cliente' OR [TipoInterfaz]='Administrativa');
+    ALTER TABLE [dbo].[Roles] WITH CHECK ADD CONSTRAINT [CK_Roles_TipoInterfaz] CHECK ([TipoInterfaz]=N'Cliente' OR [TipoInterfaz]=N'Limpieza' OR [TipoInterfaz]=N'Cocina' OR [TipoInterfaz]=N'Recepcion' OR [TipoInterfaz]=N'Recepción' OR [TipoInterfaz]=N'Administrativa');
 GO
 IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_Temporadas_Factor' AND parent_object_id = OBJECT_ID(N'[dbo].[Temporadas]'))
     ALTER TABLE [dbo].[Temporadas] WITH CHECK ADD CONSTRAINT [CK_Temporadas_Factor] CHECK ([FactorMultiplicador]>=(1.00));

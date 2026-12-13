@@ -998,7 +998,7 @@ namespace Hotel.Interfaz.Formularios
                 return;
             }
 
-            var estadoFac = _seleccionada.SaldoPendiente > 0 ? "Pendiente" : "Pagada";
+            var estadoFac = _seleccionada.SaldoPendiente > 0 ? "Emitida" : "Pagada";
             var factura = new ETFactura
             {
                 ReservacionId = _seleccionada.Id,
