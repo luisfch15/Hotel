@@ -1,6 +1,6 @@
 {
   "ApiSettings": {
-    "UrlBase": "http://localhost/Hotel.Api/api/",
+    "UrlBase": "http://172.20.10.2/Hotel.Api/api/",
     "UrlBaseAnterior": "https://localhost:7030/api/"
   },
   "Logging": {
